@@ -46,7 +46,8 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc",
+    "build:css": "node scripts/build-css.mjs",
+    "build": "pnpm build:css && tsc",
     "dev": "tsx watch src/http.ts",
     "start": "node build/cli.js",
     "start:http": "node build/http.js",
@@ -54,7 +55,7 @@
     "test:unit": "tsx --test test/*.test.ts",
     "test:smoke": "tsx test/smoke.ts",
     "test": "pnpm test:unit",
-    "clean": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\""
+    "clean": "node -e \"const fs=require('fs');fs.rmSync('build',{recursive:true,force:true});fs.rmSync('src/landing-css.ts',{force:true})\""
   },
   "dependencies": {
     "@kentandrian/bmkg-mcp": "workspace:*",
@@ -65,5 +66,9 @@
     "@kentandrian/tokopedia-mcp": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.25.0",
     "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
   }
 }

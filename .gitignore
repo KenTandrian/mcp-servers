@@ -2,6 +2,7 @@ node_modules/
 build/
 dist/
 *.tsbuildinfo
+packages/indonesia/src/landing-css.ts
 .env
 .env.*
 !.env.example

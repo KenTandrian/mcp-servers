@@ -1,4 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import { renderLandingHtml } from './landing.js';
 import { checkRateLimit, rateLimitHeaders } from './rate-limit.js';
 import {
   ALL_MODULES,
@@ -29,6 +30,19 @@ function withCors(res: Response): Response {
 
 export function handleHealthRequest(req: Request): Response {
   const url = new URL(req.url);
+  const accept = req.headers.get('accept') ?? '';
+  const isHealthEndpoint = url.pathname === '/health';
+
+  if (!isHealthEndpoint && accept.includes('text/html')) {
+    return new Response(renderLandingHtml(url.origin), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=300',
+      },
+    });
+  }
+
   const mcpUrl = `${url.origin}/mcp`;
 
   return new Response(

@@ -1,0 +1,155 @@
+import { LANDING_CSS } from './landing-css.js';
+import { INDONESIA_MCP_VERSION } from './server.js';
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+export function renderLandingHtml(origin: string): string {
+  const mcpUrl = `${origin}/mcp`;
+  const configJson = JSON.stringify(
+    {
+      mcpServers: {
+        indonesia: {
+          serverUrl: mcpUrl,
+        },
+      },
+    },
+    null,
+    2,
+  );
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>indonesia-mcp</title>
+  <meta name="description" content="Free, zero-config MCP server for live Indonesian rail schedules, BMKG weather and earthquakes, Bank Indonesia FX and crypto, and local news.">
+  <style>${LANDING_CSS}</style>
+</head>
+<body class="bg-white text-neutral-900 antialiased selection:bg-neutral-900 selection:text-white dark:bg-neutral-950 dark:text-neutral-100 dark:selection:bg-neutral-100 dark:selection:text-neutral-950">
+  <main class="mx-auto max-w-2xl px-6 py-14 sm:py-20">
+    <header>
+      <div class="flex items-baseline justify-between gap-4">
+        <h1 class="font-mono text-2xl font-semibold tracking-tight">indonesia-mcp</h1>
+        <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">v${escapeHtml(INDONESIA_MCP_VERSION)}</span>
+      </div>
+      <p class="mt-4 text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+        Live Indonesian rail schedules, BMKG weather and earthquakes, Bank Indonesia exchange rates, and local news for Claude, Cursor, and any MCP client. Open-source, free, no API key.
+      </p>
+    </header>
+
+    <section aria-labelledby="setup-heading" class="mt-10 border-t border-neutral-200 pt-8 dark:border-neutral-800">
+      <div class="flex items-baseline justify-between gap-4">
+        <h2 id="setup-heading" class="text-sm font-semibold">Endpoint</h2>
+        <button
+          type="button"
+          id="copy-url"
+          class="cursor-pointer font-mono text-xs text-neutral-500 underline underline-offset-4 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+        >
+          Copy URL
+        </button>
+      </div>
+      <p class="mt-2 font-mono text-sm text-neutral-900 dark:text-neutral-100" id="mcp-url">${escapeHtml(mcpUrl)}</p>
+
+      <div class="mt-6 flex items-baseline justify-between gap-4">
+        <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">mcp_config.json</span>
+        <button
+          type="button"
+          id="copy-config"
+          class="cursor-pointer font-mono text-xs text-neutral-500 underline underline-offset-4 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+        >
+          Copy JSON
+        </button>
+      </div>
+      <pre class="mt-2 overflow-x-auto bg-neutral-100 p-4 font-mono text-xs leading-relaxed text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"><code id="config-code">${escapeHtml(configJson)}</code></pre>
+      <p class="mt-3 text-xs text-neutral-500 dark:text-neutral-400">
+        Optional: append <code class="font-mono text-neutral-800 dark:text-neutral-200">?modules=transit,weather,finance,news</code> to load a subset. Limited to 30 req/min per IP.
+      </p>
+    </section>
+
+    <section aria-labelledby="modules-heading" class="mt-10 border-t border-neutral-200 pt-8 dark:border-neutral-800">
+      <h2 id="modules-heading" class="text-sm font-semibold">Included tools (13)</h2>
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="modules-caption"
+        class="table-wrapper mt-4 overflow-x-auto"
+      >
+        <table class="responsive-table w-full border-collapse text-left text-sm">
+          <caption id="modules-caption" class="sr-only">Default live modules served by indonesia-mcp</caption>
+          <thead>
+            <tr class="border-b border-neutral-200 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+              <th scope="col" class="py-2 pr-4 font-medium">Module</th>
+              <th scope="col" class="py-2 pr-4 font-medium">Live sources</th>
+              <th scope="col" class="py-2 text-right font-medium">Tools</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tr>
+              <th scope="row" class="whitespace-nowrap py-3 pr-4 align-top font-mono text-xs font-medium">transit</th>
+              <td class="py-3 pr-4 align-top text-neutral-600 dark:text-neutral-400">KA Bandara (Basoetta CGK, YIA, Kualanamu KNO), Whoosh KCIC, MRT Jakarta, LRT Jakarta — live departures, fares, seats</td>
+              <td class="py-3 text-right align-top font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400">3</td>
+            </tr>
+            <tr>
+              <th scope="row" class="whitespace-nowrap py-3 pr-4 align-top font-mono text-xs font-medium">weather</th>
+              <td class="py-3 pr-4 align-top text-neutral-600 dark:text-neutral-400">BMKG 3-day forecasts, latest and recent earthquakes, ADM4 region lookup</td>
+              <td class="py-3 text-right align-top font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400">4</td>
+            </tr>
+            <tr>
+              <th scope="row" class="whitespace-nowrap py-3 pr-4 align-top font-mono text-xs font-medium">finance</th>
+              <td class="py-3 pr-4 align-top text-neutral-600 dark:text-neutral-400">Bank Indonesia Kurs Transaksi (USD, SGD, JPY, etc.) and Indodax/Pintu IDR crypto prices</td>
+              <td class="py-3 text-right align-top font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400">3</td>
+            </tr>
+            <tr>
+              <th scope="row" class="whitespace-nowrap py-3 pr-4 align-top font-mono text-xs font-medium">news</th>
+              <td class="py-3 pr-4 align-top text-neutral-600 dark:text-neutral-400">CNBC Indonesia, Antara News, and Tempo headlines and keyword search</td>
+              <td class="py-3 text-right align-top font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400">3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-xs text-neutral-500 dark:text-neutral-400">
+        Tokopedia search runs locally via <code class="font-mono text-neutral-800 dark:text-neutral-200">npx -y @kentandrian/tokopedia-mcp</code> since Tokopedia blocks cloud IPs.
+      </p>
+    </section>
+
+    <section aria-labelledby="examples-heading" class="mt-10 border-t border-neutral-200 pt-8 dark:border-neutral-800">
+      <h2 id="examples-heading" class="text-sm font-semibold">Try asking</h2>
+      <ul class="mt-3 space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
+        <li>&ldquo;Next KA Bandara from BNI City to Soekarno-Hatta tomorrow afternoon with seat counts.&rdquo;</li>
+        <li>&ldquo;Whoosh departures Halim to Padalarang tomorrow morning and ticket prices.&rdquo;</li>
+        <li>&ldquo;Today&rsquo;s official Bank Indonesia USD/IDR rate and latest BMKG earthquake.&rdquo;</li>
+      </ul>
+    </section>
+
+    <footer class="mt-12 flex flex-wrap gap-x-5 gap-y-2 border-t border-neutral-200 pt-6 font-mono text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+      <a href="https://github.com/KenTandrian/mcp-servers" class="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-neutral-100">GitHub</a>
+      <a href="/health" class="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-neutral-100">/health</a>
+      <span>MIT License</span>
+    </footer>
+  </main>
+
+  <script>
+    function bindCopy(buttonId, sourceId, label) {
+      const btn = document.getElementById(buttonId);
+      const src = document.getElementById(sourceId);
+      if (!btn || !src || !navigator.clipboard) return;
+      btn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText((src.textContent || '').trim());
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = label; }, 1500);
+      });
+    }
+    bindCopy('copy-url', 'mcp-url', 'Copy URL');
+    bindCopy('copy-config', 'config-code', 'Copy JSON');
+  </script>
+</body>
+</html>`;
+}

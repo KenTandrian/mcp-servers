@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@source "./landing.ts";
+
+:root {
+  color-scheme: light dark;
+}
+
+.table-wrapper {
+  container-type: inline-size;
+}
+
+@container (width < 520px) {
+  .responsive-table,
+  .responsive-table thead,
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table th,
+  .responsive-table td {
+    display: block;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tr {
+    padding-block: 0.75rem;
+  }
+
+  .responsive-table th,
+  .responsive-table td {
+    border-block-end: none;
+    padding-inline: 0;
+    padding-block: 0.15rem;
+  }
+
+  .responsive-table td:nth-child(2)::before {
+    content: "Sources: ";
+    opacity: 0.6;
+  }
+
+  .responsive-table td:nth-child(3)::before {
+    content: "Tools: ";
+    opacity: 0.6;
+  }
+}

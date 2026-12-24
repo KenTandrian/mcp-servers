@@ -1,6 +1,7 @@
 import { inflateRawSync } from 'node:zlib';
 import { DEFAULT_USER_AGENT, fetchWithRetry, TtlCache } from '@kentandrian/mcp-core';
-import type { Departure, DepartureResult, OperatorInfo, Station } from '../types.js';
+import { scoreStationList } from '../stations.js';
+import type { Departure, DepartureResult, OperatorId, OperatorInfo, Station } from '../types.js';
 import { computeDurationMin } from './kci-airport.js';
 
 const feedCache = new TtlCache(6 * 60 * 60_000, 16);
@@ -30,6 +31,7 @@ export interface GtfsTrip {
 export interface ParsedGtfsFeed {
   publisher?: string;
   version?: string;
+  stops: Map<string, string>;
   routes: Map<string, string>;
   calendars: Map<string, GtfsCalendarRow>;
   trips: GtfsTrip[];
@@ -201,15 +203,25 @@ export function parseGtfsFeed(files: Map<string, string>): ParsedGtfsFeed {
     });
   }
 
+  const usedStopIds = new Set<string>();
   for (const st of parseCsv(files.get('stop_times.txt') ?? '')) {
     const trip = tripMap.get(st.trip_id);
     if (!trip || !st.stop_id) continue;
+    usedStopIds.add(st.stop_id);
     trip.stops.set(st.stop_id, {
       stopId: st.stop_id,
       seq: Number(st.stop_sequence ?? 0),
       depart: normalizeGtfsTime(st.departure_time ?? ''),
       arrive: normalizeGtfsTime(st.arrival_time ?? ''),
     });
+  }
+
+  const stops = new Map<string, string>();
+  for (const s of parseCsv(files.get('stops.txt') ?? '')) {
+    if (!s.stop_id || !s.stop_name) continue;
+    if (s.location_type && s.location_type !== '0') continue;
+    if (usedStopIds.size > 0 && !usedStopIds.has(s.stop_id)) continue;
+    stops.set(s.stop_id, s.stop_name);
   }
 
   const farePrices = new Map<string, number>();
@@ -237,11 +249,32 @@ export function parseGtfsFeed(files: Map<string, string>): ParsedGtfsFeed {
   return {
     publisher: feedInfo?.feed_publisher_name,
     version: feedInfo?.feed_version,
+    stops,
     routes,
     calendars,
     trips: [...tripMap.values()],
     fares,
   };
+}
+
+export function resolveGtfsStations(
+  feed: ParsedGtfsFeed,
+  operator: OperatorId,
+  query: string,
+  aliasesByName: Record<string, string[]> = {},
+): Station[] {
+  let order = 1;
+  const pool: Station[] = [];
+  for (const [stopId, stopName] of feed.stops) {
+    pool.push({
+      operator,
+      code: stopId,
+      name: stopName,
+      aliases: aliasesByName[stopName.toLowerCase()] ?? [],
+      order: order++,
+    });
+  }
+  return scoreStationList(query, pool);
 }
 
 export function isServiceActiveOnDate(cal: GtfsCalendarRow, dateStr: string): boolean {
@@ -290,6 +323,7 @@ export function queryGtfsDepartures(
 
 const WANTED_GTFS_FILES = new Set([
   'feed_info.txt',
+  'stops.txt',
   'routes.txt',
   'calendar.txt',
   'trips.txt',
@@ -322,6 +356,45 @@ export async function getGtfsDepartures(
   date: string,
 ): Promise<DepartureResult> {
   const feed = await loadGtfsFeed(zipUrl);
+  return buildGtfsDepartureResult(operator, feed, origin, destination, date);
+}
+
+export async function getGtfsDeparturesByQuery(
+  operator: OperatorInfo,
+  zipUrl: string,
+  originQuery: string,
+  destinationQuery: string,
+  date: string,
+  aliasesByName: Record<string, string[]> = {},
+): Promise<DepartureResult> {
+  const feed = await loadGtfsFeed(zipUrl);
+  const origin = resolveGtfsStations(feed, operator.id, originQuery, aliasesByName)[0];
+  if (!origin) {
+    throw new Error(
+      `Unknown origin station "${originQuery}" for operator "${operator.id}". Call id_transit_resolve_station first.`,
+    );
+  }
+  const destination = resolveGtfsStations(feed, operator.id, destinationQuery, aliasesByName)[0];
+  if (!destination) {
+    throw new Error(
+      `Unknown destination station "${destinationQuery}" for operator "${operator.id}". Call id_transit_resolve_station first.`,
+    );
+  }
+  if (origin.code === destination.code) {
+    throw new Error(
+      `Origin and destination resolved to the same station: ${origin.name} (${origin.code}).`,
+    );
+  }
+  return buildGtfsDepartureResult(operator, feed, origin, destination, date);
+}
+
+function buildGtfsDepartureResult(
+  operator: OperatorInfo,
+  feed: ParsedGtfsFeed,
+  origin: Station,
+  destination: Station,
+  date: string,
+): DepartureResult {
   const { departures, fareRange } = queryGtfsDepartures(feed, origin.code, destination.code, date);
 
   const noteParts: string[] = [];

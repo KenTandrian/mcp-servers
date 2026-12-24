@@ -5,7 +5,8 @@ export type OperatorId =
   | 'whoosh'
   | 'mrtj'
   | 'lrtj'
-  | 'lrt_jabodebek';
+  | 'lrt_jabodebek'
+  | 'krl_jabodetabek';
 
 export type DataKind =
   | 'live_availability'

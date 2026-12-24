@@ -1,16 +1,27 @@
 import { textResult } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { getGtfsDepartures } from '../adapters/gtfs.js';
+import {
+  getGtfsDepartures,
+  getGtfsDeparturesByQuery,
+  loadGtfsFeed,
+  resolveGtfsStations,
+} from '../adapters/gtfs.js';
 import { getKciAirportDepartures } from '../adapters/kci-airport.js';
 import { getLrtjDepartures } from '../adapters/lrtj.js';
 import { getMrtjDepartures } from '../adapters/mrtj.js';
 import { getKualanamuDepartures } from '../adapters/railink.js';
 import { getWhooshDepartures } from '../adapters/whoosh.js';
-import { findStationExactOrBest, OPERATORS, resolveStations } from '../stations.js';
+import {
+  findStationExactOrBest,
+  KRL_STATION_ALIASES,
+  OPERATORS,
+  resolveStations,
+} from '../stations.js';
 import type { DepartureResult, OperatorId } from '../types.js';
 
 const LRT_JABODEBEK_GTFS_URL = 'https://files.mobilitydatabase.org/mdb-3693/latest.zip';
+const KRL_JABODETABEK_GTFS_URL = 'https://modahub.petakpeta.com/gtfs/krl-jabodetabek.zip';
 
 const OPERATOR_IDS = [
   'basoetta',
@@ -20,6 +31,7 @@ const OPERATOR_IDS = [
   'mrtj',
   'lrtj',
   'lrt_jabodebek',
+  'krl_jabodetabek',
 ] as const;
 
 export function todayJakarta(): string {
@@ -72,6 +84,7 @@ export function formatDepartureResult(
     if (d.arrive) parts[0] += ` -> **${d.arrive}**`;
     if (d.durationMin !== undefined) parts.push(`${d.durationMin} min`);
     if (d.trainNo) parts.push(`Train ${d.trainNo}`);
+    else if (d.trainName) parts.push(d.trainName);
     if (d.fareIdr !== undefined) parts.push(formatIdr(d.fareIdr));
     if (d.seatsAvailable !== undefined) {
       parts.push(
@@ -96,6 +109,17 @@ async function fetchOperatorDepartures(
   destinationQuery: string,
   date: string,
 ): Promise<DepartureResult> {
+  if (operator === 'krl_jabodetabek') {
+    return getGtfsDeparturesByQuery(
+      OPERATORS.krl_jabodetabek,
+      KRL_JABODETABEK_GTFS_URL,
+      originQuery,
+      destinationQuery,
+      date,
+      KRL_STATION_ALIASES,
+    );
+  }
+
   const origin = findStationExactOrBest(originQuery, operator);
   if (!origin) {
     throw new Error(
@@ -143,7 +167,7 @@ export function registerIdTransitTools(server: McpServer): void {
     {
       title: 'List Indonesian Transit Operators',
       description:
-        'List supported Indonesian rail/transit operators (KA Bandara Basoetta, KA Bandara YIA, KA Bandara Kualanamu/Medan, Whoosh KCIC, MRT Jakarta, LRT Jakarta, LRT Jabodebek), their live data coverage, and official booking URLs.',
+        'List supported Indonesian rail/transit operators (KA Bandara Basoetta, KA Bandara YIA, KA Bandara Kualanamu/Medan, Whoosh KCIC, MRT Jakarta, LRT Jakarta, LRT Jabodebek, KRL Commuter Line Jabodetabek), their live data coverage, and official booking URLs.',
       inputSchema: {},
     },
     async () => {
@@ -172,12 +196,30 @@ export function registerIdTransitTools(server: McpServer): void {
           .enum(OPERATOR_IDS)
           .optional()
           .describe(
-            'Optional operator filter: basoetta, yia, kualanamu, whoosh, mrtj, lrtj, or lrt_jabodebek',
+            'Optional operator filter: basoetta, yia, kualanamu, whoosh, mrtj, lrtj, lrt_jabodebek, or krl_jabodetabek',
           ),
       },
     },
     async ({ query, operator }) => {
-      const matches = resolveStations(query, operator);
+      let matches = operator === 'krl_jabodetabek' ? [] : resolveStations(query, operator);
+      if (!operator || operator === 'krl_jabodetabek') {
+        try {
+          const feed = await loadGtfsFeed(KRL_JABODETABEK_GTFS_URL);
+          const krlMatches = resolveGtfsStations(
+            feed,
+            'krl_jabodetabek',
+            query,
+            KRL_STATION_ALIASES,
+          );
+          matches = [...matches, ...krlMatches];
+        } catch {
+          if (operator === 'krl_jabodetabek') {
+            return textResult(
+              `Could not load KRL Jabodetabek station list from ${OPERATORS.krl_jabodetabek.sourceUrl}. Check ${OPERATORS.krl_jabodetabek.bookingUrl}.`,
+            );
+          }
+        }
+      }
       if (matches.length === 0) {
         return textResult(
           `No matching station found for "${query}"${operator ? ` under operator "${operator}"` : ''}. Call id_transit_list_operators to see supported networks.`,
@@ -199,12 +241,12 @@ export function registerIdTransitTools(server: McpServer): void {
     {
       title: 'Get Live Indonesian Train Departures',
       description:
-        'Fetch live, authoritative departures, travel durations, fares, and seat availability for KA Bandara Soekarno-Hatta (basoetta), KA Bandara Yogyakarta (yia), KA Bandara Kualanamu/Medan (kualanamu), Whoosh high-speed rail (whoosh), MRT Jakarta (mrtj), LRT Jakarta (lrtj), and LRT Jabodebek (lrt_jabodebek). ALWAYS use this tool instead of web search for covered routes. If this tool returns an error, surface the error and official booking URL — NEVER guess or fall back to web search.',
+        'Fetch live, authoritative departures, travel durations, fares, and seat availability for KA Bandara Soekarno-Hatta (basoetta), KA Bandara Yogyakarta (yia), KA Bandara Kualanamu/Medan (kualanamu), Whoosh high-speed rail (whoosh), MRT Jakarta (mrtj), LRT Jakarta (lrtj), LRT Jabodebek (lrt_jabodebek), and KRL Commuter Line Jabodetabek (krl_jabodetabek). ALWAYS use this tool instead of web search for covered routes. If this tool returns an error, surface the error and official booking URL — NEVER guess or fall back to web search.',
       inputSchema: {
         operator: z
           .enum(OPERATOR_IDS)
           .describe(
-            'Transit operator: basoetta, yia, kualanamu, whoosh, mrtj, lrtj, or lrt_jabodebek',
+            'Transit operator: basoetta, yia, kualanamu, whoosh, mrtj, lrtj, lrt_jabodebek, or krl_jabodetabek',
           ),
         origin: z
           .string()

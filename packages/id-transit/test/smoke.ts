@@ -158,6 +158,23 @@ async function main(): Promise<void> {
     );
     assert.match(jabodebek, /ST_DUKUH_ATAS.*ST_HALIM/);
     console.log('lrt_jabodebek live OK');
+
+    const krl = getText(
+      await client.callTool({
+        name: 'id_transit_get_departures',
+        arguments: {
+          operator: 'krl_jabodetabek',
+          origin: 'Manggarai',
+          destination: 'Jakarta Kota',
+          date,
+          after_time: '08:00',
+          limit: 3,
+        },
+      }),
+    );
+    assert.match(krl, /Manggarai.*Jakarta Kota/);
+    assert.match(krl, /\*\*08:/);
+    console.log('krl_jabodetabek live OK');
   } finally {
     await client.close();
   }

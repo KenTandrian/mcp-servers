@@ -67,6 +67,51 @@ export const OPERATORS: Record<OperatorId, OperatorInfo> = {
     notes:
       'LRT Jabodebek data: ModaHub by PetakPeta (modahub.petakpeta.com) and © OpenStreetMap contributors, ODbL 1.0.',
   },
+  krl_jabodetabek: {
+    id: 'krl_jabodetabek',
+    name: 'KRL Commuter Line Jabodetabek (Bogor, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok, Nambo)',
+    region: 'Jakarta / Jabodetabek',
+    dataKind: 'gtfs_schedule',
+    bookingUrl: 'https://commuterline.id/',
+    sourceUrl: 'https://modahub.petakpeta.com/gtfs/krl-jabodetabek.zip',
+    notes:
+      'GAPEKA 2026 schedule across all 6 Jabodetabek KRL lines. Data: ModaHub by PetakPeta (modahub.petakpeta.com) and © OpenStreetMap contributors, ODbL 1.0.',
+  },
+};
+
+export const KRL_STATION_ALIASES: Record<string, string[]> = {
+  manggarai: ['mri'],
+  'jakarta kota': ['jakk', 'kota', 'beos'],
+  sudirman: ['sud', 'dukuh atas'],
+  'bni city': ['sudb', 'dukuh atas'],
+  'tanah abang': ['thb'],
+  bogor: ['boo'],
+  bekasi: ['bks'],
+  cikarang: ['ckr'],
+  rangkasbitung: ['rk', 'rangkas'],
+  tangerang: ['tng'],
+  'tanjung priok': ['tpk', 'priok'],
+  depok: ['dp'],
+  'depok baru': ['dpb'],
+  'universitas indonesia': ['ui'],
+  'universitas pancasila': ['up'],
+  'jakarta international stadium': ['jis'],
+  'kampung bandan': ['kpb'],
+  jatinegara: ['jng'],
+  'pasar senen': ['pse', 'senen'],
+  serpong: ['srp'],
+  'rawa buntu': ['ru', 'bsd'],
+  cisauk: ['csk', 'intermoda bsd'],
+  duri: ['du'],
+  tebet: ['teb'],
+  gondangdia: ['gdd'],
+  cikini: ['cki'],
+  juanda: ['jua'],
+  'pasar minggu': ['psm'],
+  palmerah: ['plm'],
+  kebayoran: ['kby'],
+  citayam: ['cta'],
+  'bojong gede': ['bjd'],
 };
 
 export const STATIONS: Station[] = [
@@ -547,11 +592,10 @@ function normalize(value: string): string {
     .trim();
 }
 
-export function resolveStations(query: string, operator?: OperatorId): Station[] {
+export function scoreStationList(query: string, pool: Station[]): Station[] {
   const q = normalize(query);
   if (!q) return [];
 
-  const pool = operator ? STATIONS.filter((s) => s.operator === operator) : STATIONS;
   const scored: Array<{ station: Station; score: number }> = [];
 
   for (const station of pool) {
@@ -590,6 +634,11 @@ export function resolveStations(query: string, operator?: OperatorId): Station[]
   return scored
     .sort((a, b) => b.score - a.score || a.station.order - b.station.order)
     .map((entry) => entry.station);
+}
+
+export function resolveStations(query: string, operator?: OperatorId): Station[] {
+  const pool = operator ? STATIONS.filter((s) => s.operator === operator) : STATIONS;
+  return scoreStationList(query, pool);
 }
 
 export function findStationExactOrBest(query: string, operator: OperatorId): Station | undefined {

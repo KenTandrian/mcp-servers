@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { compareCardsForSpend } from '../src/calculator.js';
 import { CARDS, findCards } from '../src/data/cards.js';
+import { parseLatestBiMidRate } from '../src/fx.js';
 import {
   interleavePromos,
   parseBcaPromos,
@@ -59,6 +60,20 @@ describe('compareCardsForSpend', () => {
     });
     assert.equal(res.rows[0]?.card.id, 'bca-everyday');
     assert.equal(res.rows[0]?.rewardsValueIdr, 50_000);
+  });
+
+  it('parses Bank Indonesia per-unit mid rate correctly (including 100-unit JPY)', () => {
+    const xml =
+      '<DataSet><diffgr:diffgram><NewDataSet>' +
+      '<Table><mts_subkurslokal>JPY</mts_subkurslokal><nil_subkurslokal>100</nil_subkurslokal>' +
+      '<beli_subkurslokal>10500</beli_subkurslokal><jual_subkurslokal>10700</jual_subkurslokal>' +
+      '<tgl_subkurslokal>2026-12-23T00:00:00+07:00</tgl_subkurslokal></Table>' +
+      '<Table><mts_subkurslokal>JPY</mts_subkurslokal><nil_subkurslokal>100</nil_subkurslokal>' +
+      '<beli_subkurslokal>10600</beli_subkurslokal><jual_subkurslokal>10800</jual_subkurslokal>' +
+      '<tgl_subkurslokal>2026-12-24T00:00:00+07:00</tgl_subkurslokal></Table>' +
+      '</NewDataSet></diffgr:diffgram></DataSet>';
+    const parsed = parseLatestBiMidRate(xml);
+    assert.deepEqual(parsed, { ratePerUnit: 107, date: '2026-12-24' });
   });
 });
 

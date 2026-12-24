@@ -3,6 +3,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { compareCardsForSpend, DEFAULT_MILE_VALUE_IDR } from '../calculator.js';
 import { CARDS, findCards } from '../data/cards.js';
+import { resolveFxRateToIdr } from '../fx.js';
 import { searchBankPromos } from '../promos/index.js';
 import type { CardProfile } from '../types.js';
 
@@ -211,11 +212,12 @@ export function registerIdCardsTools(server: McpServer): void {
       limit,
     }) =>
       withErrorHandling(async () => {
+        const fx = await resolveFxRateToIdr(currency, fxRateToIdr);
         const result = compareCardsForSpend({
           amount,
           currency,
           category,
-          fxRateToIdr,
+          fxRateToIdr: fx.rate,
           mileValueIdr,
           cardTypes,
           ownedCards,
@@ -225,11 +227,18 @@ export function registerIdCardsTools(server: McpServer): void {
           return textResult('No matching cards found to compare. Check ownedCards or cardTypes.');
         }
 
+        const fxSourceTag =
+          fx.source === 'bi_live'
+            ? `, live BI${fx.date ? ` ${fx.date}` : ''}`
+            : fx.source === 'fallback'
+              ? ', fallback estimate'
+              : '';
+
         const shown = result.rows.slice(0, limit ?? 8);
         const lines: string[] = [
           `**Spend Comparison:** ${result.amount.toLocaleString('en-US')} ${result.currency}` +
             (result.currency !== 'IDR'
-              ? ` (~${formatIdr(result.amountIdr)} @ ${result.fxRateUsed.toLocaleString('id-ID')} IDR/${result.currency})`
+              ? ` (~${formatIdr(result.amountIdr)} @ ${result.fxRateUsed.toLocaleString('id-ID', { maximumFractionDigits: 2 })} IDR/${result.currency}${fxSourceTag})`
               : ''),
           `Category: \`${result.category}\` | Mile valuation: Rp${result.mileValueIdr.toLocaleString('id-ID')}/mile`,
           'Ranking by **net value = estimated rewards − FX markup**:',

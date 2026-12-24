@@ -17,7 +17,7 @@ export const INDONESIA_MCP_VERSION = '0.1.0';
 export const INDONESIA_MCP_INSTRUCTIONS = [
   'All-in-one live Indonesian data server covering rail transit, BMKG weather/earthquakes, Bank Indonesia FX & crypto, news, and Tokopedia.',
   'Routing rules:',
-  '- Indonesian rail schedules (KA Bandara Basoetta, YIA & Kualanamu/Medan, Whoosh KCIC, KRL Commuter Line Jabodetabek, MRT Jakarta, LRT Jakarta, LRT Jabodebek): ALWAYS use id_transit_resolve_station and id_transit_get_departures. NEVER fall back to web search for covered routes — if live data fails, surface the error and official booking URL.',
+  '- Indonesian rail schedules (KA Bandara Basoetta, YIA & Kualanamu/Medan, Whoosh KCIC, KRL Commuter Line Jabodetabek, MRT Jakarta, LRT Jakarta, LRT Jabodebek, LRT Palembang): ALWAYS use id_transit_resolve_station and id_transit_get_departures. NEVER fall back to web search for covered routes — if live data fails, surface the error and official booking URL.',
   '- Indonesian weather forecasts, earthquakes, and region codes: use BMKG tools (get_weather_forecast, get_latest_earthquake, get_recent_earthquakes, list_regions).',
   '- Official Bank Indonesia IDR exchange rates and IDR crypto tickers (Indodax, Pintu): use get_idr_exchange_rate, get_crypto_prices_idr, and compare_crypto_idr.',
   '- Indonesian news (CNBC Indonesia, Antara, Tempo): use get_latest_news, search_news, and list_news_sources.',

@@ -128,7 +128,7 @@ export function renderLandingHtml(origin: string): string {
           <tbody>
             <tr>
               <th scope="row" class="pl-0 align-top font-mono text-xs">transit</th>
-              <td class="wrap-cell align-top text-muted-foreground">KA Bandara (Basoetta CGK, YIA, Kualanamu KNO), Whoosh KCIC, KRL Commuter Line Jabodetabek, MRT Jakarta, LRT Jakarta, LRT Jabodebek — departures, fares, seats</td>
+              <td class="wrap-cell align-top text-muted-foreground">KA Bandara (Basoetta CGK, YIA, Kualanamu KNO), Whoosh KCIC, KRL Commuter Line Jabodetabek, MRT Jakarta, LRT Jakarta, LRT Jabodebek, LRT Palembang — departures, fares, seats</td>
               <td class="pr-0 text-end align-top font-mono text-xs tabular-nums text-muted-foreground">3</td>
             </tr>
             <tr>

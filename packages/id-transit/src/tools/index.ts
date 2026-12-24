@@ -15,6 +15,7 @@ import { getWhooshDepartures } from '../adapters/whoosh.js';
 import {
   findStationExactOrBest,
   KRL_STATION_ALIASES,
+  LRT_PALEMBANG_ALIASES,
   OPERATORS,
   resolveStations,
 } from '../stations.js';
@@ -22,6 +23,7 @@ import type { DepartureResult, OperatorId } from '../types.js';
 
 const LRT_JABODEBEK_GTFS_URL = 'https://files.mobilitydatabase.org/mdb-3693/latest.zip';
 const KRL_JABODETABEK_GTFS_URL = 'https://modahub.petakpeta.com/gtfs/krl-jabodetabek.zip';
+const LRT_PALEMBANG_GTFS_URL = 'https://modahub.petakpeta.com/gtfs/lrt-palembang.zip';
 
 const OPERATOR_IDS = [
   'basoetta',
@@ -32,6 +34,7 @@ const OPERATOR_IDS = [
   'lrtj',
   'lrt_jabodebek',
   'krl_jabodetabek',
+  'lrt_palembang',
 ] as const;
 
 export function todayJakarta(): string {
@@ -119,6 +122,16 @@ async function fetchOperatorDepartures(
       KRL_STATION_ALIASES,
     );
   }
+  if (operator === 'lrt_palembang') {
+    return getGtfsDeparturesByQuery(
+      OPERATORS.lrt_palembang,
+      LRT_PALEMBANG_GTFS_URL,
+      originQuery,
+      destinationQuery,
+      date,
+      LRT_PALEMBANG_ALIASES,
+    );
+  }
 
   const origin = findStationExactOrBest(originQuery, operator);
   if (!origin) {
@@ -167,7 +180,7 @@ export function registerIdTransitTools(server: McpServer): void {
     {
       title: 'List Indonesian Transit Operators',
       description:
-        'List supported Indonesian rail/transit operators (KA Bandara Basoetta, KA Bandara YIA, KA Bandara Kualanamu/Medan, Whoosh KCIC, MRT Jakarta, LRT Jakarta, LRT Jabodebek, KRL Commuter Line Jabodetabek), their live data coverage, and official booking URLs.',
+        'List supported Indonesian rail/transit operators (KA Bandara Basoetta, KA Bandara YIA, KA Bandara Kualanamu/Medan, Whoosh KCIC, MRT Jakarta, LRT Jakarta, LRT Jabodebek, KRL Commuter Line Jabodetabek, LRT Palembang/Sumsel), their live data coverage, and official booking URLs.',
       inputSchema: {},
     },
     async () => {
@@ -196,12 +209,15 @@ export function registerIdTransitTools(server: McpServer): void {
           .enum(OPERATOR_IDS)
           .optional()
           .describe(
-            'Optional operator filter: basoetta, yia, kualanamu, whoosh, mrtj, lrtj, lrt_jabodebek, or krl_jabodetabek',
+            'Optional operator filter: basoetta, yia, kualanamu, whoosh, mrtj, lrtj, lrt_jabodebek, krl_jabodetabek, or lrt_palembang',
           ),
       },
     },
     async ({ query, operator }) => {
-      let matches = operator === 'krl_jabodetabek' ? [] : resolveStations(query, operator);
+      let matches =
+        operator === 'krl_jabodetabek' || operator === 'lrt_palembang'
+          ? []
+          : resolveStations(query, operator);
       if (!operator || operator === 'krl_jabodetabek') {
         try {
           const feed = await loadGtfsFeed(KRL_JABODETABEK_GTFS_URL);
@@ -216,6 +232,24 @@ export function registerIdTransitTools(server: McpServer): void {
           if (operator === 'krl_jabodetabek') {
             return textResult(
               `Could not load KRL Jabodetabek station list from ${OPERATORS.krl_jabodetabek.sourceUrl}. Check ${OPERATORS.krl_jabodetabek.bookingUrl}.`,
+            );
+          }
+        }
+      }
+      if (!operator || operator === 'lrt_palembang') {
+        try {
+          const feed = await loadGtfsFeed(LRT_PALEMBANG_GTFS_URL);
+          const plmMatches = resolveGtfsStations(
+            feed,
+            'lrt_palembang',
+            query,
+            LRT_PALEMBANG_ALIASES,
+          );
+          matches = [...matches, ...plmMatches];
+        } catch {
+          if (operator === 'lrt_palembang') {
+            return textResult(
+              `Could not load LRT Palembang station list from ${OPERATORS.lrt_palembang.sourceUrl}. Check ${OPERATORS.lrt_palembang.bookingUrl}.`,
             );
           }
         }
@@ -241,12 +275,12 @@ export function registerIdTransitTools(server: McpServer): void {
     {
       title: 'Get Live Indonesian Train Departures',
       description:
-        'Fetch live, authoritative departures, travel durations, fares, and seat availability for KA Bandara Soekarno-Hatta (basoetta), KA Bandara Yogyakarta (yia), KA Bandara Kualanamu/Medan (kualanamu), Whoosh high-speed rail (whoosh), MRT Jakarta (mrtj), LRT Jakarta (lrtj), LRT Jabodebek (lrt_jabodebek), and KRL Commuter Line Jabodetabek (krl_jabodetabek). ALWAYS use this tool instead of web search for covered routes. If this tool returns an error, surface the error and official booking URL — NEVER guess or fall back to web search.',
+        'Fetch live, authoritative departures, travel durations, fares, and seat availability for KA Bandara Soekarno-Hatta (basoetta), KA Bandara Yogyakarta (yia), KA Bandara Kualanamu/Medan (kualanamu), Whoosh high-speed rail (whoosh), MRT Jakarta (mrtj), LRT Jakarta (lrtj), LRT Jabodebek (lrt_jabodebek), KRL Commuter Line Jabodetabek (krl_jabodetabek), and LRT Palembang/Sumsel (lrt_palembang). ALWAYS use this tool instead of web search for covered routes. If this tool returns an error, surface the error and official booking URL — NEVER guess or fall back to web search.',
       inputSchema: {
         operator: z
           .enum(OPERATOR_IDS)
           .describe(
-            'Transit operator: basoetta, yia, kualanamu, whoosh, mrtj, lrtj, lrt_jabodebek, or krl_jabodetabek',
+            'Transit operator: basoetta, yia, kualanamu, whoosh, mrtj, lrtj, lrt_jabodebek, krl_jabodetabek, or lrt_palembang',
           ),
         origin: z
           .string()

@@ -6,7 +6,8 @@ export type OperatorId =
   | 'mrtj'
   | 'lrtj'
   | 'lrt_jabodebek'
-  | 'krl_jabodetabek';
+  | 'krl_jabodetabek'
+  | 'lrt_palembang';
 
 export type DataKind =
   | 'live_availability'

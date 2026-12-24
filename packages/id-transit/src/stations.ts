@@ -77,6 +77,22 @@ export const OPERATORS: Record<OperatorId, OperatorInfo> = {
     notes:
       'GAPEKA 2026 schedule across all 6 Jabodetabek KRL lines. Data: ModaHub by PetakPeta (modahub.petakpeta.com) and © OpenStreetMap contributors, ODbL 1.0.',
   },
+  lrt_palembang: {
+    id: 'lrt_palembang',
+    name: 'LRT Sumatera Selatan (Palembang Airport – DJKA)',
+    region: 'Palembang / South Sumatra (PLM)',
+    dataKind: 'gtfs_schedule',
+    bookingUrl: 'https://lrtsumsel.com/',
+    sourceUrl: 'https://modahub.petakpeta.com/gtfs/lrt-palembang.zip',
+    notes:
+      '13 stations (DJKA to Bandara SMB II, Rp5.000 city / Rp10.000 airport). Data: ModaHub by PetakPeta (modahub.petakpeta.com) and © OpenStreetMap contributors, ODbL 1.0.',
+  },
+};
+
+export const LRT_PALEMBANG_ALIASES: Record<string, string[]> = {
+  bandara: ['plm', 'smb ii', 'sultan mahmud badaruddin', 'airport', 'bandara palembang'],
+  ampera: ['jembatan ampera', 'palembang'],
+  jakabaring: ['jsc', 'jakabaring sport city'],
 };
 
 export const KRL_STATION_ALIASES: Record<string, string[]> = {

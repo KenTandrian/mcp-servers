@@ -2,6 +2,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import {
   ALL_MODULES,
   createIndonesiaMcpServer,
+  DEFAULT_REMOTE_MODULES,
   INDONESIA_MCP_VERSION,
   parseModules,
 } from './server.js';
@@ -37,7 +38,8 @@ export function handleHealthRequest(req: Request): Response {
         status: 'ok',
         transport: 'streamable-http',
         endpoint: mcpUrl,
-        modules: ALL_MODULES,
+        defaultModules: DEFAULT_REMOTE_MODULES,
+        allModules: ALL_MODULES,
         filtering: `${mcpUrl}?modules=transit,weather,finance,news`,
         quickStart: {
           mcpServers: {
@@ -66,7 +68,7 @@ export async function handleMcpRequest(req: Request): Promise<Response> {
   }
 
   const url = new URL(req.url);
-  const modules = parseModules(url.searchParams.get('modules'));
+  const modules = parseModules(url.searchParams.get('modules'), DEFAULT_REMOTE_MODULES);
 
   const server = createIndonesiaMcpServer(modules);
   const transport = new WebStandardStreamableHTTPServerTransport({

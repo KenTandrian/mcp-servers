@@ -6,6 +6,7 @@ import { registerTokopediaTools } from '@kentandrian/tokopedia-mcp';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 export const ALL_MODULES = ['transit', 'weather', 'finance', 'news', 'tokopedia'] as const;
+export const DEFAULT_REMOTE_MODULES = ['transit', 'weather', 'finance', 'news'] as const;
 export type ModuleId = (typeof ALL_MODULES)[number];
 
 const MODULE_SET = new Set<string>(ALL_MODULES);
@@ -22,13 +23,16 @@ export const INDONESIA_MCP_INSTRUCTIONS = [
   '- Tokopedia product/shop/review lookup: use search_products, get_shop_info, get_product_reviews, etc.',
 ].join('\n');
 
-export function parseModules(raw?: string | null): ModuleId[] {
-  if (!raw?.trim()) return [...ALL_MODULES];
+export function parseModules(
+  raw?: string | null,
+  fallback: readonly ModuleId[] = ALL_MODULES,
+): ModuleId[] {
+  if (!raw?.trim()) return [...fallback];
   const requested = raw
     .split(',')
     .map((s) => s.trim().toLowerCase())
     .filter((s): s is ModuleId => MODULE_SET.has(s));
-  return requested.length > 0 ? [...new Set(requested)] : [...ALL_MODULES];
+  return requested.length > 0 ? [...new Set(requested)] : [...fallback];
 }
 
 export function createIndonesiaMcpServer(modules: readonly ModuleId[] = ALL_MODULES): McpServer {

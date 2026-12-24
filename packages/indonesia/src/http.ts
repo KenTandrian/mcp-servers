@@ -5,7 +5,10 @@ import { handleHealthRequest, handleMcpRequest } from './web.js';
 
 async function toWebRequest(req: IncomingMessage): Promise<Request> {
   const host = req.headers.host ?? '127.0.0.1';
-  const url = `http://${host}${req.url ?? '/'}`;
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const proto =
+    typeof forwardedProto === 'string' ? forwardedProto.split(',')[0]?.trim() || 'http' : 'http';
+  const url = `${proto}://${host}${req.url ?? '/'}`;
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) {
     if (Array.isArray(v)) {

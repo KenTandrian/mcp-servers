@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ALL_MODULES, parseModules } from '../src/server.js';
+import { ALL_MODULES, DEFAULT_REMOTE_MODULES, parseModules } from '../src/server.js';
 import { handleHealthRequest } from '../src/web.js';
 
 describe('parseModules', () => {
@@ -26,10 +26,12 @@ describe('handleHealthRequest', () => {
     const body = (await res.json()) as {
       status: string;
       endpoint: string;
-      modules: string[];
+      defaultModules: string[];
+      allModules: string[];
     };
     assert.equal(body.status, 'ok');
     assert.equal(body.endpoint, 'https://id.kentandrian.com/mcp');
-    assert.deepEqual(body.modules, [...ALL_MODULES]);
+    assert.deepEqual(body.defaultModules, [...DEFAULT_REMOTE_MODULES]);
+    assert.deepEqual(body.allModules, [...ALL_MODULES]);
   });
 });

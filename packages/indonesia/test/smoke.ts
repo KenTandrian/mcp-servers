@@ -25,13 +25,13 @@ async function main(): Promise<void> {
     assert.equal(health.status, 'ok');
     console.log('GET / health OK');
 
-    // 2. Full unified MCP over Streamable HTTP (all 21 tools)
+    // 2. Default remote MCP over Streamable HTTP (transit, weather, finance, news -> 13 tools)
     const fullClient = new Client({ name: 'indonesia-smoke-full', version: '0.1.0' });
     const fullTransport = new StreamableHTTPClientTransport(new URL(`${baseUrl}/mcp`));
     await fullClient.connect(fullTransport);
     try {
       const { tools } = await fullClient.listTools();
-      assert.equal(tools.length, 21, `Expected 21 tools, got ${tools.length}`);
+      assert.equal(tools.length, 13, `Expected 13 default remote tools, got ${tools.length}`);
       console.log(`Streamable HTTP /mcp OK (${tools.length} tools)`);
 
       const resolved = getText(

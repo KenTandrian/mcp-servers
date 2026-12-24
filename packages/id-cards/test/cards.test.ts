@@ -7,7 +7,7 @@ import {
   parseBcaPromos,
   parseCimbPromos,
   parseMandiriPromos,
-} from '../src/promos.js';
+} from '../src/promos/index.js';
 
 describe('id-cards dataset & search', () => {
   it('contains both credit and debit cards with verification metadata', () => {

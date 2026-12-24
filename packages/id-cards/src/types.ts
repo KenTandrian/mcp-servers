@@ -51,3 +51,24 @@ export interface SpendComparisonRow {
   usedMultiCurrencyWallet: boolean;
   earnExplanation: string;
 }
+
+export type PromoBank = 'bca' | 'mandiri' | 'cimb';
+export type PromoCategory =
+  | 'fnb'
+  | 'travel'
+  | 'lifestyle'
+  | 'shopping'
+  | 'ecommerce'
+  | 'groceries'
+  | 'entertainment'
+  | 'gadget';
+
+export interface BankPromo {
+  bank: 'BCA' | 'Mandiri' | 'CIMB Niaga';
+  title: string;
+  merchant?: string;
+  highlight?: string;
+  validUntil?: string;
+  category?: string;
+  url: string;
+}

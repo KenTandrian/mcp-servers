@@ -3,7 +3,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { compareCardsForSpend, DEFAULT_MILE_VALUE_IDR } from '../calculator.js';
 import { CARDS, findCards } from '../data/cards.js';
-import { searchBankPromos } from '../promos.js';
+import { searchBankPromos } from '../promos/index.js';
 import type { CardProfile } from '../types.js';
 
 function formatIdr(amount: number): string {

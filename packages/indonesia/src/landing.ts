@@ -110,50 +110,38 @@ export function renderLandingHtml(origin: string): string {
         <h2 id="modules-heading" class="text-sm font-semibold">Included tools</h2>
         <span class="badge font-mono tabular-nums" data-variant="secondary">17</span>
       </div>
-      <div
-        tabindex="0"
-        role="region"
-        aria-labelledby="modules-caption"
-        class="table-wrapper mt-4 overflow-x-auto"
-      >
-        <table class="table responsive-table">
-          <caption id="modules-caption" class="sr-only">Default live modules served by indonesia-mcp</caption>
-          <thead>
-            <tr>
-              <th scope="col" class="pl-0 text-xs text-muted-foreground">Module</th>
-              <th scope="col" class="text-xs text-muted-foreground">Live sources</th>
-              <th scope="col" class="pr-0 text-end text-xs text-muted-foreground">Tools</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row" class="pl-0 align-top font-mono text-xs">transit</th>
-              <td class="wrap-cell align-top text-muted-foreground">KA Bandara (Basoetta CGK, YIA, Kualanamu KNO), Whoosh KCIC, KRL Commuter Line Jabodetabek, MRT Jakarta, LRT Jakarta, LRT Jabodebek, LRT Palembang — departures, fares, seats</td>
-              <td class="pr-0 text-end align-top font-mono text-xs tabular-nums text-muted-foreground">3</td>
-            </tr>
-            <tr>
-              <th scope="row" class="pl-0 align-top font-mono text-xs">weather</th>
-              <td class="wrap-cell align-top text-muted-foreground">BMKG 3-day forecasts, latest and recent earthquakes, ADM4 region lookup</td>
-              <td class="pr-0 text-end align-top font-mono text-xs tabular-nums text-muted-foreground">4</td>
-            </tr>
-            <tr>
-              <th scope="row" class="pl-0 align-top font-mono text-xs">finance</th>
-              <td class="wrap-cell align-top text-muted-foreground">Bank Indonesia Kurs Transaksi (USD, SGD, JPY, etc.) and Indodax/Pintu IDR crypto prices</td>
-              <td class="pr-0 text-end align-top font-mono text-xs tabular-nums text-muted-foreground">3</td>
-            </tr>
-            <tr>
-              <th scope="row" class="pl-0 align-top font-mono text-xs">news</th>
-              <td class="wrap-cell align-top text-muted-foreground">CNBC Indonesia, Antara News, and Tempo headlines and keyword search</td>
-              <td class="pr-0 text-end align-top font-mono text-xs tabular-nums text-muted-foreground">3</td>
-            </tr>
-            <tr>
-              <th scope="row" class="pl-0 align-top font-mono text-xs">cards</th>
-              <td class="wrap-cell align-top text-muted-foreground">Indonesian credit &amp; multi-currency debit cards (Poket Valas, Global Wallet, KrisFlyer, UOB PRIVI) — rewards vs. FX calculator &amp; live BCA/Mandiri/CIMB promos</td>
-              <td class="pr-0 text-end align-top font-mono text-xs tabular-nums text-muted-foreground">4</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <dl class="mt-4 divide-y divide-border text-sm">
+        <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
+          <dt class="font-mono text-xs font-medium leading-6">transit</dt>
+          <dd class="text-muted-foreground leading-relaxed">
+            KA Bandara (CGK, YIA, KNO), Whoosh, KRL Jabodetabek, MRT &amp; LRT Jakarta, LRT Jabodebek, LRT Palembang — departures, fares, and seats.
+          </dd>
+        </div>
+        <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
+          <dt class="font-mono text-xs font-medium leading-6">weather</dt>
+          <dd class="text-muted-foreground leading-relaxed">
+            BMKG 3-day forecasts, latest &amp; recent earthquakes, ADM4 region lookup.
+          </dd>
+        </div>
+        <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
+          <dt class="font-mono text-xs font-medium leading-6">finance</dt>
+          <dd class="text-muted-foreground leading-relaxed">
+            Official Bank Indonesia Kurs Transaksi (USD, SGD, JPY, etc.) and Indodax/Pintu IDR crypto prices.
+          </dd>
+        </div>
+        <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
+          <dt class="font-mono text-xs font-medium leading-6">news</dt>
+          <dd class="text-muted-foreground leading-relaxed">
+            CNBC Indonesia, Antara News, and Tempo headlines and keyword search.
+          </dd>
+        </div>
+        <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
+          <dt class="font-mono text-xs font-medium leading-6">cards</dt>
+          <dd class="text-muted-foreground leading-relaxed">
+            18 Indonesian credit &amp; multi-currency debit cards — live BI FX vs. rewards calculator and live BCA, Mandiri &amp; CIMB Niaga promos.
+          </dd>
+        </div>
+      </dl>
       <p class="mt-4 text-xs text-muted-foreground">
         Tokopedia search runs locally via <code class="font-mono text-foreground">npx -y @kentandrian/tokopedia-mcp</code> since Tokopedia blocks cloud IPs.
       </p>

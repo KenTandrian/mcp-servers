@@ -1,0 +1,64 @@
+{
+  "name": "@kentandrian/id-transit-mcp",
+  "version": "0.1.0",
+  "description": "Indonesian live public transit MCP server for KA Bandara (Basoetta & YIA), Whoosh high-speed rail, MRT Jakarta, and LRT Jakarta",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "indonesia",
+    "transit",
+    "train",
+    "ka-bandara",
+    "basoetta",
+    "whoosh",
+    "kcic",
+    "mrt-jakarta",
+    "lrt-jakarta",
+    "schedule",
+    "southeast-asia"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KenTandrian/mcp-servers.git",
+    "directory": "packages/id-transit"
+  },
+  "homepage": "https://github.com/KenTandrian/mcp-servers/tree/main/packages/id-transit#readme",
+  "bugs": {
+    "url": "https://github.com/KenTandrian/mcp-servers/issues"
+  },
+  "mcpName": "io.github.KenTandrian/id-transit-mcp",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "exports": {
+    ".": "./build/tools/index.js"
+  },
+  "bin": {
+    "id-transit-mcp": "./build/index.js"
+  },
+  "files": [
+    "build",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "node build/index.js",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "tsx --test test/*.test.ts",
+    "test:smoke": "tsx test/smoke.ts",
+    "test": "pnpm test:unit",
+    "clean": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@kentandrian/mcp-core": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "zod": "^3.25.0"
+  }
+}

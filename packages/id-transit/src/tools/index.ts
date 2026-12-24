@@ -1,0 +1,235 @@
+import { textResult } from '@kentandrian/mcp-core';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import { getKciAirportDepartures } from '../adapters/kci-airport.js';
+import { getLrtjDepartures } from '../adapters/lrtj.js';
+import { getMrtjDepartures } from '../adapters/mrtj.js';
+import { getWhooshDepartures } from '../adapters/whoosh.js';
+import { findStationExactOrBest, OPERATORS, resolveStations } from '../stations.js';
+import type { DepartureResult, OperatorId } from '../types.js';
+
+const OPERATOR_IDS = ['basoetta', 'yia', 'whoosh', 'mrtj', 'lrtj'] as const;
+
+export function todayJakarta(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+export function formatIdr(amount: number): string {
+  return `Rp${amount.toLocaleString('id-ID')}`;
+}
+
+export function formatDepartureResult(
+  result: DepartureResult,
+  afterTime?: string,
+  limit = 15,
+): string {
+  const filtered = afterTime
+    ? result.departures.filter((d) => d.depart >= afterTime)
+    : result.departures;
+  const shown = filtered.slice(0, limit);
+
+  const lines: string[] = [
+    `**${result.operator.name}**`,
+    `Route: **${result.origin.name} (${result.origin.code}) -> ${result.destination.name} (${result.destination.code})**`,
+    `Date: ${result.date} (${result.timezone})${afterTime ? ` | After: ${afterTime}` : ''}`,
+    `Data kind: \`${result.operator.dataKind}\` | Fetched at: \`${result.fetchedAt}\``,
+    `Source: ${result.operator.sourceUrl}`,
+    `Official booking/info: ${result.operator.bookingUrl}`,
+  ];
+
+  if (result.note) {
+    lines.push(`Note: ${result.note}`);
+  }
+
+  lines.push('');
+
+  if (shown.length === 0) {
+    lines.push(
+      `No departures found for ${result.date}${afterTime ? ` at or after ${afterTime}` : ''}. Verify on ${result.operator.bookingUrl} — do NOT guess or fall back to web search.`,
+    );
+    return lines.join('\n');
+  }
+
+  for (const d of shown) {
+    const parts: string[] = [`- **${d.depart}**`];
+    if (d.arrive) parts[0] += ` -> **${d.arrive}**`;
+    if (d.durationMin !== undefined) parts.push(`${d.durationMin} min`);
+    if (d.trainNo) parts.push(`Train ${d.trainNo}`);
+    if (d.fareIdr !== undefined) parts.push(formatIdr(d.fareIdr));
+    if (d.seatsAvailable !== undefined) {
+      parts.push(
+        typeof d.seatsAvailable === 'number' ? `${d.seatsAvailable} seats` : d.seatsAvailable,
+      );
+    }
+    lines.push(parts.join(' | '));
+  }
+
+  if (filtered.length > shown.length) {
+    lines.push(
+      `\nShowing ${shown.length} of ${filtered.length} matching departures (use \`after_time\` or \`limit\` to narrow).`,
+    );
+  }
+
+  return lines.join('\n');
+}
+
+async function fetchOperatorDepartures(
+  operator: OperatorId,
+  originQuery: string,
+  destinationQuery: string,
+  date: string,
+): Promise<DepartureResult> {
+  const origin = findStationExactOrBest(originQuery, operator);
+  if (!origin) {
+    throw new Error(
+      `Unknown origin station "${originQuery}" for operator "${operator}". Call id_transit_resolve_station first.`,
+    );
+  }
+  const destination = findStationExactOrBest(destinationQuery, operator);
+  if (!destination) {
+    throw new Error(
+      `Unknown destination station "${destinationQuery}" for operator "${operator}". Call id_transit_resolve_station first.`,
+    );
+  }
+  if (origin.code === destination.code) {
+    throw new Error(
+      `Origin and destination resolved to the same station: ${origin.name} (${origin.code}).`,
+    );
+  }
+
+  switch (operator) {
+    case 'basoetta':
+    case 'yia':
+      return getKciAirportDepartures(operator, origin, destination, date);
+    case 'whoosh':
+      return getWhooshDepartures(origin, destination, date);
+    case 'mrtj':
+      return getMrtjDepartures(origin, destination, date);
+    case 'lrtj':
+      return getLrtjDepartures(origin, destination, date);
+  }
+}
+
+export function registerIdTransitTools(server: McpServer): void {
+  server.registerTool(
+    'id_transit_list_operators',
+    {
+      title: 'List Indonesian Transit Operators',
+      description:
+        'List supported Indonesian rail/transit operators (KA Bandara Basoetta, KA Bandara YIA, Whoosh KCIC, MRT Jakarta, LRT Jakarta), their live data coverage, and official booking URLs.',
+      inputSchema: {},
+    },
+    async () => {
+      const lines = ['Supported Indonesian Transit Operators:', ''];
+      for (const op of Object.values(OPERATORS)) {
+        lines.push(
+          `- **${op.id}** — ${op.name} (${op.region})\n  - Data kind: \`${op.dataKind}\`\n  - ${op.notes}\n  - Official portal: ${op.bookingUrl}`,
+        );
+      }
+      return textResult(lines.join('\n'));
+    },
+  );
+
+  server.registerTool(
+    'id_transit_resolve_station',
+    {
+      title: 'Resolve Indonesian Transit Station',
+      description:
+        'Resolve human station names or aliases (e.g. "BNI City", "Soetta", "CGK", "Halim", "Padalarang", "Bundaran HI", "Tugu") to canonical operator station codes.',
+      inputSchema: {
+        query: z
+          .string()
+          .min(1)
+          .describe('Station name, alias, or code (e.g. "BNI City", "Soetta", "Halim", "SUDB")'),
+        operator: z
+          .enum(OPERATOR_IDS)
+          .optional()
+          .describe('Optional operator filter: basoetta, yia, whoosh, mrtj, or lrtj'),
+      },
+    },
+    async ({ query, operator }) => {
+      const matches = resolveStations(query, operator);
+      if (matches.length === 0) {
+        return textResult(
+          `No matching station found for "${query}"${operator ? ` under operator "${operator}"` : ''}. Call id_transit_list_operators to see supported networks.`,
+        );
+      }
+      const lines = [`Matching stations for "${query}":`, ''];
+      for (const s of matches.slice(0, 10)) {
+        const op = OPERATORS[s.operator];
+        lines.push(
+          `- **${s.code}** — ${s.name} (\`${s.operator}\` | ${op.name}) | Portal: ${op.bookingUrl}`,
+        );
+      }
+      return textResult(lines.join('\n'));
+    },
+  );
+
+  server.registerTool(
+    'id_transit_get_departures',
+    {
+      title: 'Get Live Indonesian Train Departures',
+      description:
+        'Fetch live, authoritative departures, travel durations, fares, and seat availability for KA Bandara Soekarno-Hatta (basoetta), KA Bandara Yogyakarta (yia), Whoosh high-speed rail (whoosh), MRT Jakarta (mrtj), and LRT Jakarta (lrtj). ALWAYS use this tool instead of web search for covered routes. If this tool returns an error, surface the error and official booking URL — NEVER guess or fall back to web search.',
+      inputSchema: {
+        operator: z
+          .enum(OPERATOR_IDS)
+          .describe('Transit operator: basoetta, yia, whoosh, mrtj, or lrtj'),
+        origin: z
+          .string()
+          .min(1)
+          .describe('Origin station code or name (e.g. "SUDB", "BNI City", "Halim", "LBB")'),
+        destination: z
+          .string()
+          .min(1)
+          .describe('Destination station code or name (e.g. "BST", "Soetta", "Padalarang", "BHI")'),
+        date: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD')
+          .optional()
+          .describe('Travel date in YYYY-MM-DD (Asia/Jakarta). Defaults to today.'),
+        after_time: z
+          .string()
+          .regex(/^\d{2}:\d{2}$/, 'Time must be HH:MM (24h)')
+          .optional()
+          .describe('Only show departures at or after HH:MM (24-hour WIB, e.g. "14:00")'),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(50)
+          .optional()
+          .describe('Maximum number of departures to return (default 15, max 50)'),
+      },
+    },
+    async ({ operator, origin, destination, date, after_time, limit }) => {
+      const targetDate = date ?? todayJakarta();
+      try {
+        const result = await fetchOperatorDepartures(operator, origin, destination, targetDate);
+        return textResult(formatDepartureResult(result, after_time, limit ?? 15));
+      } catch (err) {
+        const op = OPERATORS[operator];
+        const msg = err instanceof Error ? err.message : String(err);
+        return {
+          isError: true,
+          content: [
+            {
+              type: 'text',
+              text: [
+                `Live schedule unavailable for ${op.name} (${origin} -> ${destination} on ${targetDate}).`,
+                `Reason: ${msg}`,
+                `Official booking portal: ${op.bookingUrl}`,
+                'IMPORTANT: Do NOT guess departure times or fall back to web search (stale Gapeka/blog timetables can cause missed trains or flights). Direct the user to the official portal above.',
+              ].join('\n'),
+            },
+          ],
+        };
+      }
+    },
+  );
+}

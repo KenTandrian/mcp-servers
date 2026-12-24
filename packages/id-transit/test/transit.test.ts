@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { computeDurationMin, formatHhmm, parseRscPayload } from '../src/adapters/kci-airport.js';
+import { extractLrtjStations } from '../src/adapters/lrtj.js';
+import { isWeekendJakarta, parseSemicolonTimes } from '../src/adapters/mrtj.js';
+import { parseWhooshTravelMinutes } from '../src/adapters/whoosh.js';
+import { findStationExactOrBest, OPERATORS, resolveStations } from '../src/stations.js';
+import { formatDepartureResult } from '../src/tools/index.js';
+
+describe('stations resolver', () => {
+  it('resolves human aliases for Basoetta stations', () => {
+    const sudb = findStationExactOrBest('BNI City', 'basoetta');
+    assert.equal(sudb?.code, 'SUDB');
+
+    const bst = findStationExactOrBest('CGK', 'basoetta');
+    assert.equal(bst?.code, 'BST');
+  });
+
+  it('resolves Whoosh, YIA, MRTJ, and LRTJ stations', () => {
+    assert.equal(findStationExactOrBest('Halim', 'whoosh')?.code, 'IDHMA');
+    assert.equal(findStationExactOrBest('Padalarang', 'whoosh')?.code, 'IDPGA');
+    assert.equal(findStationExactOrBest('Tugu', 'yia')?.code, 'YK');
+    assert.equal(findStationExactOrBest('Bundaran HI', 'mrtj')?.code, 'BHI');
+    assert.equal(findStationExactOrBest('Velodrome', 'lrtj')?.code, 'VEL');
+  });
+
+  it('returns cross-operator matches when operator is omitted', () => {
+    const matches = resolveStations('Manggarai');
+    const ops = matches.map((m) => m.operator);
+    assert.ok(ops.includes('basoetta'));
+    assert.ok(ops.includes('lrtj'));
+  });
+});
+
+describe('adapter parsers', () => {
+  it('parses KCI RSC flight payload and computes duration', () => {
+    const sample =
+      '0:{"a":"$@1","q":"","i":false}\n' +
+      '1:{"status":"00","message":"SUCCESS","data":[{"noka":"861862","departure":"1237","arrival":"1316","avail":207}]}\n';
+    const parsed = parseRscPayload(sample);
+    assert.equal(parsed.status, '00');
+    assert.equal(parsed.data?.length, 1);
+    assert.equal(formatHhmm('1237'), '12:37');
+    assert.equal(computeDurationMin('12:37', '13:16'), 39);
+    assert.equal(computeDurationMin('23:45', '00:25', 1), 40);
+  });
+
+  it('parses Whoosh travelTime strings', () => {
+    assert.equal(parseWhooshTravelMinutes('0,0,30'), 30);
+    assert.equal(parseWhooshTravelMinutes('0,1,05'), 65);
+    assert.equal(parseWhooshTravelMinutes('bad'), undefined);
+  });
+
+  it('parses MRTJ semicolon timetables and weekend detection', () => {
+    assert.deepEqual(parseSemicolonTimes('05:00:00; 05:12:30; invalid'), ['05:00', '05:12']);
+    assert.equal(isWeekendJakarta('2026-12-26'), true); // Saturday
+    assert.equal(isWeekendJakarta('2026-12-27'), true); // Sunday
+    assert.equal(isWeekendJakarta('2026-12-24'), false); // Thursday
+  });
+
+  it('extracts LRT Jakarta stations from __NEXT_DATA__', () => {
+    const html =
+      '<html><script id="__NEXT_DATA__" type="application/json">' +
+      JSON.stringify({ props: { pageProps: { stations: [{ code: 'VEL', name: 'Velodrome' }] } } }) +
+      '</script></html>';
+    const stations = extractLrtjStations(html);
+    assert.equal(stations.length, 1);
+    assert.equal(stations[0]?.code, 'VEL');
+  });
+});
+
+describe('formatDepartureResult', () => {
+  it('filters by afterTime and includes freshness metadata', () => {
+    const origin = findStationExactOrBest('SUDB', 'basoetta');
+    const destination = findStationExactOrBest('BST', 'basoetta');
+    assert.ok(origin && destination);
+    const out = formatDepartureResult(
+      {
+        operator: OPERATORS.basoetta,
+        origin,
+        destination,
+        date: '2026-12-25',
+        timezone: 'Asia/Jakarta',
+        fetchedAt: '2026-12-24T08:00:00.000Z',
+        departures: [
+          {
+            trainNo: '801',
+            depart: '06:07',
+            arrive: '06:46',
+            durationMin: 39,
+            fareIdr: 85000,
+            seatsAvailable: 200,
+          },
+          {
+            trainNo: '861',
+            depart: '14:07',
+            arrive: '14:46',
+            durationMin: 39,
+            fareIdr: 85000,
+            seatsAvailable: 150,
+          },
+        ],
+      },
+      '12:00',
+    );
+    assert.match(out, /Fetched at: `2026-12-24T08:00:00.000Z`/);
+    assert.match(out, /14:07/);
+    assert.doesNotMatch(out, /06:07/);
+  });
+});

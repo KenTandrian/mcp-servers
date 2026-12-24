@@ -1,0 +1,392 @@
+import type { OperatorId, OperatorInfo, Station } from './types.js';
+
+export const OPERATORS: Record<OperatorId, OperatorInfo> = {
+  basoetta: {
+    id: 'basoetta',
+    name: 'KA Bandara Soekarno-Hatta (Commuter Line Basoetta)',
+    region: 'Jakarta / Jabodetabek (CGK)',
+    dataKind: 'live_availability',
+    bookingUrl: 'https://airport-train.kci.id/',
+    sourceUrl: 'https://airport-train.kci.id/train-schedule',
+    notes: 'Live departures, exact fares, and real-time seat availability from PT KCI.',
+  },
+  yia: {
+    id: 'yia',
+    name: 'KA Bandara Yogyakarta (YIA)',
+    region: 'Yogyakarta (YIA)',
+    dataKind: 'live_availability',
+    bookingUrl: 'https://airport-train.kci.id/',
+    sourceUrl: 'https://airport-train.kci.id/train-schedule',
+    notes: 'Live departures, exact fares, and real-time seat availability from PT KCI.',
+  },
+  whoosh: {
+    id: 'whoosh',
+    name: 'Whoosh High-Speed Railway (KCIC)',
+    region: 'Jakarta – Bandung',
+    dataKind: 'live_availability',
+    bookingUrl: 'https://ticket.kcic.co.id/webTrade/#/home/index',
+    sourceUrl: 'https://ticket.kcic.co.id/ticket/ticketCache/query',
+    notes: 'Live departures, dynamic pricing per seat class, and seat availability from PT KCIC.',
+  },
+  mrtj: {
+    id: 'mrtj',
+    name: 'MRT Jakarta (North–South Line)',
+    region: 'Jakarta',
+    dataKind: 'official_timetable',
+    bookingUrl: 'https://jakartamrt.co.id/id/jadwal-keberangkatan',
+    sourceUrl: 'https://beweb-dev.jakartamrt.co.id/middleware/api/datum',
+    notes: 'Official weekday/weekend departure timetable across all 13 North–South stations.',
+  },
+  lrtj: {
+    id: 'lrtj',
+    name: 'LRT Jakarta',
+    region: 'Jakarta',
+    dataKind: 'official_headway',
+    bookingUrl: 'https://www.lrtjakarta.co.id/jadwal.html',
+    sourceUrl: 'https://www.lrtjakarta.co.id/jadwal.html',
+    notes:
+      'Live station-to-station fare and travel duration from LRT Jakarta (10-min headway, 05:30–23:00 WIB).',
+  },
+};
+
+export const STATIONS: Station[] = [
+  // KA Bandara Basoetta (JABO)
+  {
+    operator: 'basoetta',
+    code: 'BST',
+    name: 'Bandara Soekarno-Hatta',
+    aliases: ['soetta', 'cgk', 'soekarno hatta', 'bandara soetta', 'shia', 'airport'],
+    order: 1,
+  },
+  {
+    operator: 'basoetta',
+    code: 'BPR',
+    name: 'Batuceper',
+    aliases: ['batu ceper', 'tangerang'],
+    order: 2,
+  },
+  {
+    operator: 'basoetta',
+    code: 'RW',
+    name: 'Rawa Buaya',
+    aliases: ['rawabuaya'],
+    order: 3,
+  },
+  {
+    operator: 'basoetta',
+    code: 'DU',
+    name: 'Duri',
+    aliases: ['stasiun duri'],
+    order: 4,
+  },
+  {
+    operator: 'basoetta',
+    code: 'SUDB',
+    name: 'Sudirman Baru (BNI City)',
+    aliases: ['bni city', 'bnicity', 'sudirman baru', 'sudirmanbaru', 'dukuh atas'],
+    order: 5,
+  },
+  {
+    operator: 'basoetta',
+    code: 'MRI',
+    name: 'Manggarai',
+    aliases: ['stasiun manggarai'],
+    order: 6,
+  },
+  {
+    operator: 'basoetta',
+    code: 'DPB',
+    name: 'Depok Baru',
+    aliases: ['depokbaru', 'depok'],
+    order: 7,
+  },
+
+  // KA Bandara Yogyakarta (YIA)
+  {
+    operator: 'yia',
+    code: 'YK',
+    name: 'Yogyakarta (Tugu)',
+    aliases: ['tugu', 'jogja', 'yogya', 'stasiun tugu', 'stasiun yogyakarta'],
+    order: 1,
+  },
+  {
+    operator: 'yia',
+    code: 'WT',
+    name: 'Wates',
+    aliases: ['stasiun wates', 'kulon progo'],
+    order: 2,
+  },
+  {
+    operator: 'yia',
+    code: 'YIA',
+    name: 'Bandara Internasional Yogyakarta (YIA)',
+    aliases: ['bandara yia', 'yogyakarta airport', 'kulonprogo airport'],
+    order: 3,
+  },
+
+  // Whoosh (KCIC)
+  {
+    operator: 'whoosh',
+    code: 'IDHMA',
+    name: 'Halim',
+    aliases: ['stasiun halim', 'jakarta', 'kcic halim', 'whoosh halim'],
+    order: 1,
+  },
+  {
+    operator: 'whoosh',
+    code: 'IDPGA',
+    name: 'Padalarang',
+    aliases: ['stasiun padalarang', 'bandung', 'feeder bandung'],
+    order: 2,
+  },
+  {
+    operator: 'whoosh',
+    code: 'IDTLA',
+    name: 'Tegalluar Summarecon',
+    aliases: ['tegalluar', 'summarecon', 'stasiun tegalluar'],
+    order: 3,
+  },
+
+  // MRT Jakarta (North–South Line, ordered South -> North: 1 = Lebak Bulus .. 13 = Bundaran HI)
+  {
+    operator: 'mrtj',
+    code: 'LBB',
+    name: 'Lebak Bulus Bank Syariah Indonesia',
+    aliases: ['lebak bulus', 'lebakbulus', 'grab'],
+    order: 1,
+    externalId: 4,
+  },
+  {
+    operator: 'mrtj',
+    code: 'FTM',
+    name: 'Fatmawati Indomaret',
+    aliases: ['fatmawati'],
+    order: 2,
+    externalId: 33,
+  },
+  {
+    operator: 'mrtj',
+    code: 'CPR',
+    name: 'Cipete Raya TUKU',
+    aliases: ['cipete', 'cipete raya'],
+    order: 3,
+    externalId: 32,
+  },
+  {
+    operator: 'mrtj',
+    code: 'HJN',
+    name: 'Haji Nawi',
+    aliases: ['hajinawi'],
+    order: 4,
+    externalId: 34,
+  },
+  {
+    operator: 'mrtj',
+    code: 'BLA',
+    name: 'Blok A Visa',
+    aliases: ['blok a', 'bloka'],
+    order: 5,
+    externalId: 35,
+  },
+  {
+    operator: 'mrtj',
+    code: 'BLM',
+    name: 'Blok M BCA',
+    aliases: ['blok m', 'blokm'],
+    order: 6,
+    externalId: 36,
+  },
+  {
+    operator: 'mrtj',
+    code: 'ASN',
+    name: 'ASEAN',
+    aliases: ['asean headquarter', 'sisingamangaraja'],
+    order: 7,
+    externalId: 5,
+  },
+  {
+    operator: 'mrtj',
+    code: 'SNY',
+    name: 'Senayan Mastercard',
+    aliases: ['senayan', 'fx sudirman', 'gbk'],
+    order: 8,
+    externalId: 37,
+  },
+  {
+    operator: 'mrtj',
+    code: 'IST',
+    name: 'Istora Mandiri',
+    aliases: ['istora', 'scbd'],
+    order: 9,
+    externalId: 38,
+  },
+  {
+    operator: 'mrtj',
+    code: 'BNH',
+    name: 'Bendungan Hilir',
+    aliases: ['benhil', 'semanggi'],
+    order: 10,
+    externalId: 39,
+  },
+  {
+    operator: 'mrtj',
+    code: 'STB',
+    name: 'Setiabudi Astra',
+    aliases: ['setiabudi', 'astra'],
+    order: 11,
+    externalId: 40,
+  },
+  {
+    operator: 'mrtj',
+    code: 'DKA',
+    name: 'Dukuh Atas BNI',
+    aliases: ['dukuh atas', 'bni', 'sudirman'],
+    order: 12,
+    externalId: 41,
+  },
+  {
+    operator: 'mrtj',
+    code: 'BHI',
+    name: 'Bundaran HI Bank Jakarta',
+    aliases: ['bundaran hi', 'hi', 'plaza indonesia', 'grand indonesia', 'thamrin'],
+    order: 13,
+    externalId: 6,
+  },
+
+  // LRT Jakarta
+  {
+    operator: 'lrtj',
+    code: 'KPG',
+    name: 'Pegangsaan Dua (Kelapa Gading)',
+    aliases: ['kelapa gading', 'pegangsaan dua', 'pegangsaan'],
+    order: 1,
+  },
+  {
+    operator: 'lrtj',
+    code: 'BVU',
+    name: 'Boulevard Utara Summarecon Mall',
+    aliases: ['boulevard utara', 'mkq', 'mkg', 'summarecon mall kelapa gading'],
+    order: 2,
+  },
+  {
+    operator: 'lrtj',
+    code: 'BVS',
+    name: 'Boulevard Selatan',
+    aliases: ['boulevard selatan'],
+    order: 3,
+  },
+  {
+    operator: 'lrtj',
+    code: 'PUM',
+    name: 'Pulomas',
+    aliases: ['pulo mas'],
+    order: 4,
+  },
+  {
+    operator: 'lrtj',
+    code: 'EQT',
+    name: 'Equestrian',
+    aliases: ['equestrian pulomas'],
+    order: 5,
+  },
+  {
+    operator: 'lrtj',
+    code: 'VEL',
+    name: 'Velodrome',
+    aliases: ['rawamangun velodrome'],
+    order: 6,
+  },
+  {
+    operator: 'lrtj',
+    code: 'RWM',
+    name: 'Rawamangun',
+    aliases: ['stasiun rawamangun'],
+    order: 7,
+  },
+  {
+    operator: 'lrtj',
+    code: 'PKA',
+    name: 'Pramuka',
+    aliases: ['pramuka bpkp'],
+    order: 8,
+  },
+  {
+    operator: 'lrtj',
+    code: 'MAT',
+    name: 'Matraman',
+    aliases: ['stasiun matraman'],
+    order: 9,
+  },
+  {
+    operator: 'lrtj',
+    code: 'PKM',
+    name: 'Proklamasi',
+    aliases: ['pasar rumput'],
+    order: 10,
+  },
+  {
+    operator: 'lrtj',
+    code: 'MGI',
+    name: 'Manggarai',
+    aliases: ['lrt manggarai'],
+    order: 11,
+  },
+];
+
+function normalize(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function resolveStations(query: string, operator?: OperatorId): Station[] {
+  const q = normalize(query);
+  if (!q) return [];
+
+  const pool = operator ? STATIONS.filter((s) => s.operator === operator) : STATIONS;
+  const scored: Array<{ station: Station; score: number }> = [];
+
+  for (const station of pool) {
+    const codeNorm = normalize(station.code);
+    const nameNorm = normalize(station.name);
+    const aliasesNorm = station.aliases.map(normalize);
+
+    let score = 0;
+    if (codeNorm === q) {
+      score = 100;
+    } else if (nameNorm === q || aliasesNorm.includes(q)) {
+      score = 95;
+    } else if (nameNorm.startsWith(q) || aliasesNorm.some((a) => a.startsWith(q))) {
+      score = 80;
+    } else if (nameNorm.includes(q) || aliasesNorm.some((a) => a.includes(q))) {
+      score = 65;
+    } else if (q.includes(codeNorm) && codeNorm.length >= 3) {
+      score = 55;
+    } else {
+      const tokens = q.split(' ').filter((t) => t.length >= 2);
+      if (
+        tokens.length > 0 &&
+        tokens.every(
+          (t) => nameNorm.includes(t) || aliasesNorm.some((a) => a.includes(t)) || codeNorm === t,
+        )
+      ) {
+        score = 50;
+      }
+    }
+
+    if (score > 0) {
+      scored.push({ station, score });
+    }
+  }
+
+  return scored
+    .sort((a, b) => b.score - a.score || a.station.order - b.station.order)
+    .map((entry) => entry.station);
+}
+
+export function findStationExactOrBest(query: string, operator: OperatorId): Station | undefined {
+  const matches = resolveStations(query, operator);
+  return matches[0];
+}

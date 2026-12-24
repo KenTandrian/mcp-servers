@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { compareCardsForSpend } from '../src/calculator.js';
 import { CARDS, findCards } from '../src/data/cards.js';
-import { parseBcaPromos, parseMandiriPromos } from '../src/promos.js';
+import { interleavePromos, parseBcaPromos, parseMandiriPromos } from '../src/promos.js';
 
 describe('id-cards dataset & search', () => {
   it('contains both credit and debit cards with verification metadata', () => {
@@ -71,15 +71,37 @@ describe('bank promo HTML parsers', () => {
     assert.equal(promos[0]?.url, 'https://promo.bca.co.id/id/all/2026/12/23/19/Bonte-Cafe');
   });
 
-  it('parses Mandiri hot-offer cards from SSR HTML', () => {
+  it('parses Mandiri hot-offer cards without duplicating responsive desktop/mobile merchant labels', () => {
     const html =
       '<div class="col pull-down-20 hoff_item">' +
       '<a href="https://www.mandirikartukredit.com/hot-offer/promo-boga-group-hemat-20">' +
       '<span class="ribbon--tittle">Hemat </span><span class="ribbon--text">20%</span>' +
-      '<h4 class="color-blue hoff_merc_title">Boga Group</h4></a></div>';
+      '<h4 class="color-blue hoff_merc_title">' +
+      '<b class=" d-none d-lg-block">Boga Group</b>' +
+      '<b class="d-lg-none">Boga Group</b>' +
+      '</h4></a></div>';
     const promos = parseMandiriPromos(html);
     assert.equal(promos.length, 1);
     assert.equal(promos[0]?.bank, 'Mandiri');
+    assert.equal(promos[0]?.merchant, 'Boga Group');
     assert.equal(promos[0]?.title, 'Boga Group — Hemat 20%');
+  });
+
+  it('interleaves promos across banks so small limits surface both BCA and Mandiri', () => {
+    const bca = [1, 2, 3, 4].map((n) => ({
+      bank: 'BCA' as const,
+      title: `BCA ${n}`,
+      url: `https://promo.bca.co.id/${n}`,
+    }));
+    const mandiri = [1, 2].map((n) => ({
+      bank: 'Mandiri' as const,
+      title: `Mandiri ${n}`,
+      url: `https://www.mandirikartukredit.com/hot-offer/${n}`,
+    }));
+    const merged = interleavePromos([bca, mandiri]).slice(0, 4);
+    assert.deepEqual(
+      merged.map((p) => p.title),
+      ['BCA 1', 'Mandiri 1', 'BCA 2', 'Mandiri 2'],
+    );
   });
 });

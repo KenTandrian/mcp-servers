@@ -97,7 +97,9 @@ export function parseMandiriPromos(html: string): BankPromo[] {
       .trim();
 
     const merchantMatch = block.match(/class="[^"]*hoff_merc_title[^"]*"[^>]*>([\s\S]*?)<\/h4>/);
-    const merchant = merchantMatch ? stripTags(merchantMatch[1]) : undefined;
+    const merchantRaw = merchantMatch?.[1];
+    const firstBold = merchantRaw?.match(/<b[^>]*>([\s\S]*?)<\/b>/i);
+    const merchant = merchantRaw ? stripTags(firstBold?.[1] ?? merchantRaw) : undefined;
 
     const altMatch = block.match(/class="img-fluid lazyload"[^>]*alt="([^"]+)"/);
     const altTitle = altMatch ? decodeEntities(altMatch[1]) : undefined;
@@ -150,6 +152,18 @@ async function fetchMandiriPromos(): Promise<BankPromo[]> {
   return promos;
 }
 
+export function interleavePromos(groups: BankPromo[][]): BankPromo[] {
+  const out: BankPromo[] = [];
+  const maxLen = groups.reduce((max, g) => Math.max(max, g.length), 0);
+  for (let i = 0; i < maxLen; i++) {
+    for (const group of groups) {
+      const item = group[i];
+      if (item) out.push(item);
+    }
+  }
+  return out;
+}
+
 export async function searchBankPromos(options: {
   bank?: PromoBank;
   category?: PromoCategory;
@@ -173,17 +187,20 @@ export async function searchBankPromos(options: {
     }),
   );
 
-  let promos = results.flat();
-  if (options.query?.trim()) {
-    const q = options.query.trim().toLowerCase();
-    promos = promos.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        (p.merchant?.toLowerCase().includes(q) ?? false) ||
-        (p.highlight?.toLowerCase().includes(q) ?? false) ||
-        p.url.toLowerCase().includes(q),
-    );
-  }
+  const q = options.query?.trim().toLowerCase();
+  const filteredGroups = q
+    ? results.map((group) =>
+        group.filter(
+          (p) =>
+            p.title.toLowerCase().includes(q) ||
+            (p.merchant?.toLowerCase().includes(q) ?? false) ||
+            (p.highlight?.toLowerCase().includes(q) ?? false) ||
+            p.url.toLowerCase().includes(q),
+        ),
+      )
+    : results;
+
+  const promos = interleavePromos(filteredGroups);
 
   return {
     promos: promos.slice(0, options.limit ?? 15),

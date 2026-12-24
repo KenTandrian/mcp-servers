@@ -21,7 +21,7 @@ export const INDONESIA_MCP_INSTRUCTIONS = [
   '- Indonesian weather forecasts, earthquakes, and region codes: use BMKG tools (get_weather_forecast, get_latest_earthquake, get_recent_earthquakes, list_regions).',
   '- Official Bank Indonesia IDR exchange rates and IDR crypto tickers (Indodax, Pintu): use get_idr_exchange_rate, get_crypto_prices_idr, and compare_crypto_idr.',
   '- Indonesian news (CNBC Indonesia, Antara, Tempo): use get_latest_news, search_news, and list_news_sources.',
-  '- Indonesian credit & multi-currency debit cards (miles, cashback, FX net-value comparison): use id_cards_list, id_cards_get, and id_cards_compare_spend.',
+  '- Indonesian credit & multi-currency debit cards (miles, cashback, FX net-value comparison, live BCA/Mandiri promos): use id_cards_list, id_cards_get, id_cards_compare_spend, and id_cards_search_promos.',
   '- Tokopedia product/shop/review lookup: use search_products, get_shop_info, get_product_reviews, etc.',
 ].join('\n');
 

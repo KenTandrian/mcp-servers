@@ -41,13 +41,13 @@ async function runSuite(baseUrl: string): Promise<void> {
   assert.equal(getMcpRes.status, 405, `Expected 405 on GET /mcp, got ${getMcpRes.status}`);
   console.log('GET /mcp -> 405 OK');
 
-  // 3. Default remote MCP over Streamable HTTP (transit, weather, finance, news, cards -> 16 tools)
+  // 3. Default remote MCP over Streamable HTTP (transit, weather, finance, news, cards -> 17 tools)
   const fullClient = new Client({ name: 'indonesia-smoke-full', version: '0.1.0' });
   const fullTransport = new StreamableHTTPClientTransport(new URL(`${baseUrl}/mcp`));
   await fullClient.connect(fullTransport);
   try {
     const { tools } = await fullClient.listTools();
-    assert.equal(tools.length, 16, `Expected 16 default remote tools, got ${tools.length}`);
+    assert.equal(tools.length, 17, `Expected 17 default remote tools, got ${tools.length}`);
     console.log(`Streamable HTTP /mcp OK (${tools.length} tools)`);
 
     const resolved = getText(

@@ -31,6 +31,10 @@ export function renderLandingHtml(origin: string): string {
   <meta name="color-scheme" content="light dark">
   <title>indonesia-mcp</title>
   <meta name="description" content="Free, zero-config MCP server for live Indonesian rail schedules, BMKG weather and earthquakes, Bank Indonesia FX and crypto, and local news.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${escapeHtml(origin)}/">
+  <meta property="og:title" content="indonesia-mcp — Live Indonesian Data for AI Agents">
+  <meta property="og:description" content="Free, zero-config Remote MCP server for live KA Bandara, Whoosh, MRT/LRT Jakarta schedules, BMKG weather &amp; earthquakes, BI Kurs, and Indonesian news.">
   <style>${LANDING_CSS}</style>
 </head>
 <body class="bg-white text-neutral-900 antialiased selection:bg-neutral-900 selection:text-white dark:bg-neutral-950 dark:text-neutral-100 dark:selection:bg-neutral-100 dark:selection:text-neutral-950">
@@ -129,10 +133,15 @@ export function renderLandingHtml(origin: string): string {
       </ul>
     </section>
 
-    <footer class="mt-12 flex flex-wrap gap-x-5 gap-y-2 border-t border-neutral-200 pt-6 font-mono text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-      <a href="https://github.com/KenTandrian/mcp-servers" class="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-neutral-100">GitHub</a>
-      <a href="/health" class="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-neutral-100">/health</a>
-      <span>MIT License</span>
+    <footer class="mt-12 border-t border-neutral-200 pt-6 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+      <div class="flex flex-wrap gap-x-5 gap-y-2 font-mono">
+        <a href="https://github.com/KenTandrian/mcp-servers" class="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-neutral-100">GitHub</a>
+        <a href="/health" class="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-neutral-100">/health</a>
+        <span>MIT License</span>
+      </div>
+      <p class="mt-3 text-neutral-500 dark:text-neutral-400">
+        Unofficial open-source project. Not affiliated with BMKG, Bank Indonesia, PT KAI, KCI, KCIC, Railink, MRT Jakarta, or LRT Jakarta.
+      </p>
     </footer>
   </main>
 

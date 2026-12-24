@@ -19,6 +19,16 @@ export const OPERATORS: Record<OperatorId, OperatorInfo> = {
     sourceUrl: 'https://airport-train.kci.id/train-schedule',
     notes: 'Live departures, exact fares, and real-time seat availability from PT KCI.',
   },
+  kualanamu: {
+    id: 'kualanamu',
+    name: 'KA Bandara Kualanamu / Srilelawangsa (Railink)',
+    region: 'Medan / North Sumatra (KNO)',
+    dataKind: 'live_availability',
+    bookingUrl: 'https://reservation.railink.co.id/',
+    sourceUrl:
+      'https://reservationsvc.railink.co.id/api/service/artsmidapp/middleware/schedule/arts_getschedule_ibook_queue',
+    notes: 'Live departures, exact fares, and real-time seat availability from PT Railink.',
+  },
   whoosh: {
     id: 'whoosh',
     name: 'Whoosh High-Speed Railway (KCIC)',
@@ -122,6 +132,64 @@ export const STATIONS: Station[] = [
     name: 'Bandara Internasional Yogyakarta (YIA)',
     aliases: ['bandara yia', 'yogyakarta airport', 'kulonprogo airport'],
     order: 3,
+  },
+
+  // KA Bandara Kualanamu / Srilelawangsa (Medan)
+  {
+    operator: 'kualanamu',
+    code: 'KBG',
+    name: 'Kuala Bingai',
+    aliases: ['kualabingai', 'stabat'],
+    order: 1,
+  },
+  {
+    operator: 'kualanamu',
+    code: 'BIJ',
+    name: 'Binjai',
+    aliases: ['stasiun binjai'],
+    order: 2,
+  },
+  {
+    operator: 'kualanamu',
+    code: 'MDN',
+    name: 'Medan',
+    aliases: ['stasiun medan', 'kota medan', 'city railway station'],
+    order: 3,
+  },
+  {
+    operator: 'kualanamu',
+    code: 'BAP',
+    name: 'Bandar Khalipah',
+    aliases: ['bandarkhalipah'],
+    order: 4,
+  },
+  {
+    operator: 'kualanamu',
+    code: 'BTK',
+    name: 'Batang Kuis',
+    aliases: ['batangkuis'],
+    order: 5,
+  },
+  {
+    operator: 'kualanamu',
+    code: 'ARB',
+    name: 'Araskabu',
+    aliases: ['stasiun araskabu'],
+    order: 6,
+  },
+  {
+    operator: 'kualanamu',
+    code: 'KNM',
+    name: 'Bandara Kualanamu (KNO)',
+    aliases: ['kno', 'kualanamu', 'kuala namu', 'medan airport', 'bandara kualanamu'],
+    order: 7,
+  },
+  {
+    operator: 'kualanamu',
+    code: 'LBP',
+    name: 'Lubuk Pakam',
+    aliases: ['lubukpakam'],
+    order: 8,
   },
 
   // Whoosh (KCIC)

@@ -84,6 +84,16 @@ async function main(): Promise<void> {
     assert.match(yia, /YK.*YIA/);
     console.log('yia live OK');
 
+    const kualanamu = getText(
+      await client.callTool({
+        name: 'id_transit_get_departures',
+        arguments: { operator: 'kualanamu', origin: 'Medan', destination: 'KNO', date, limit: 3 },
+      }),
+    );
+    assert.match(kualanamu, /MDN.*KNM/);
+    assert.match(kualanamu, /seats/);
+    console.log('kualanamu live OK');
+
     const whoosh = getText(
       await client.callTool({
         name: 'id_transit_get_departures',

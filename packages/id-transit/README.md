@@ -10,6 +10,7 @@ Built to eliminate silent timetable hallucinations (stale Gapeka blog posts & SE
 |---|---|---|---|
 | **KA Bandara Soekarno-Hatta** | `basoetta` | BST, BPR, RW, DU, SUDB (BNI City), MRI, DPB | Live departures, fares & seat counts (`airport-train.kci.id`) |
 | **KA Bandara Yogyakarta** | `yia` | YK (Tugu), WT (Wates), YIA | Live departures, fares & seat counts (`airport-train.kci.id`) |
+| **KA Bandara Kualanamu (Medan)** | `kualanamu` | MDN (Medan), KNM (KNO), BIJ (Binjai), KBG, BAP, BTK, ARB, LBP | Live departures, fares & seat counts (`reservation.railink.co.id`) |
 | **Whoosh (KCIC)** | `whoosh` | Halim (`IDHMA`), Padalarang (`IDPGA`), Tegalluar (`IDTLA`) | Live departures, dynamic class fares & seat availability (`ticket.kcic.co.id`) |
 | **MRT Jakarta** | `mrtj` | All 13 North–South stations (Lebak Bulus ↔ Bundaran HI) | Official weekday/weekend timetable (`jakartamrt.co.id`) |
 | **LRT Jakarta** | `lrtj` | All 11 stations (Pegangsaan Dua ↔ Manggarai) | Live fares & inter-station travel times + 10-min headway (`lrtjakarta.co.id`) |

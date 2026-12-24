@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { computeDurationMin, formatHhmm, parseRscPayload } from '../src/adapters/kci-airport.js';
 import { extractLrtjStations } from '../src/adapters/lrtj.js';
 import { isWeekendJakarta, parseSemicolonTimes } from '../src/adapters/mrtj.js';
+import { parseRailinkDepartures } from '../src/adapters/railink.js';
 import { parseWhooshTravelMinutes } from '../src/adapters/whoosh.js';
 import { findStationExactOrBest, OPERATORS, resolveStations } from '../src/stations.js';
 import { formatDepartureResult } from '../src/tools/index.js';
@@ -20,6 +21,8 @@ describe('stations resolver', () => {
     assert.equal(findStationExactOrBest('Halim', 'whoosh')?.code, 'IDHMA');
     assert.equal(findStationExactOrBest('Padalarang', 'whoosh')?.code, 'IDPGA');
     assert.equal(findStationExactOrBest('Tugu', 'yia')?.code, 'YK');
+    assert.equal(findStationExactOrBest('Medan', 'kualanamu')?.code, 'MDN');
+    assert.equal(findStationExactOrBest('KNO', 'kualanamu')?.code, 'KNM');
     assert.equal(findStationExactOrBest('Bundaran HI', 'mrtj')?.code, 'BHI');
     assert.equal(findStationExactOrBest('Velodrome', 'lrtj')?.code, 'VEL');
   });
@@ -56,6 +59,32 @@ describe('adapter parsers', () => {
     assert.equal(isWeekendJakarta('2026-12-26'), true); // Saturday
     assert.equal(isWeekendJakarta('2026-12-27'), true); // Sunday
     assert.equal(isWeekendJakarta('2026-12-24'), false); // Thursday
+  });
+
+  it('parses Railink Kualanamu schedule response', () => {
+    const deps = parseRailinkDepartures({
+      response: {
+        availabilitydatalist: [
+          {
+            scheduleDatas: [
+              {
+                noka: 'U6',
+                trainname: 'KA SRILELAWANGSA',
+                stopdeparture: '0750',
+                stoparrival: '0834',
+                allocationDatas: [{ seatavailable: 127, faretotamount: 70000 }],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    assert.equal(deps.length, 1);
+    assert.equal(deps[0]?.depart, '07:50');
+    assert.equal(deps[0]?.arrive, '08:34');
+    assert.equal(deps[0]?.durationMin, 44);
+    assert.equal(deps[0]?.fareIdr, 70000);
+    assert.equal(deps[0]?.seatsAvailable, 127);
   });
 
   it('extracts LRT Jakarta stations from __NEXT_DATA__', () => {

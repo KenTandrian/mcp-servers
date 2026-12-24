@@ -1,4 +1,4 @@
-export type OperatorId = 'basoetta' | 'yia' | 'whoosh' | 'mrtj' | 'lrtj';
+export type OperatorId = 'basoetta' | 'yia' | 'kualanamu' | 'whoosh' | 'mrtj' | 'lrtj';
 
 export type DataKind = 'live_availability' | 'official_timetable' | 'official_headway';
 

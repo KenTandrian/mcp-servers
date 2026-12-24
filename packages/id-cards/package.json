@@ -1,0 +1,62 @@
+{
+  "name": "@kentandrian/id-cards-mcp",
+  "version": "0.1.0",
+  "description": "Indonesian credit and multi-currency debit card MCP server with deterministic miles, cashback, and FX net-value comparison",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "indonesia",
+    "credit-card",
+    "debit-card",
+    "miles",
+    "krisflyer",
+    "garudamiles",
+    "fx",
+    "poket-valas",
+    "southeast-asia"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KenTandrian/mcp-servers.git",
+    "directory": "packages/id-cards"
+  },
+  "homepage": "https://github.com/KenTandrian/mcp-servers/tree/main/packages/id-cards#readme",
+  "bugs": {
+    "url": "https://github.com/KenTandrian/mcp-servers/issues"
+  },
+  "mcpName": "io.github.KenTandrian/id-cards-mcp",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "exports": {
+    ".": "./build/tools/index.js"
+  },
+  "bin": {
+    "id-cards-mcp": "./build/index.js"
+  },
+  "files": [
+    "build",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "node build/index.js",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "tsx --test test/*.test.ts",
+    "test:smoke": "tsx test/smoke.ts",
+    "test": "pnpm test:unit",
+    "clean": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@kentandrian/mcp-core": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "zod": "^3.25.0"
+  }
+}

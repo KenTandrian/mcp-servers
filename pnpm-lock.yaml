@@ -202,6 +202,18 @@ importers:
 
   packages/core: {}
 
+  packages/id-cards:
+    dependencies:
+      '@kentandrian/mcp-core':
+        specifier: workspace:*
+        version: link:../core
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.25.0
+        version: 1.32.2(zod@3.25.76)
+      zod:
+        specifier: ^3.25.0
+        version: 3.25.76
+
   packages/id-finance:
     dependencies:
       '@kentandrian/mcp-core':

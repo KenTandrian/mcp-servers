@@ -1,0 +1,542 @@
+import type { CardProfile } from '../types.js';
+
+const VERIFIED_DATE = '2026-12-24';
+
+export const CARDS: CardProfile[] = [
+  // =========================================================================
+  // CREDIT CARDS (13 curated top Indonesian cards)
+  // =========================================================================
+  {
+    id: 'bca-sq-infinite',
+    name: 'BCA Singapore Airlines KrisFlyer Visa Infinite',
+    aliases: ['bca krisflyer infinite', 'bca sq infinite', 'sq infinite'],
+    issuer: 'BCA',
+    cardType: 'credit',
+    network: 'Visa',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 10800,
+      idrPerMileOverseas: 10800,
+      rewardProgram: 'KrisFlyer Miles (auto-converted)',
+    },
+    fxFeePct: 2.0,
+    annualFeeIdr: 1_200_000,
+    annualFeeNote: 'Often waivable with regular spend via Halo BCA.',
+    perks: [
+      'Direct auto-conversion to KrisFlyer miles',
+      'Competitive BCA FX spread (~2%)',
+      'Monthly bonus miles tier for Rp20M+ / Rp50M+ spend (effective ~Rp7.500/mile)',
+    ],
+    notes:
+      'Base earn rate Rp10.800/mile; effective rate improves with monthly bonus spend tiers. Watch for announced 2027 BCA SQ tier revisions.',
+    sourceUrl: 'https://www.bca.co.id/id/Individu/produk/kartu-kredit',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'bca-sq-signature',
+    name: 'BCA Singapore Airlines KrisFlyer Visa Signature',
+    aliases: ['bca krisflyer signature', 'bca sq signature', 'sq signature'],
+    issuer: 'BCA',
+    cardType: 'credit',
+    network: 'Visa',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 13500,
+      idrPerMileOverseas: 13500,
+      rewardProgram: 'KrisFlyer Miles (auto-converted)',
+    },
+    fxFeePct: 2.0,
+    annualFeeIdr: 500_000,
+    annualFeeNote: 'Generally waivable with spend via Halo BCA.',
+    perks: [
+      'Direct KrisFlyer auto-conversion',
+      'Low BCA FX spread (~2%)',
+      'BCA dining & Starbucks promos',
+    ],
+    notes: 'Entry-to-mid KrisFlyer card; Rp13.500/mile base earn rate.',
+    sourceUrl: 'https://www.bca.co.id/id/Individu/produk/kartu-kredit',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'bca-mastercard-world',
+    name: 'BCA Mastercard World',
+    aliases: ['bca world', 'mastercard world bca'],
+    issuer: 'BCA',
+    cardType: 'credit',
+    network: 'Mastercard',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 12000,
+      idrPerMileOverseas: 12000,
+      rewardProgram: 'Reward BCA -> KrisFlyer / GarudaMiles',
+    },
+    fxFeePct: 2.0,
+    annualFeeIdr: 1_000_000,
+    annualFeeNote: 'Waivable for BCA Solitaire/Prioritas or active spend.',
+    perks: ['Flexible Reward BCA points', 'Low BCA FX spread', 'Airport lounge & travel insurance'],
+    notes: 'Strong BCA all-rounder with flexible Reward BCA redemption.',
+    sourceUrl: 'https://www.bca.co.id/id/Individu/produk/kartu-kredit',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'bca-everyday',
+    name: 'BCA Everyday Card',
+    aliases: ['bca everyday', 'everyday card'],
+    issuer: 'BCA',
+    cardType: 'credit',
+    network: 'Visa',
+    rewardType: 'cashback',
+    earn: {
+      cashbackPctDomestic: 0.5,
+      cashbackPctOverseas: 0.5,
+      categoryCashbackPct: {
+        supermarket: 5.0,
+      },
+      rewardProgram: 'Cashback (capped monthly)',
+    },
+    fxFeePct: 2.5,
+    annualFeeIdr: 125_000,
+    annualFeeNote: 'Low annual fee, easily waivable.',
+    perks: [
+      '5% cashback at selected supermarkets (monthly cap applies)',
+      '5% cashback at SPBU/fuel',
+    ],
+    notes: 'Best kept for domestic supermarket & fuel spend, not overseas travel.',
+    sourceUrl: 'https://www.bca.co.id/id/Individu/produk/kartu-kredit',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'uob-privi-miles',
+    name: 'UOB PRIVI Miles',
+    aliases: ['uob privi', 'privi miles', 'uob privi miles'],
+    issuer: 'UOB',
+    cardType: 'credit',
+    network: 'Visa',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 10000,
+      idrPerMileOverseas: 10000,
+      idrPerMileByCurrency: {
+        SGD: 4500,
+        MYR: 4500,
+        THB: 4500,
+        VND: 4500,
+      },
+      rewardProgram: 'UOB Miles -> KrisFlyer / GarudaMiles / Asia Miles',
+    },
+    fxFeePct: 3.0,
+    annualFeeIdr: 1_000_000,
+    annualFeeNote: 'Waivable with spend or points.',
+    perks: [
+      'Accelerated Rp4.500/mile in SGD, MYR, THB, and VND',
+      'Flexible transfer to KrisFlyer, GarudaMiles, Asia Miles',
+      'Airport lounge access',
+    ],
+    notes:
+      'Standout card for ASEAN currency spend (SGD/MYR/THB/VND at ~Rp4.500/mile) where miles value easily outweighs the ~3% FX markup.',
+    sourceUrl: 'https://www.uob.co.id/personal/kartu-kredit/uob-privi-miles.page',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'uob-zenith',
+    name: 'UOB Zenith',
+    aliases: ['zenith', 'uob zenith'],
+    issuer: 'UOB',
+    cardType: 'credit',
+    network: 'Visa',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 7500,
+      idrPerMileOverseas: 5000,
+      rewardProgram: 'UOB Points -> KrisFlyer / GarudaMiles / Asia Miles',
+    },
+    fxFeePct: 3.0,
+    annualFeeIdr: 3_500_000,
+    annualFeeNote: 'High annual fee; usually offset by annual renewal bonus miles.',
+    perks: [
+      'Top-tier overseas earn rate (~Rp5.000/mile)',
+      'DragonPass lounge visits',
+      'Annual bonus miles',
+    ],
+    notes: 'High-tier UOB travel card for heavy domestic and international spenders.',
+    sourceUrl: 'https://www.uob.co.id/personal/kartu-kredit',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'cimb-jcb-ultimate',
+    name: 'CIMB Niaga JCB Ultimate',
+    aliases: ['cimb jcb', 'jcb ultimate', 'cimb niaga jcb ultimate'],
+    issuer: 'CIMB Niaga',
+    cardType: 'credit',
+    network: 'JCB',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 7500,
+      idrPerMileOverseas: 7500,
+      rewardProgram: 'Poin Xtra -> KrisFlyer / GarudaMiles / Asia Miles',
+    },
+    fxFeePct: 2.5,
+    annualFeeIdr: 0,
+    annualFeeNote: 'Free annual fee for life (subject to CIMB Niaga T&C).',
+    perks: [
+      'Free annual fee',
+      'International JCB airport lounges (Japan, Singapore, Hawaii, etc.)',
+      'Frequent Japan & dining cashback promos',
+    ],
+    notes:
+      'Solid zero-annual-fee miles card at ~Rp7.500/KrisFlyer mile; especially strong in Japan.',
+    sourceUrl: 'https://www.cimbniaga.co.id/id/personal/kartu-kredit',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'ocbc-90n',
+    name: 'OCBC 90°N',
+    aliases: ['ocbc 90n', 'ocbc 90', '90n'],
+    issuer: 'OCBC',
+    cardType: 'credit',
+    network: 'Visa',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 12000,
+      idrPerMileOverseas: 10000,
+      rewardProgram: 'Travel Miles (1:1 KrisFlyer / 1:1.05 GarudaMiles)',
+    },
+    fxFeePct: 2.5,
+    annualFeeIdr: 1_000_000,
+    annualFeeNote: 'First year free; waivable with OCBC Nyala/Premier or spend.',
+    perks: [
+      'No expiry on Travel Miles',
+      'DragonPass airport lounge access',
+      'Clean 1:1 KrisFlyer transfer',
+    ],
+    notes: 'Stable mid-tier miles card: Rp12.000/mile domestic, Rp10.000/mile overseas.',
+    sourceUrl: 'https://www.ocbc.id/id/individu/kartu-kredit/ocbc-90n',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'mandiri-skyz',
+    name: 'Mandiri Kartu Kredit Skyz',
+    aliases: ['mandiri skyz', 'skyz'],
+    issuer: 'Mandiri',
+    cardType: 'credit',
+    network: 'Mastercard',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 15000,
+      idrPerMileOverseas: 7500,
+      rewardProgram: 'Livin Poin -> GarudaMiles / KrisFlyer / AirAsia',
+    },
+    fxFeePct: 2.5,
+    annualFeeIdr: 500_000,
+    annualFeeNote: 'Waivable with spend or Livin Poin.',
+    perks: [
+      '2x Livin Poin on overseas spend (~Rp7.500/mile)',
+      'Strong Mandiri dining & travel promos',
+    ],
+    notes: 'Accessible Mandiri travel card with 2x overseas earn rate.',
+    sourceUrl: 'https://www.mandirikartukredit.com/',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'mandiri-signature',
+    name: 'Mandiri Visa Signature',
+    aliases: ['mandiri signature', 'visa signature mandiri'],
+    issuer: 'Mandiri',
+    cardType: 'credit',
+    network: 'Visa',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 10000,
+      idrPerMileOverseas: 10000,
+      rewardProgram: 'Livin Poin -> GarudaMiles / KrisFlyer',
+    },
+    fxFeePct: 2.5,
+    annualFeeIdr: 900_000,
+    annualFeeNote: 'Waivable with spend or Livin Poin.',
+    perks: [
+      'Domestic airport lounge access',
+      'Mandiri Signature dining promos',
+      'Travel insurance',
+    ],
+    notes: 'Reliable mid-tier Mandiri card for domestic and lounge perks.',
+    sourceUrl: 'https://www.mandirikartukredit.com/',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'danamon-jcb-precious',
+    name: 'Danamon JCB Precious',
+    aliases: ['danamon jcb', 'jcb precious', 'danamon precious'],
+    issuer: 'Danamon',
+    cardType: 'credit',
+    network: 'JCB',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 10000,
+      idrPerMileOverseas: 8333,
+      rewardProgram: 'D-Point -> KrisFlyer / GarudaMiles / Asia Miles',
+    },
+    fxFeePct: 2.5,
+    annualFeeIdr: 600_000,
+    annualFeeNote: 'Waivable with spend.',
+    perks: [
+      'JCB international lounge access',
+      'Strong Japan & dining promos',
+      'Bonus points on dining/travel',
+    ],
+    notes: 'Popular mid-tier JCB card for Japan travel and dining.',
+    sourceUrl: 'https://www.danamon.co.id/id/Personal/Kartu-Kredit',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'dbs-travel-signature',
+    name: 'Digibank Travel Visa Signature',
+    aliases: ['dbs travel', 'digibank travel', 'dbs visa signature'],
+    issuer: 'DBS',
+    cardType: 'credit',
+    network: 'Visa',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 10000,
+      idrPerMileOverseas: 7000,
+      rewardProgram: 'Mileage DBS -> KrisFlyer / GarudaMiles / Asia Miles / Qantas',
+    },
+    fxFeePct: 3.0,
+    annualFeeIdr: 750_000,
+    annualFeeNote: 'Waivable with spend.',
+    perks: ['Mileage never expires', '4 airline transfer partners', 'Strong overseas earn rate'],
+    notes: 'Good overseas earn rate (~Rp7.000/mile), though ~3% FX markup reduces net gain.',
+    sourceUrl:
+      'https://www.dbs.id/digibank/id/id/kartu/kartu-digibank/digibank-travel-visa-signature',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'jenius-credit-card',
+    name: 'Jenius Credit Card (d-Card)',
+    aliases: ['jenius cc', 'jenius credit card', 'd-card'],
+    issuer: 'SMBC Indonesia (Jenius)',
+    cardType: 'credit',
+    network: 'Visa',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 10000,
+      idrPerMileOverseas: 5000,
+      rewardProgram: 'Yay Points -> KrisFlyer / GarudaMiles / Traveloka',
+    },
+    fxFeePct: 2.5,
+    annualFeeIdr: 500_000,
+    annualFeeNote: 'Often waivable via Jenius spend / tier.',
+    perks: [
+      'Double Yay Points on overseas spend or chosen category',
+      'Instant in-app point conversion to KrisFlyer/GarudaMiles',
+    ],
+    notes:
+      'Flexible digital-first credit card; double-points overseas (~Rp5.000/mile) makes it very competitive abroad.',
+    sourceUrl: 'https://www.jenius.com/cards/credit-card',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+
+  // =========================================================================
+  // TRAVEL / MULTI-CURRENCY / REWARDS DEBIT CARDS (5 curated standout cards)
+  // =========================================================================
+  {
+    id: 'bca-poket-valas',
+    name: 'BCA Mastercard Debit (Poket Valas)',
+    aliases: ['poket valas', 'bca poket valas', 'bca valas', 'bca debit'],
+    issuer: 'BCA',
+    cardType: 'debit',
+    network: 'Mastercard',
+    rewardType: 'fx_zero',
+    earn: {
+      rewardProgram: '0% FX conversion via Poket Valas (no miles/cashback)',
+    },
+    fxFeePct: 0.5,
+    multiCurrencyWallets: [
+      'USD',
+      'SGD',
+      'CNY',
+      'EUR',
+      'AUD',
+      'JPY',
+      'GBP',
+      'HKD',
+      'MYR',
+      'THB',
+      'CHF',
+      'CAD',
+      'DKK',
+      'NZD',
+      'SEK',
+      'SAR',
+      'KRW',
+      'AED',
+    ],
+    annualFeeIdr: 0,
+    annualFeeNote:
+      'Included with Tahapan/Xpresi BCA Mastercard Debit (monthly account admin applies).',
+    perks: [
+      '18 foreign currency pockets via myBCA',
+      '1:1 direct deduction (0% FX conversion fee) when spending in a funded pocket currency',
+      'Competitive BCA e-Rate when buying FX in advance',
+    ],
+    notes:
+      'Usually beats mid-tier credit cards on net cost for overseas spend in any of its 18 supported currencies because 0% FX conversion avoids 2–3% credit card markups.',
+    sourceUrl: 'https://www.bca.co.id/id/Individu/layanan/e-banking/mybca/poket-valas',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'ocbc-global-wallet',
+    name: 'OCBC Global Wallet Debit (Nyala / Premier)',
+    aliases: ['ocbc global wallet', 'nyala debit', 'ocbc debit', 'global wallet'],
+    issuer: 'OCBC',
+    cardType: 'debit',
+    network: 'Mastercard',
+    rewardType: 'fx_zero',
+    earn: {
+      rewardProgram: '0% FX conversion via Global Wallet (no miles/cashback)',
+    },
+    fxFeePct: 0.5,
+    multiCurrencyWallets: [
+      'USD',
+      'AUD',
+      'SGD',
+      'JPY',
+      'EUR',
+      'HKD',
+      'CHF',
+      'NZD',
+      'CAD',
+      'GBP',
+      'CNY',
+    ],
+    annualFeeIdr: 0,
+    annualFeeNote: 'Included with OCBC Nyala / Premier account.',
+    perks: [
+      '11 foreign currency wallets + IDR in one debit card',
+      '0% FX conversion fee on direct deduction from funded currency wallet',
+      'Direct overseas ATM withdrawal from matching currency wallet',
+    ],
+    notes: 'Top Indonesian multi-currency debit alternative alongside BCA Poket Valas.',
+    sourceUrl: 'https://www.ocbc.id/id/individu/simpanan/nyala',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'jenius-m-card',
+    name: 'Jenius m-Card (Multi-Currency)',
+    aliases: ['jenius m-card', 'jenius debit', 'm-card'],
+    issuer: 'SMBC Indonesia (Jenius)',
+    cardType: 'debit',
+    network: 'Visa',
+    rewardType: 'fx_zero',
+    earn: {
+      rewardProgram: '0% FX conversion via linked Foreign Currency Wallet',
+    },
+    fxFeePct: 0.7,
+    multiCurrencyWallets: ['USD', 'SGD', 'JPY', 'AUD', 'GBP', 'EUR', 'HKD', 'THB', 'CNY'],
+    annualFeeIdr: 0,
+    annualFeeNote: 'Feesible Rp10.000/month account fee (waivable with balance tier).',
+    perks: [
+      'Link m-Card directly to 9 foreign currency wallets in the Jenius app',
+      '0% conversion markup when spending in linked currency',
+      'Instant in-app FX buy/sell 24/7',
+    ],
+    notes: 'Remember to switch the active linked currency in the Jenius app before swiping abroad.',
+    sourceUrl: 'https://www.jenius.com/en/cards',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'garuda-bludebit',
+    name: 'Garuda x bluDebit Card',
+    aliases: ['bludebit', 'garuda bludebit', 'blu debit', 'blu bca'],
+    issuer: 'blu by BCA Digital',
+    cardType: 'debit',
+    network: 'Mastercard',
+    rewardType: 'miles',
+    earn: {
+      idrPerMileDomestic: 20000,
+      idrPerMileOverseas: 20000,
+      rewardProgram: 'GarudaMiles (debit spend)',
+    },
+    fxFeePct: 2.0,
+    annualFeeIdr: 0,
+    annualFeeNote: 'No annual fee (bluAccount tier requirements for bluElite/bluRoyal perks).',
+    perks: [
+      'Rare Indonesian debit card that earns GarudaMiles on everyday spend',
+      'Fast-track perks to GarudaMiles Gold for bluElite / bluRoyal tiers',
+      'Zero credit-card debt / instant debit deduction',
+    ],
+    notes:
+      'Great for domestic debit spenders collecting GarudaMiles; for FX spend, BCA Poket Valas saves more on markup.',
+    sourceUrl: 'https://blubybcadigital.id/',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'bank-jago-visa-debit',
+    name: 'Bank Jago Visa Debit',
+    aliases: ['jago debit', 'bank jago', 'jago visa'],
+    issuer: 'Bank Jago',
+    cardType: 'debit',
+    network: 'Visa',
+    rewardType: 'fx_zero',
+    earn: {
+      rewardProgram: 'Pocket-linked budgeting & competitive Visa FX rate',
+    },
+    fxFeePct: 1.0,
+    annualFeeIdr: 0,
+    annualFeeNote: 'No monthly admin fee.',
+    perks: [
+      'Link physical or digital Visa debit card to any dedicated Spending Pocket',
+      'Instant card freeze & per-transaction spend limit controls',
+      'Clean Visa FX rate with low markup for non-wallet currencies (e.g. VND, PHP, TWD)',
+    ],
+    notes:
+      'Handy backup travel debit card for currencies not covered by Poket Valas / Global Wallet.',
+    sourceUrl: 'https://www.jago.com/id/kartu-debit-jago',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+];
+
+function normalize(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function findCards(query: string): CardProfile[] {
+  const q = normalize(query);
+  if (!q) return [];
+
+  const scored: Array<{ card: CardProfile; score: number }> = [];
+  for (const card of CARDS) {
+    const idNorm = normalize(card.id);
+    const nameNorm = normalize(card.name);
+    const aliasesNorm = card.aliases.map(normalize);
+
+    let score = 0;
+    if (idNorm === q || nameNorm === q || aliasesNorm.includes(q)) {
+      score = 100;
+    } else if (nameNorm.startsWith(q) || aliasesNorm.some((a) => a.startsWith(q))) {
+      score = 80;
+    } else if (nameNorm.includes(q) || aliasesNorm.some((a) => a.includes(q))) {
+      score = 65;
+    } else {
+      const tokens = q.split(' ').filter((t) => t.length >= 2);
+      if (
+        tokens.length > 0 &&
+        tokens.every(
+          (t) =>
+            nameNorm.includes(t) ||
+            aliasesNorm.some((a) => a.includes(t)) ||
+            normalize(card.issuer).includes(t),
+        )
+      ) {
+        score = 50;
+      }
+    }
+
+    if (score > 0) scored.push({ card, score });
+  }
+
+  return scored.sort((a, b) => b.score - a.score).map((s) => s.card);
+}

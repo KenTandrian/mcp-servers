@@ -20,7 +20,25 @@ Each package README lists its tools and parameters.
 
 ## Quick start
 
-Requires **Node.js 22+**. Add the servers you want to your MCP client config — e.g. Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
+### Option 1: Hosted Remote MCP (recommended — zero install, no API keys)
+
+Add one URL to your MCP client (Claude, Cursor, Antigravity, etc.):
+
+```json
+{
+  "mcpServers": {
+    "indonesia": {
+      "serverUrl": "https://id-mcp.kentandrian.com/mcp"
+    }
+  }
+}
+```
+
+Covers **transit** (KA Bandara Basoetta/YIA/Kualanamu, Whoosh, MRTJ, LRTJ), **weather** (BMKG), **finance** (BI Kurs & crypto), and **news** in one server. Pass `?modules=transit,weather` to load a subset.
+
+### Option 2: Standalone local stdio servers
+
+Requires **Node.js 22+**. Useful if you only want a single domain or want Tokopedia search (which blocks cloud datacenter IPs):
 
 ```json
 {
@@ -34,7 +52,7 @@ Requires **Node.js 22+**. Add the servers you want to your MCP client config —
 }
 ```
 
-Then ask things like *"Any earthquakes in Indonesia today?"*, *"What's the BI USD/IDR rate?"*, or *"Find mechanical keyboards under Rp1 juta on Tokopedia."*
+Then ask things like *"Next KA Bandara from BNI City to Soetta tomorrow afternoon"*, *"Any earthquakes in Indonesia today?"*, or *"What's the BI USD/IDR rate?"*
 
 ## Design
 

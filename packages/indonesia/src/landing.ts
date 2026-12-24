@@ -33,19 +33,22 @@ export function renderLandingHtml(origin: string): string {
   <meta name="description" content="Free, zero-config MCP server for live Indonesian rail schedules, BMKG weather and earthquakes, Bank Indonesia FX and crypto, and local news.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${escapeHtml(origin)}/">
-  <meta property="og:title" content="indonesia-mcp — Live Indonesian Data for AI Agents">
-  <meta property="og:description" content="Free, zero-config Remote MCP server for live KA Bandara, Whoosh, MRT/LRT Jakarta schedules, BMKG weather &amp; earthquakes, BI Kurs, and Indonesian news.">
+  <meta property="og:title" content="indonesia-mcp — Make your AI actually useful in Indonesia.">
+  <meta property="og:description" content="Live train seats &amp; fares (KA Bandara, Whoosh, MRT/LRT), BMKG weather, official BI exchange rates, and local news — one URL, free, no API key.">
   <style>${LANDING_CSS}</style>
 </head>
 <body class="bg-white text-neutral-900 antialiased selection:bg-neutral-900 selection:text-white dark:bg-neutral-950 dark:text-neutral-100 dark:selection:bg-neutral-100 dark:selection:text-neutral-950">
   <main class="mx-auto max-w-2xl px-6 py-14 sm:py-20">
     <header>
-      <div class="flex items-baseline justify-between gap-4">
-        <h1 class="font-mono text-2xl font-semibold tracking-tight">indonesia-mcp</h1>
-        <span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">v${escapeHtml(INDONESIA_MCP_VERSION)}</span>
+      <div class="flex items-baseline justify-between gap-4 font-mono text-xs text-neutral-500 dark:text-neutral-400">
+        <span>indonesia-mcp</span>
+        <span>v${escapeHtml(INDONESIA_MCP_VERSION)}</span>
       </div>
-      <p class="mt-4 text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
-        Live Indonesian rail schedules, BMKG weather and earthquakes, Bank Indonesia exchange rates, and local news for Claude, Cursor, and any MCP client. Open-source, free, no API key.
+      <h1 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+        Make your AI actually useful in Indonesia.
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+        Live train seats &amp; fares, BMKG weather, official BI exchange rates, and local news — one URL, free, no API key.
       </p>
     </header>
 

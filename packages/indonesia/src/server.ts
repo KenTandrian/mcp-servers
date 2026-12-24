@@ -1,4 +1,3 @@
-import { createRequire } from 'node:module';
 import { registerBmkgTools } from '@kentandrian/bmkg-mcp';
 import { registerIdFinanceTools } from '@kentandrian/id-finance-mcp';
 import { registerIdNewsTools } from '@kentandrian/id-news-mcp';
@@ -11,9 +10,7 @@ export type ModuleId = (typeof ALL_MODULES)[number];
 
 const MODULE_SET = new Set<string>(ALL_MODULES);
 
-const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
-
-export const INDONESIA_MCP_VERSION = version;
+export const INDONESIA_MCP_VERSION = '0.1.0';
 
 export const INDONESIA_MCP_INSTRUCTIONS = [
   'All-in-one live Indonesian data server covering rail transit, BMKG weather/earthquakes, Bank Indonesia FX & crypto, news, and Tokopedia.',

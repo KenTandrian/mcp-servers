@@ -148,7 +148,7 @@ export function renderLandingHtml(origin: string): string {
             </tr>
             <tr>
               <th scope="row" class="pl-0 align-top font-mono text-xs">cards</th>
-              <td class="wrap-cell align-top text-muted-foreground">Indonesian credit &amp; multi-currency debit cards (Poket Valas, Global Wallet, KrisFlyer, UOB PRIVI) — rewards vs. FX calculator &amp; live BCA/Mandiri promos</td>
+              <td class="wrap-cell align-top text-muted-foreground">Indonesian credit &amp; multi-currency debit cards (Poket Valas, Global Wallet, KrisFlyer, UOB PRIVI) — rewards vs. FX calculator &amp; live BCA/Mandiri/CIMB promos</td>
               <td class="pr-0 text-end align-top font-mono text-xs tabular-nums text-muted-foreground">4</td>
             </tr>
           </tbody>

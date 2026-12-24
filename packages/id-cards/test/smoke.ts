@@ -56,11 +56,13 @@ async function main(): Promise<void> {
     const promos = getText(
       await client.callTool({
         name: 'id_cards_search_promos',
-        arguments: { category: 'fnb', limit: 4 },
+        arguments: { category: 'fnb', limit: 6 },
       }),
     );
-    assert.match(promos, /\[(BCA|Mandiri)\]/);
-    console.log('id_cards_search_promos live OK');
+    assert.match(promos, /\[BCA\]/);
+    assert.match(promos, /\[Mandiri\]/);
+    assert.match(promos, /\[CIMB Niaga\]/);
+    console.log('id_cards_search_promos live OK (BCA + Mandiri + CIMB Niaga)');
   } finally {
     await client.close();
   }

@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { compareCardsForSpend } from '../src/calculator.js';
 import { CARDS, findCards } from '../src/data/cards.js';
-import { interleavePromos, parseBcaPromos, parseMandiriPromos } from '../src/promos.js';
+import {
+  interleavePromos,
+  parseBcaPromos,
+  parseCimbPromos,
+  parseMandiriPromos,
+} from '../src/promos.js';
 
 describe('id-cards dataset & search', () => {
   it('contains both credit and debit cards with verification metadata', () => {
@@ -85,6 +90,38 @@ describe('bank promo HTML parsers', () => {
     assert.equal(promos[0]?.bank, 'Mandiri');
     assert.equal(promos[0]?.merchant, 'Boga Group');
     assert.equal(promos[0]?.title, 'Boga Group — Hemat 20%');
+  });
+
+  it('parses CIMB Niaga public promo JSON responses', () => {
+    const payload = {
+      data: [
+        {
+          promo_slug: 'bonus-minuman-di-starbucks',
+          merchant_name: 'Starbucks',
+          date_to: '2027-03-31 00:00:00',
+          active: true,
+          del: false,
+          title_id: 'Bonus Minuman di Starbucks',
+          promo_categories: [{ category_name: 'Promo Personal' }],
+          promo_sub_categories: [{ sub_cat_name: 'Dining' }],
+        },
+        {
+          promo_slug: 'inactive-promo',
+          active: false,
+          title_id: 'Should be skipped',
+        },
+      ],
+    };
+    const promos = parseCimbPromos(payload);
+    assert.equal(promos.length, 1);
+    assert.equal(promos[0]?.bank, 'CIMB Niaga');
+    assert.equal(promos[0]?.title, 'Bonus Minuman di Starbucks');
+    assert.equal(promos[0]?.validUntil, 'Berlaku s/d 2027-03-31');
+    assert.equal(promos[0]?.category, 'Dining');
+    assert.equal(
+      promos[0]?.url,
+      'https://www.cimbniaga.co.id/id/promotion/personal/detail/bonus-minuman-di-starbucks',
+    );
   });
 
   it('interleaves promos across banks so small limits surface both BCA and Mandiri', () => {

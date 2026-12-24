@@ -260,12 +260,12 @@ export function registerIdCardsTools(server: McpServer): void {
     {
       title: 'Search Live Indonesian Bank Card Promos',
       description:
-        'Fetch live credit/debit card promos from BCA (promo.bca.co.id) and Bank Mandiri (mandirikartukredit.com/hot-offer), optionally filtered by bank, BCA category (fnb, travel, lifestyle, shopping, ecommerce, groceries, entertainment, gadget), or keyword.',
+        'Fetch live credit/debit card promos from BCA (promo.bca.co.id), Bank Mandiri (mandirikartukredit.com/hot-offer), and CIMB Niaga (cimbniaga.co.id), optionally filtered by bank, BCA category (fnb, travel, lifestyle, shopping, ecommerce, groceries, entertainment, gadget), or keyword.',
       inputSchema: {
         bank: z
-          .enum(['bca', 'mandiri'])
+          .enum(['bca', 'mandiri', 'cimb'])
           .optional()
-          .describe('Optional bank filter: "bca" or "mandiri" (defaults to both)'),
+          .describe('Optional bank filter: "bca", "mandiri", or "cimb" (defaults to all three)'),
         category: z
           .enum([
             'fnb',

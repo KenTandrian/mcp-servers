@@ -1,0 +1,55 @@
+name: Nightly Canary
+
+on:
+  schedule:
+    # 23:00 UTC = 06:00 WIB daily
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+
+jobs:
+  smoke-packages:
+    name: Smoke (${{ matrix.pkg }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg:
+          - '@kentandrian/bmkg-mcp'
+          - '@kentandrian/id-finance-mcp'
+          - '@kentandrian/id-news-mcp'
+          - '@kentandrian/id-transit-mcp'
+          - '@kentandrian/indonesia-mcp'
+          - '@kentandrian/tokopedia-mcp'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter "${{ matrix.pkg }}" test:smoke
+
+  smoke-remote:
+    name: Smoke (live Vercel Remote MCP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @kentandrian/indonesia-mcp... build
+      - name: Run live Streamable HTTP smoke test against production
+        env:
+          MCP_URL: https://indonesia-mcp.vercel.app
+        run: pnpm --filter @kentandrian/indonesia-mcp test:smoke

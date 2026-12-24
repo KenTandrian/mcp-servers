@@ -11,60 +11,99 @@ function getText(result: Awaited<ReturnType<Client['callTool']>>): string {
   return content[0].text;
 }
 
+function tomorrowJakarta(): string {
+  const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+}
+
+async function runSuite(baseUrl: string): Promise<void> {
+  // 1. Health endpoint
+  const healthRes = await fetch(`${baseUrl}/`);
+  assert.equal(healthRes.status, 200);
+  const health = (await healthRes.json()) as { status: string; endpoint: string };
+  assert.equal(health.status, 'ok');
+  console.log(`GET ${baseUrl}/ health OK`);
+
+  // 2. Stateless Streamable HTTP spec: GET /mcp returns 405
+  const getMcpRes = await fetch(`${baseUrl}/mcp`, {
+    headers: { Accept: 'text/event-stream' },
+  });
+  assert.equal(getMcpRes.status, 405, `Expected 405 on GET /mcp, got ${getMcpRes.status}`);
+  console.log('GET /mcp -> 405 OK');
+
+  // 3. Default remote MCP over Streamable HTTP (transit, weather, finance, news -> 13 tools)
+  const fullClient = new Client({ name: 'indonesia-smoke-full', version: '0.1.0' });
+  const fullTransport = new StreamableHTTPClientTransport(new URL(`${baseUrl}/mcp`));
+  await fullClient.connect(fullTransport);
+  try {
+    const { tools } = await fullClient.listTools();
+    assert.equal(tools.length, 13, `Expected 13 default remote tools, got ${tools.length}`);
+    console.log(`Streamable HTTP /mcp OK (${tools.length} tools)`);
+
+    const resolved = getText(
+      await fullClient.callTool({
+        name: 'id_transit_resolve_station',
+        arguments: { query: 'BNI City', operator: 'basoetta' },
+      }),
+    );
+    assert.match(resolved, /\*\*SUDB\*\*/);
+    console.log('id_transit_resolve_station over HTTP OK');
+
+    const date = tomorrowJakarta();
+    const basoetta = getText(
+      await fullClient.callTool({
+        name: 'id_transit_get_departures',
+        arguments: { operator: 'basoetta', origin: 'SUDB', destination: 'BST', date, limit: 2 },
+      }),
+    );
+    assert.match(basoetta, /SUDB.*BST/);
+    console.log('id_transit_get_departures (basoetta) over HTTP OK');
+
+    const eq = getText(await fullClient.callTool({ name: 'get_latest_earthquake', arguments: {} }));
+    assert.match(eq, /Latest BMKG Earthquake/);
+    console.log('get_latest_earthquake over HTTP OK');
+
+    const fx = getText(
+      await fullClient.callTool({ name: 'get_idr_exchange_rate', arguments: { currency: 'USD' } }),
+    );
+    assert.match(fx, /USD\/IDR/);
+    console.log('get_idr_exchange_rate over HTTP OK');
+  } finally {
+    await fullClient.close();
+  }
+
+  // 4. Module-filtered MCP (?modules=transit,weather -> 7 tools)
+  const filteredClient = new Client({ name: 'indonesia-smoke-filtered', version: '0.1.0' });
+  const filteredTransport = new StreamableHTTPClientTransport(
+    new URL(`${baseUrl}/mcp?modules=transit,weather`),
+  );
+  await filteredClient.connect(filteredTransport);
+  try {
+    const { tools } = await filteredClient.listTools();
+    assert.equal(tools.length, 7, `Expected 7 filtered tools, got ${tools.length}`);
+    console.log(`Streamable HTTP /mcp?modules=transit,weather OK (${tools.length} tools)`);
+  } finally {
+    await filteredClient.close();
+  }
+}
+
 async function main(): Promise<void> {
+  const remoteUrl = process.env.MCP_URL?.replace(/\/+$/, '');
+  if (remoteUrl) {
+    await runSuite(remoteUrl);
+    return;
+  }
+
   const httpServer = createIndonesiaHttpServer();
   await new Promise<void>((resolve) => httpServer.listen(0, '127.0.0.1', resolve));
   const { port } = httpServer.address() as AddressInfo;
-  const baseUrl = `http://127.0.0.1:${port}`;
-
   try {
-    // 1. Health endpoint
-    const healthRes = await fetch(`${baseUrl}/`);
-    assert.equal(healthRes.status, 200);
-    const health = (await healthRes.json()) as { status: string; endpoint: string };
-    assert.equal(health.status, 'ok');
-    console.log('GET / health OK');
-
-    // 2. Default remote MCP over Streamable HTTP (transit, weather, finance, news -> 13 tools)
-    const fullClient = new Client({ name: 'indonesia-smoke-full', version: '0.1.0' });
-    const fullTransport = new StreamableHTTPClientTransport(new URL(`${baseUrl}/mcp`));
-    await fullClient.connect(fullTransport);
-    try {
-      const { tools } = await fullClient.listTools();
-      assert.equal(tools.length, 13, `Expected 13 default remote tools, got ${tools.length}`);
-      console.log(`Streamable HTTP /mcp OK (${tools.length} tools)`);
-
-      const resolved = getText(
-        await fullClient.callTool({
-          name: 'id_transit_resolve_station',
-          arguments: { query: 'BNI City', operator: 'basoetta' },
-        }),
-      );
-      assert.match(resolved, /\*\*SUDB\*\*/);
-      console.log('id_transit_resolve_station over HTTP OK');
-
-      const eq = getText(
-        await fullClient.callTool({ name: 'get_latest_earthquake', arguments: {} }),
-      );
-      assert.match(eq, /Latest BMKG Earthquake/);
-      console.log('get_latest_earthquake over HTTP OK');
-    } finally {
-      await fullClient.close();
-    }
-
-    // 3. Module-filtered MCP (?modules=transit,weather -> 7 tools)
-    const filteredClient = new Client({ name: 'indonesia-smoke-filtered', version: '0.1.0' });
-    const filteredTransport = new StreamableHTTPClientTransport(
-      new URL(`${baseUrl}/mcp?modules=transit,weather`),
-    );
-    await filteredClient.connect(filteredTransport);
-    try {
-      const { tools } = await filteredClient.listTools();
-      assert.equal(tools.length, 7, `Expected 7 filtered tools, got ${tools.length}`);
-      console.log(`Streamable HTTP /mcp?modules=transit,weather OK (${tools.length} tools)`);
-    } finally {
-      await filteredClient.close();
-    }
+    await runSuite(`http://127.0.0.1:${port}`);
   } finally {
     await new Promise<void>((resolve, reject) =>
       httpServer.close((err) => (err ? reject(err) : resolve())),

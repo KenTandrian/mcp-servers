@@ -12,6 +12,7 @@ Zero-config MCP server for **Indonesian credit cards and travel/multi-currency d
 - `id_cards_list` — Filter cards by `cardType` (`credit`/`debit`), `issuer`, `network`, `rewardType`, or `multiCurrencyOnly`.
 - `id_cards_get` — Full earn rates, FX markup, multi-currency wallets, annual fee, perks, and `lastVerifiedAt`.
 - `id_cards_compare_spend` — Deterministically rank credit and debit cards for a specific transaction (`amount`, `currency`, `category`, optional `ownedCards`) by **net value = estimated rewards − FX markup**.
+- `id_cards_search_promos` — Live promo search from `promo.bca.co.id` and `mandirikartukredit.com/hot-offer` filtered by bank, category, or merchant keyword.
 
 ## Usage
 

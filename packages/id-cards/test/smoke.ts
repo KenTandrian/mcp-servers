@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
-const EXPECTED_TOOLS = ['id_cards_list', 'id_cards_get', 'id_cards_compare_spend'];
+const EXPECTED_TOOLS = [
+  'id_cards_list',
+  'id_cards_get',
+  'id_cards_compare_spend',
+  'id_cards_search_promos',
+];
 
 function getText(result: Awaited<ReturnType<Client['callTool']>>): string {
   assert.notEqual(result.isError, true, `Unexpected tool error: ${JSON.stringify(result)}`);
@@ -47,6 +52,15 @@ async function main(): Promise<void> {
     );
     assert.match(compare, /Spend Comparison/);
     console.log('id_cards_compare_spend OK');
+
+    const promos = getText(
+      await client.callTool({
+        name: 'id_cards_search_promos',
+        arguments: { category: 'fnb', limit: 4 },
+      }),
+    );
+    assert.match(promos, /\[(BCA|Mandiri)\]/);
+    console.log('id_cards_search_promos live OK');
   } finally {
     await client.close();
   }

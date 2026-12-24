@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { compareCardsForSpend } from '../src/calculator.js';
 import { CARDS, findCards } from '../src/data/cards.js';
+import { parseBcaPromos, parseMandiriPromos } from '../src/promos.js';
 
 describe('id-cards dataset & search', () => {
   it('contains both credit and debit cards with verification metadata', () => {
@@ -53,5 +54,32 @@ describe('compareCardsForSpend', () => {
     });
     assert.equal(res.rows[0]?.card.id, 'bca-everyday');
     assert.equal(res.rows[0]?.rewardsValueIdr, 50_000);
+  });
+});
+
+describe('bank promo HTML parsers', () => {
+  it('parses BCA promo cards from SSR HTML', () => {
+    const html =
+      '<div class="promo_cardPromo__info__G7JDv"><div class="mb-auto">' +
+      '<h3 class="promo_cardPromo__title__bBTRL"><a href="/id/all/2026/12/23/19/Bonte-Cafe">Bonte Cafe - Instant Cashback Rp15 Ribu</a></h3>' +
+      '</div><span class="promo_cardPromo__date__0zyfG"><div>Berlaku Hingga 31 Des 2026</div></span></div>';
+    const promos = parseBcaPromos(html, 'fnb');
+    assert.equal(promos.length, 1);
+    assert.equal(promos[0]?.bank, 'BCA');
+    assert.equal(promos[0]?.title, 'Bonte Cafe - Instant Cashback Rp15 Ribu');
+    assert.equal(promos[0]?.validUntil, 'Berlaku Hingga 31 Des 2026');
+    assert.equal(promos[0]?.url, 'https://promo.bca.co.id/id/all/2026/12/23/19/Bonte-Cafe');
+  });
+
+  it('parses Mandiri hot-offer cards from SSR HTML', () => {
+    const html =
+      '<div class="col pull-down-20 hoff_item">' +
+      '<a href="https://www.mandirikartukredit.com/hot-offer/promo-boga-group-hemat-20">' +
+      '<span class="ribbon--tittle">Hemat </span><span class="ribbon--text">20%</span>' +
+      '<h4 class="color-blue hoff_merc_title">Boga Group</h4></a></div>';
+    const promos = parseMandiriPromos(html);
+    assert.equal(promos.length, 1);
+    assert.equal(promos[0]?.bank, 'Mandiri');
+    assert.equal(promos[0]?.title, 'Boga Group — Hemat 20%');
   });
 });

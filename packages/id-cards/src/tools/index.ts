@@ -3,6 +3,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { compareCardsForSpend, DEFAULT_MILE_VALUE_IDR } from '../calculator.js';
 import { CARDS, findCards } from '../data/cards.js';
+import { searchBankPromos } from '../promos.js';
 import type { CardProfile } from '../types.js';
 
 function formatIdr(amount: number): string {
@@ -249,6 +250,77 @@ export function registerIdCardsTools(server: McpServer): void {
           '',
           '_Note: Curated card dataset (verified 2026-12-24). FX markups are estimates over mid-market rates; verify bank T&C and monthly caps before large purchases._',
         );
+
+        return textResult(lines.join('\n'));
+      }),
+  );
+
+  server.registerTool(
+    'id_cards_search_promos',
+    {
+      title: 'Search Live Indonesian Bank Card Promos',
+      description:
+        'Fetch live credit/debit card promos from BCA (promo.bca.co.id) and Bank Mandiri (mandirikartukredit.com/hot-offer), optionally filtered by bank, BCA category (fnb, travel, lifestyle, shopping, ecommerce, groceries, entertainment, gadget), or keyword.',
+      inputSchema: {
+        bank: z
+          .enum(['bca', 'mandiri'])
+          .optional()
+          .describe('Optional bank filter: "bca" or "mandiri" (defaults to both)'),
+        category: z
+          .enum([
+            'fnb',
+            'travel',
+            'lifestyle',
+            'shopping',
+            'ecommerce',
+            'groceries',
+            'entertainment',
+            'gadget',
+          ])
+          .optional()
+          .describe('BCA promo category (default "fnb")'),
+        query: z
+          .string()
+          .optional()
+          .describe('Optional merchant or keyword filter (e.g. "Boga", "GrabFood", "Tokopedia")'),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(30)
+          .optional()
+          .describe('Maximum promos to return (default 15)'),
+      },
+    },
+    async ({ bank, category, query, limit }) =>
+      withErrorHandling(async () => {
+        const { promos, warnings, fetchedAt } = await searchBankPromos({
+          bank,
+          category,
+          query,
+          limit,
+        });
+
+        const lines: string[] = [
+          `**Live Indonesian Bank Card Promos**${query ? ` (query: "${query}")` : ''}`,
+          `Fetched at: \`${fetchedAt}\``,
+          '',
+        ];
+
+        if (promos.length === 0) {
+          lines.push('No matching live promos found right now.');
+        } else {
+          for (const p of promos) {
+            const meta = [p.validUntil, p.category ? `category: ${p.category}` : undefined]
+              .filter(Boolean)
+              .join(' | ');
+            lines.push(`- **[${p.bank}] ${p.title}**${meta ? ` (${meta})` : ''}\n  ${p.url}`);
+          }
+        }
+
+        if (warnings.length > 0) {
+          lines.push('', `Warnings: ${warnings.join('; ')}`);
+        }
 
         return textResult(lines.join('\n'));
       }),

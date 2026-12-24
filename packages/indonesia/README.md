@@ -20,7 +20,7 @@ Point your MCP client at your deployed `/mcp` endpoint (no Node.js, no `npx`, no
 {
   "mcpServers": {
     "indonesia": {
-      "serverUrl": "https://<your-domain>/mcp"
+      "serverUrl": "https://id-mcp.kentandrian.com/mcp"
     }
   }
 }
@@ -31,7 +31,7 @@ Point your MCP client at your deployed `/mcp` endpoint (no Node.js, no `npx`, no
 Pass `?modules=` to load only the toolsets you want (smaller context window):
 
 ```text
-https://<your-domain>/mcp?modules=transit,weather,finance,news
+https://id-mcp.kentandrian.com/mcp?modules=transit,weather,finance,news
 ```
 
 ## Local Stdio CLI

@@ -51,5 +51,5 @@ jobs:
       - run: pnpm --filter @kentandrian/indonesia-mcp... build
       - name: Run live Streamable HTTP smoke test against production
         env:
-          MCP_URL: https://indonesia-mcp.vercel.app
+          MCP_URL: https://id-mcp.kentandrian.com
         run: pnpm --filter @kentandrian/indonesia-mcp test:smoke

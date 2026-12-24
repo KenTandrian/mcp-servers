@@ -325,8 +325,8 @@ export async function getGtfsDepartures(
   const { departures, fareRange } = queryGtfsDepartures(feed, origin.code, destination.code, date);
 
   const noteParts: string[] = [];
+  if (operator.notes) noteParts.push(operator.notes);
   if (feed.version) noteParts.push(`GTFS feed version: ${feed.version}`);
-  if (feed.publisher) noteParts.push(`Publisher: ${feed.publisher}`);
   if (fareRange && fareRange.length > 1) {
     noteParts.push(
       `Fare range (off-peak to peak): Rp${fareRange[0].toLocaleString('id-ID')}–Rp${fareRange[fareRange.length - 1].toLocaleString('id-ID')}`,

@@ -38,3 +38,7 @@ If an upstream portal is unreachable or changes schema, `id_transit_get_departur
   }
 }
 ```
+
+## Data Attribution
+
+- LRT Jabodebek GTFS data: ModaHub by PetakPeta (`modahub.petakpeta.com`) and © OpenStreetMap contributors, licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).

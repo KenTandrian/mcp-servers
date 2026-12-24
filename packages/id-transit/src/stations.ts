@@ -65,7 +65,7 @@ export const OPERATORS: Record<OperatorId, OperatorInfo> = {
     bookingUrl: 'https://www.kai.id/',
     sourceUrl: 'https://files.mobilitydatabase.org/mdb-3693/latest.zip',
     notes:
-      'Weekday/weekend GTFS timetable and station-to-station fares via Mobility Database (community-maintained by ModaHub/PetakPeta).',
+      'LRT Jabodebek data: ModaHub by PetakPeta (modahub.petakpeta.com) and © OpenStreetMap contributors, ODbL 1.0.',
   },
 };
 

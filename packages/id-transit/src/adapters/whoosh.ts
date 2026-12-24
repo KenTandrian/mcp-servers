@@ -137,6 +137,8 @@ export async function getWhooshDepartures(
 
   departures.sort((a, b) => a.depart.localeCompare(b.depart));
 
+  const hasPadalarang = origin.code === 'IDPGA' || destination.code === 'IDPGA';
+
   const result: DepartureResult = {
     operator: OPERATORS.whoosh,
     origin,
@@ -145,6 +147,9 @@ export async function getWhooshDepartures(
     timezone: 'Asia/Jakarta',
     fetchedAt: new Date().toISOString(),
     departures,
+    note: hasPadalarang
+      ? 'Padalarang transfer: Free integrated KA Feeder connects Padalarang <-> Bandung Station (~18–20 min, synchronized with Whoosh arrivals/departures; boarding closes 5 min before departure).'
+      : undefined,
   };
 
   departureCache.set(cacheKey, result);

@@ -39,6 +39,7 @@ export function handleHealthRequest(req: Request): Response {
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'public, max-age=300',
+        Vary: 'Accept',
       },
     });
   }
@@ -71,6 +72,7 @@ export function handleHealthRequest(req: Request): Response {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
+        Vary: 'Accept',
         ...CORS_HEADERS,
       },
     },

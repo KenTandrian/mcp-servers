@@ -22,12 +22,17 @@ function tomorrowJakarta(): string {
 }
 
 async function runSuite(baseUrl: string): Promise<void> {
-  // 1. Health endpoint
-  const healthRes = await fetch(`${baseUrl}/`);
+  // 1. Health endpoint & HTML landing page
+  const healthRes = await fetch(`${baseUrl}/health`);
   assert.equal(healthRes.status, 200);
   const health = (await healthRes.json()) as { status: string; endpoint: string };
   assert.equal(health.status, 'ok');
-  console.log(`GET ${baseUrl}/ health OK`);
+  console.log(`GET ${baseUrl}/health OK`);
+
+  const htmlRes = await fetch(`${baseUrl}/`, { headers: { Accept: 'text/html' } });
+  assert.equal(htmlRes.status, 200);
+  assert.match(htmlRes.headers.get('content-type') ?? '', /text\/html/);
+  console.log(`GET ${baseUrl}/ HTML OK`);
 
   // 2. Stateless Streamable HTTP spec: GET /mcp returns 405
   const getMcpRes = await fetch(`${baseUrl}/mcp`, {

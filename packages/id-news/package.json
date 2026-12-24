@@ -33,6 +33,9 @@
   "engines": {
     "node": ">=22.0.0"
   },
+  "exports": {
+    ".": "./build/tools/index.js"
+  },
   "bin": {
     "id-news-mcp": "./build/index.js"
   },

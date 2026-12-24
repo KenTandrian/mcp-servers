@@ -36,6 +36,9 @@
   "engines": {
     "node": ">=22.0.0"
   },
+  "exports": {
+    ".": "./build/tools/index.js"
+  },
   "bin": {
     "id-finance-mcp": "./build/index.js"
   },

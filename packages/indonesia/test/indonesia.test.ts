@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { checkMemoryRateLimit } from '../src/rate-limit.js';
 import { ALL_MODULES, DEFAULT_REMOTE_MODULES, parseModules } from '../src/server.js';
 import { handleHealthRequest, handleMcpRequest } from '../src/web.js';
 
@@ -40,5 +41,18 @@ describe('handleHealthRequest', () => {
       new Request('https://id.kentandrian.com/mcp', { method: 'GET' }),
     );
     assert.equal(res.status, 405);
+  });
+});
+
+describe('checkMemoryRateLimit', () => {
+  it('allows up to limit requests and blocks subsequent ones until window resets', () => {
+    const key = 'test-ip-1';
+    const t0 = 1_700_000_000_000;
+    assert.equal(checkMemoryRateLimit(key, 2, 60, t0).allowed, true);
+    assert.equal(checkMemoryRateLimit(key, 2, 60, t0 + 100).allowed, true);
+    const blocked = checkMemoryRateLimit(key, 2, 60, t0 + 200);
+    assert.equal(blocked.allowed, false);
+    assert.equal(blocked.remaining, 0);
+    assert.equal(checkMemoryRateLimit(key, 2, 60, t0 + 61_000).allowed, true);
   });
 });

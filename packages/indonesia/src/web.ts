@@ -1,4 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import { checkRateLimit, rateLimitHeaders } from './rate-limit.js';
 import {
   ALL_MODULES,
   createIndonesiaMcpServer,
@@ -85,6 +86,29 @@ export async function handleMcpRequest(req: Request): Promise<Response> {
     );
   }
 
+  const rl = await checkRateLimit(req);
+  const rlHeaders = rateLimitHeaders(rl);
+  if (!rl.allowed) {
+    return new Response(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        error: {
+          code: -32029,
+          message: `Rate limit exceeded (${rl.limit} requests/min). Retry in ${rl.resetSec}s.`,
+        },
+        id: null,
+      }),
+      {
+        status: 429,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          ...CORS_HEADERS,
+          ...rlHeaders,
+        },
+      },
+    );
+  }
+
   const url = new URL(req.url);
   const modules = parseModules(url.searchParams.get('modules'), DEFAULT_REMOTE_MODULES);
 
@@ -97,7 +121,16 @@ export async function handleMcpRequest(req: Request): Promise<Response> {
   await server.connect(transport);
   try {
     const res = await transport.handleRequest(req);
-    return withCors(res);
+    const corsRes = withCors(res);
+    const headers = new Headers(corsRes.headers);
+    for (const [k, v] of Object.entries(rlHeaders)) {
+      headers.set(k, v);
+    }
+    return new Response(corsRes.body, {
+      status: corsRes.status,
+      statusText: corsRes.statusText,
+      headers,
+    });
   } finally {
     await transport.close();
     await server.close();

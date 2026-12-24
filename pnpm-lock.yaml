@@ -283,6 +283,9 @@ importers:
       '@tailwindcss/cli':
         specifier: ^4.3.5
         version: 4.3.5
+      basecoat-css:
+        specifier: ^1.5.2
+        version: 1.5.2
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -745,6 +748,9 @@ packages:
 
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
+
+  basecoat-css@1.5.2:
+    resolution: {integrity: sha512-zjiFnRRMd+H5n9wX0k7eoIVT7Z1cUIKSCTimCealL71Po03Fp5crbo2bpxSqGcDhit+lPv2JtIIS6Q2DGiwtnQ==}
 
   body-parser@2.4.0:
     resolution: {integrity: sha512-Ifk1KcLrxaGt1occQagQNFNNOqRt1LFuehEnHHzB8Z6cRgIxRU1TBaiIsUiCdA+gy5PL7Y1IX31DNKkRmxtXjQ==}
@@ -1547,6 +1553,8 @@ snapshots:
       fast-uri: 3.1.9
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
+
+  basecoat-css@1.5.2: {}
 
   body-parser@2.4.0:
     dependencies:

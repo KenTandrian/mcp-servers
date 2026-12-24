@@ -70,6 +70,7 @@
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
+    "basecoat-css": "^1.5.2",
     "tailwindcss": "^4.3.5"
   }
 }

@@ -1,8 +1,51 @@
 @import "tailwindcss";
+@import "basecoat-css";
 @source "./landing.ts";
 
 :root {
   color-scheme: light dark;
+}
+
+/* Keep tablist single-row on narrow screens and ensure forced-colors indicator */
+.tabs > [role="tablist"][data-variant="line"] {
+  max-width: 100%;
+  overflow-x: auto;
+  padding-inline: 0;
+  padding-block: 0;
+  scrollbar-width: none;
+}
+
+.tabs > [role="tablist"][data-variant="line"] > [role="tab"] {
+  flex: none;
+  padding-inline: 0.5rem;
+  padding-block: 0.5rem;
+}
+
+.tabs > [role="tablist"][data-variant="line"] > [role="tab"]:first-child {
+  padding-inline-start: 0;
+}
+
+.tabs > [role="tablist"][data-variant="line"] > [role="tab"]::after {
+  bottom: 0;
+  background: transparent;
+  border-block-end: 2px solid currentColor;
+}
+
+/* Avoid flex gap adding empty space for hidden="until-found" panels */
+.tabs:has([role="tablist"]) {
+  gap: 0;
+}
+
+/* Align multi-line rows cleanly inside Basecoat's .table */
+.table tbody th,
+.table tbody td {
+  height: auto;
+  padding-block: 0.75rem;
+  vertical-align: top;
+}
+
+.table td.wrap-cell {
+  white-space: normal;
 }
 
 .table-wrapper {
@@ -29,9 +72,11 @@
 
   .responsive-table th,
   .responsive-table td {
+    height: auto;
     border-block-end: none;
     padding-inline: 0;
     padding-block: 0.15rem;
+    text-align: start;
   }
 
   .responsive-table td:nth-child(2)::before {

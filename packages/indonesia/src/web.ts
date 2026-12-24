@@ -67,6 +67,24 @@ export async function handleMcpRequest(req: Request): Promise<Response> {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
+  if (req.method !== 'POST') {
+    return new Response(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        error: { code: -32000, message: 'Method not allowed.' },
+        id: null,
+      }),
+      {
+        status: 405,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          Allow: 'POST, OPTIONS',
+          ...CORS_HEADERS,
+        },
+      },
+    );
+  }
+
   const url = new URL(req.url);
   const modules = parseModules(url.searchParams.get('modules'), DEFAULT_REMOTE_MODULES);
 

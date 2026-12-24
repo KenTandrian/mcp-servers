@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ALL_MODULES, DEFAULT_REMOTE_MODULES, parseModules } from '../src/server.js';
-import { handleHealthRequest } from '../src/web.js';
+import { handleHealthRequest, handleMcpRequest } from '../src/web.js';
 
 describe('parseModules', () => {
   it('defaults to all modules when omitted or empty', () => {
@@ -33,5 +33,12 @@ describe('handleHealthRequest', () => {
     assert.equal(body.endpoint, 'https://id.kentandrian.com/mcp');
     assert.deepEqual(body.defaultModules, [...DEFAULT_REMOTE_MODULES]);
     assert.deepEqual(body.allModules, [...ALL_MODULES]);
+  });
+
+  it('returns 405 Method Not Allowed on GET /mcp for stateless Streamable HTTP', async () => {
+    const res = await handleMcpRequest(
+      new Request('https://id.kentandrian.com/mcp', { method: 'GET' }),
+    );
+    assert.equal(res.status, 405);
   });
 });

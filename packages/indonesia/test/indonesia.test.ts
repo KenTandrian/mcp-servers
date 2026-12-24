@@ -21,8 +21,8 @@ describe('parseModules', () => {
 });
 
 describe('handleHealthRequest', () => {
-  it('returns status JSON with /mcp endpoint and modules list', async () => {
-    const res = handleHealthRequest(new Request('https://id.kentandrian.com/'));
+  it('returns status JSON on /health with /mcp endpoint and modules list', async () => {
+    const res = handleHealthRequest(new Request('https://id.kentandrian.com/health'));
     assert.equal(res.status, 200);
     const body = (await res.json()) as {
       status: string;
@@ -36,18 +36,18 @@ describe('handleHealthRequest', () => {
     assert.deepEqual(body.allModules, [...ALL_MODULES]);
   });
 
-  it('returns HTML landing page for browser Accept: text/html on /', async () => {
+  it('returns HTML landing page on / for browsers and social crawlers (Accept: */*)', async () => {
     const res = handleHealthRequest(
-      new Request('https://indonesia-mcp.vercel.app/', {
-        headers: { Accept: 'text/html,application/xhtml+xml' },
+      new Request('https://id-mcp.kentandrian.com/', {
+        headers: { Accept: '*/*' },
       }),
     );
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') ?? '', /text\/html/);
     const html = await res.text();
     assert.match(html, /indonesia-mcp/);
-    assert.match(html, /color-scheme/);
-    assert.match(html, /https:\/\/indonesia-mcp\.vercel\.app\/mcp/);
+    assert.match(html, /og:image/);
+    assert.match(html, /https:\/\/id-mcp\.kentandrian\.com\/og\.png/);
   });
 
   it('returns 405 Method Not Allowed on GET /mcp for stateless Streamable HTTP', async () => {

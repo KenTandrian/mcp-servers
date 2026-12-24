@@ -43,8 +43,10 @@ export function handleHealthRequest(req: Request): Response {
   const url = new URL(req.url);
   const accept = req.headers.get('accept') ?? '';
   const isHealthEndpoint = url.pathname === '/health';
+  const wantsJson =
+    isHealthEndpoint || (accept.includes('application/json') && !accept.includes('text/html'));
 
-  if (!isHealthEndpoint && accept.includes('text/html')) {
+  if (!wantsJson) {
     return new Response(renderLandingHtml(url.origin), {
       status: 200,
       headers: {

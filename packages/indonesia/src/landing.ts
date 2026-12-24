@@ -35,6 +35,13 @@ export function renderLandingHtml(origin: string): string {
   <meta property="og:url" content="${escapeHtml(origin)}/">
   <meta property="og:title" content="indonesia-mcp — Make your AI actually useful in Indonesia.">
   <meta property="og:description" content="Live train seats &amp; fares (KA Bandara, Whoosh, MRT/LRT), BMKG weather, official BI exchange rates, and local news — one URL, free, no API key.">
+  <meta property="og:image" content="${escapeHtml(origin)}/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="indonesia-mcp — Make your AI actually useful in Indonesia.">
+  <meta name="twitter:description" content="Live train seats &amp; fares (KA Bandara, Whoosh, MRT/LRT), BMKG weather, official BI exchange rates, and local news — one URL, free, no API key.">
+  <meta name="twitter:image" content="${escapeHtml(origin)}/og.png">
   <style>${LANDING_CSS}</style>
 </head>
 <body class="bg-white text-neutral-900 antialiased selection:bg-neutral-900 selection:text-white dark:bg-neutral-950 dark:text-neutral-100 dark:selection:bg-neutral-100 dark:selection:text-neutral-950">

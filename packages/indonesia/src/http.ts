@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
-import { handleHealthRequest, handleMcpRequest } from './web.js';
+import { handleHealthRequest, handleMcpRequest, handleOgImageRequest } from './web.js';
 
 async function toWebRequest(req: IncomingMessage): Promise<Request> {
   const host = req.headers.host ?? '127.0.0.1';
@@ -47,6 +47,11 @@ export function createIndonesiaHttpServer() {
 
       if (pathname === '/mcp' || pathname === '/api/mcp') {
         await sendWebResponse(res, await handleMcpRequest(webReq));
+        return;
+      }
+
+      if (pathname === '/og.png') {
+        await sendWebResponse(res, handleOgImageRequest());
         return;
       }
 

@@ -1,5 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { renderLandingHtml } from './landing.js';
+import { OG_IMAGE_PNG } from './og-image.js';
 import { checkRateLimit, rateLimitHeaders } from './rate-limit.js';
 import {
   ALL_MODULES,
@@ -25,6 +26,16 @@ function withCors(res: Response): Response {
     status: res.status,
     statusText: res.statusText,
     headers,
+  });
+}
+
+export function handleOgImageRequest(): Response {
+  return new Response(OG_IMAGE_PNG, {
+    status: 200,
+    headers: {
+      'Content-Type': 'image/png',
+      'Cache-Control': 'public, max-age=86400',
+    },
   });
 }
 

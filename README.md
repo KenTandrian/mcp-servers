@@ -9,6 +9,7 @@ Zero-config [Model Context Protocol](https://modelcontextprotocol.io) servers fo
 
 | Package | Version | Description | Tools |
 | --- | --- | --- | --- |
+| [`@kentandrian/indonesia-mcp`](./packages/indonesia) | [![npm](https://img.shields.io/npm/v/@kentandrian/indonesia-mcp)](https://www.npmjs.com/package/@kentandrian/indonesia-mcp) | All-in-one Remote Streamable HTTP + stdio flagship combining all Indonesian modules | 21 |
 | [`@kentandrian/bmkg-mcp`](./packages/bmkg) | [![npm](https://img.shields.io/npm/v/@kentandrian/bmkg-mcp)](https://www.npmjs.com/package/@kentandrian/bmkg-mcp) | BMKG weather forecasts, earthquake alerts, and Indonesian region codes | 4 |
 | [`@kentandrian/id-news-mcp`](./packages/id-news) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-news-mcp)](https://www.npmjs.com/package/@kentandrian/id-news-mcp) | Latest and searchable news from CNBC Indonesia, Antara, and Tempo | 3 |
 | [`@kentandrian/id-finance-mcp`](./packages/id-finance) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-finance-mcp)](https://www.npmjs.com/package/@kentandrian/id-finance-mcp) | Bank Indonesia IDR exchange rates and live IDR crypto prices (Indodax, Pintu) | 3 |
@@ -59,6 +60,7 @@ pnpm test:smoke   # live upstream calls
 ```
 packages/
   core/         shared HTTP, cache, and MCP helpers (@kentandrian/mcp-core)
+  indonesia/    unified Remote Streamable HTTP + stdio flagship
   bmkg/         weather, earthquakes, regions
   id-news/      news RSS digest
   id-finance/   exchange rates and crypto prices

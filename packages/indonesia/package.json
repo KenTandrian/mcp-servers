@@ -59,6 +59,7 @@
   },
   "dependencies": {
     "@kentandrian/bmkg-mcp": "workspace:*",
+    "@kentandrian/id-cards-mcp": "workspace:*",
     "@kentandrian/id-finance-mcp": "workspace:*",
     "@kentandrian/id-news-mcp": "workspace:*",
     "@kentandrian/id-transit-mcp": "workspace:*",

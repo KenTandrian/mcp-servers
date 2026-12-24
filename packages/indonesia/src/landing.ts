@@ -84,12 +84,12 @@ export function renderLandingHtml(origin: string): string {
       </div>
       <pre class="mt-2 overflow-x-auto bg-neutral-100 p-4 font-mono text-xs leading-relaxed text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"><code id="config-code">${escapeHtml(configJson)}</code></pre>
       <p class="mt-3 text-xs text-neutral-500 dark:text-neutral-400">
-        Optional: append <code class="font-mono text-neutral-800 dark:text-neutral-200">?modules=transit,weather,finance,news</code> to load a subset. Limited to 30 req/min per IP.
+        Optional: append <code class="font-mono text-neutral-800 dark:text-neutral-200">?modules=transit,weather,finance,news,cards</code> to load a subset. Limited to 30 req/min per IP.
       </p>
     </section>
 
     <section aria-labelledby="modules-heading" class="mt-10 border-t border-neutral-200 pt-8 dark:border-neutral-800">
-      <h2 id="modules-heading" class="text-sm font-semibold">Included tools (13)</h2>
+      <h2 id="modules-heading" class="text-sm font-semibold">Included tools (16)</h2>
       <div
         tabindex="0"
         role="region"
@@ -124,6 +124,11 @@ export function renderLandingHtml(origin: string): string {
             <tr>
               <th scope="row" class="whitespace-nowrap py-3 pr-4 align-top font-mono text-xs font-medium">news</th>
               <td class="py-3 pr-4 align-top text-neutral-600 dark:text-neutral-400">CNBC Indonesia, Antara News, and Tempo headlines and keyword search</td>
+              <td class="py-3 text-right align-top font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400">3</td>
+            </tr>
+            <tr>
+              <th scope="row" class="whitespace-nowrap py-3 pr-4 align-top font-mono text-xs font-medium">cards</th>
+              <td class="py-3 pr-4 align-top text-neutral-600 dark:text-neutral-400">Indonesian credit &amp; multi-currency debit cards (Poket Valas, Global Wallet, KrisFlyer, UOB PRIVI) — deterministic rewards vs. FX calculator</td>
               <td class="py-3 text-right align-top font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400">3</td>
             </tr>
           </tbody>

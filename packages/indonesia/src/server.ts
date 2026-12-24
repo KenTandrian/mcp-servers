@@ -1,12 +1,13 @@
 import { registerBmkgTools } from '@kentandrian/bmkg-mcp';
+import { registerIdCardsTools } from '@kentandrian/id-cards-mcp';
 import { registerIdFinanceTools } from '@kentandrian/id-finance-mcp';
 import { registerIdNewsTools } from '@kentandrian/id-news-mcp';
 import { registerIdTransitTools } from '@kentandrian/id-transit-mcp';
 import { registerTokopediaTools } from '@kentandrian/tokopedia-mcp';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
-export const ALL_MODULES = ['transit', 'weather', 'finance', 'news', 'tokopedia'] as const;
-export const DEFAULT_REMOTE_MODULES = ['transit', 'weather', 'finance', 'news'] as const;
+export const ALL_MODULES = ['transit', 'weather', 'finance', 'news', 'cards', 'tokopedia'] as const;
+export const DEFAULT_REMOTE_MODULES = ['transit', 'weather', 'finance', 'news', 'cards'] as const;
 export type ModuleId = (typeof ALL_MODULES)[number];
 
 const MODULE_SET = new Set<string>(ALL_MODULES);
@@ -20,6 +21,7 @@ export const INDONESIA_MCP_INSTRUCTIONS = [
   '- Indonesian weather forecasts, earthquakes, and region codes: use BMKG tools (get_weather_forecast, get_latest_earthquake, get_recent_earthquakes, list_regions).',
   '- Official Bank Indonesia IDR exchange rates and IDR crypto tickers (Indodax, Pintu): use get_idr_exchange_rate, get_crypto_prices_idr, and compare_crypto_idr.',
   '- Indonesian news (CNBC Indonesia, Antara, Tempo): use get_latest_news, search_news, and list_news_sources.',
+  '- Indonesian credit & multi-currency debit cards (miles, cashback, FX net-value comparison): use id_cards_list, id_cards_get, and id_cards_compare_spend.',
   '- Tokopedia product/shop/review lookup: use search_products, get_shop_info, get_product_reviews, etc.',
 ].join('\n');
 
@@ -59,6 +61,9 @@ export function createIndonesiaMcpServer(modules: readonly ModuleId[] = ALL_MODU
         break;
       case 'news':
         registerIdNewsTools(server);
+        break;
+      case 'cards':
+        registerIdCardsTools(server);
         break;
       case 'tokopedia':
         registerTokopediaTools(server);

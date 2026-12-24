@@ -238,6 +238,33 @@ importers:
         specifier: ^3.25.0
         version: 3.25.76
 
+  packages/indonesia:
+    dependencies:
+      '@kentandrian/bmkg-mcp':
+        specifier: workspace:*
+        version: link:../bmkg
+      '@kentandrian/id-finance-mcp':
+        specifier: workspace:*
+        version: link:../id-finance
+      '@kentandrian/id-news-mcp':
+        specifier: workspace:*
+        version: link:../id-news
+      '@kentandrian/id-transit-mcp':
+        specifier: workspace:*
+        version: link:../id-transit
+      '@kentandrian/mcp-core':
+        specifier: workspace:*
+        version: link:../core
+      '@kentandrian/tokopedia-mcp':
+        specifier: workspace:*
+        version: link:../tokopedia
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.25.0
+        version: 1.32.2(zod@3.25.76)
+      zod:
+        specifier: ^3.25.0
+        version: 3.25.76
+
   packages/tokopedia:
     dependencies:
       '@kentandrian/mcp-core':

@@ -1,0 +1,69 @@
+{
+  "name": "@kentandrian/indonesia-mcp",
+  "version": "0.1.0",
+  "description": "All-in-one Indonesian MCP server (Remote Streamable HTTP + stdio) for live rail transit, BMKG weather/earthquakes, BI FX & crypto, news, and Tokopedia",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "remote-mcp",
+    "streamable-http",
+    "model-context-protocol",
+    "indonesia",
+    "transit",
+    "bmkg",
+    "finance",
+    "news",
+    "tokopedia",
+    "southeast-asia"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KenTandrian/mcp-servers.git",
+    "directory": "packages/indonesia"
+  },
+  "homepage": "https://github.com/KenTandrian/mcp-servers/tree/main/packages/indonesia#readme",
+  "bugs": {
+    "url": "https://github.com/KenTandrian/mcp-servers/issues"
+  },
+  "mcpName": "io.github.KenTandrian/indonesia-mcp",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "exports": {
+    ".": "./build/server.js",
+    "./web": "./build/web.js"
+  },
+  "bin": {
+    "indonesia-mcp": "./build/index.js"
+  },
+  "files": [
+    "build",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/http.ts",
+    "start": "node build/index.js",
+    "start:http": "node build/http.js",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "tsx --test test/*.test.ts",
+    "test:smoke": "tsx test/smoke.ts",
+    "test": "pnpm test:unit",
+    "clean": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@kentandrian/bmkg-mcp": "workspace:*",
+    "@kentandrian/id-finance-mcp": "workspace:*",
+    "@kentandrian/id-news-mcp": "workspace:*",
+    "@kentandrian/id-transit-mcp": "workspace:*",
+    "@kentandrian/mcp-core": "workspace:*",
+    "@kentandrian/tokopedia-mcp": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "zod": "^3.25.0"
+  }
+}

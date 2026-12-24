@@ -14,6 +14,7 @@ Built to eliminate silent timetable hallucinations (stale Gapeka blog posts & SE
 | **Whoosh (KCIC)** | `whoosh` | Halim (`IDHMA`), Padalarang (`IDPGA`), Tegalluar (`IDTLA`) | Live departures, dynamic class fares & seat availability (`ticket.kcic.co.id`) |
 | **MRT Jakarta** | `mrtj` | All 13 North–South stations (Lebak Bulus ↔ Bundaran HI) | Official weekday/weekend timetable (`jakartamrt.co.id`) |
 | **LRT Jakarta** | `lrtj` | All 11 stations (Pegangsaan Dua ↔ Manggarai) | Live fares & inter-station travel times + 10-min headway (`lrtjakarta.co.id`) |
+| **LRT Jabodebek** | `lrt_jabodebek` | All 18 stations (Bekasi & Cibubur lines, incl. Dukuh Atas ↔ Halim) | GTFS timetable & station-to-station fares via Mobility Database (`mdb-3693`) |
 
 ## Tools
 

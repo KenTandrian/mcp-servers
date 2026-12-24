@@ -142,6 +142,22 @@ async function main(): Promise<void> {
     assert.match(lrtj, /KPG.*VEL/);
     assert.match(lrtj, /Rp5\.000/);
     console.log('lrtj live OK');
+
+    const jabodebek = getText(
+      await client.callTool({
+        name: 'id_transit_get_departures',
+        arguments: {
+          operator: 'lrt_jabodebek',
+          origin: 'Dukuh Atas',
+          destination: 'Halim',
+          date,
+          after_time: '08:00',
+          limit: 3,
+        },
+      }),
+    );
+    assert.match(jabodebek, /ST_DUKUH_ATAS.*ST_HALIM/);
+    console.log('lrt_jabodebek live OK');
   } finally {
     await client.close();
   }

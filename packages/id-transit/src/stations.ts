@@ -57,6 +57,16 @@ export const OPERATORS: Record<OperatorId, OperatorInfo> = {
     notes:
       'Live station-to-station fare and travel duration from LRT Jakarta (10-min headway, 05:30–23:00 WIB).',
   },
+  lrt_jabodebek: {
+    id: 'lrt_jabodebek',
+    name: 'LRT Jabodebek (Bekasi & Cibubur Lines)',
+    region: 'Jakarta / Bekasi / Depok',
+    dataKind: 'gtfs_schedule',
+    bookingUrl: 'https://www.kai.id/',
+    sourceUrl: 'https://files.mobilitydatabase.org/mdb-3693/latest.zip',
+    notes:
+      'Weekday/weekend GTFS timetable and station-to-station fares via Mobility Database (community-maintained by ModaHub/PetakPeta).',
+  },
 };
 
 export const STATIONS: Station[] = [
@@ -398,6 +408,134 @@ export const STATIONS: Station[] = [
     name: 'Manggarai',
     aliases: ['lrt manggarai'],
     order: 11,
+  },
+
+  // LRT Jabodebek (Bekasi Line & Cibubur Line, canonical GTFS stop_ids)
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_DUKUH_ATAS',
+    name: 'Dukuh Atas',
+    aliases: ['dukuh atas', 'dka', 'sudirman', 'bni city'],
+    order: 1,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_SETIABUDI',
+    name: 'Setiabudi',
+    aliases: ['setiabudi'],
+    order: 2,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_RASUNA_SAID',
+    name: 'Rasuna Said',
+    aliases: ['rasuna said', 'rasuna'],
+    order: 3,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_KUNINGAN',
+    name: 'Kuningan',
+    aliases: ['kuningan', 'mega kuningan'],
+    order: 4,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_PANCORAN',
+    name: 'Pancoran',
+    aliases: ['pancoran'],
+    order: 5,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_CIKOKO',
+    name: 'Cikoko',
+    aliases: ['cikoko', 'cawang krl'],
+    order: 6,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_CILIWUNG',
+    name: 'Ciliwung',
+    aliases: ['ciliwung'],
+    order: 7,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_CAWANG',
+    name: 'Cawang',
+    aliases: ['cawang', 'cwg'],
+    order: 8,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_HALIM',
+    name: 'Halim',
+    aliases: ['halim', 'whoosh', 'kcic halim', 'hlm'],
+    order: 9,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_JATIBENING_BARU',
+    name: 'Jatibening Baru',
+    aliases: ['jatibening', 'jatibening baru'],
+    order: 10,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_CIKUNIR_1',
+    name: 'Cikunir 1',
+    aliases: ['cikunir 1'],
+    order: 11,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_CIKUNIR_2',
+    name: 'Cikunir 2',
+    aliases: ['cikunir 2'],
+    order: 12,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_BEKASI_BARAT',
+    name: 'Bekasi Barat',
+    aliases: ['bekasi barat', 'bekasi'],
+    order: 13,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_JATI_MULYA',
+    name: 'Jati Mulya',
+    aliases: ['jati mulya', 'jatimulya', 'jtm'],
+    order: 14,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_TMII',
+    name: 'TMII',
+    aliases: ['tmii', 'taman mini'],
+    order: 15,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_KAMPUNG_RAMBUTAN',
+    name: 'Kampung Rambutan',
+    aliases: ['kampung rambutan', 'rambutan'],
+    order: 16,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_CIRACAS',
+    name: 'Ciracas',
+    aliases: ['ciracas'],
+    order: 17,
+  },
+  {
+    operator: 'lrt_jabodebek',
+    code: 'ST_HARJAMUKTI',
+    name: 'Harjamukti',
+    aliases: ['harjamukti', 'cibubur', 'hjm'],
+    order: 18,
   },
 ];
 

@@ -25,6 +25,8 @@ describe('stations resolver', () => {
     assert.equal(findStationExactOrBest('KNO', 'kualanamu')?.code, 'KNM');
     assert.equal(findStationExactOrBest('Bundaran HI', 'mrtj')?.code, 'BHI');
     assert.equal(findStationExactOrBest('Velodrome', 'lrtj')?.code, 'VEL');
+    assert.equal(findStationExactOrBest('Dukuh Atas', 'lrt_jabodebek')?.code, 'ST_DUKUH_ATAS');
+    assert.equal(findStationExactOrBest('Halim', 'lrt_jabodebek')?.code, 'ST_HALIM');
   });
 
   it('returns cross-operator matches when operator is omitted', () => {

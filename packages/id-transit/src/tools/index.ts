@@ -1,6 +1,7 @@
 import { textResult } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { getGtfsDepartures } from '../adapters/gtfs.js';
 import { getKciAirportDepartures } from '../adapters/kci-airport.js';
 import { getLrtjDepartures } from '../adapters/lrtj.js';
 import { getMrtjDepartures } from '../adapters/mrtj.js';
@@ -9,7 +10,17 @@ import { getWhooshDepartures } from '../adapters/whoosh.js';
 import { findStationExactOrBest, OPERATORS, resolveStations } from '../stations.js';
 import type { DepartureResult, OperatorId } from '../types.js';
 
-const OPERATOR_IDS = ['basoetta', 'yia', 'kualanamu', 'whoosh', 'mrtj', 'lrtj'] as const;
+const LRT_JABODEBEK_GTFS_URL = 'https://files.mobilitydatabase.org/mdb-3693/latest.zip';
+
+const OPERATOR_IDS = [
+  'basoetta',
+  'yia',
+  'kualanamu',
+  'whoosh',
+  'mrtj',
+  'lrtj',
+  'lrt_jabodebek',
+] as const;
 
 export function todayJakarta(): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -115,6 +126,14 @@ async function fetchOperatorDepartures(
       return getMrtjDepartures(origin, destination, date);
     case 'lrtj':
       return getLrtjDepartures(origin, destination, date);
+    case 'lrt_jabodebek':
+      return getGtfsDepartures(
+        OPERATORS.lrt_jabodebek,
+        LRT_JABODEBEK_GTFS_URL,
+        origin,
+        destination,
+        date,
+      );
   }
 }
 
@@ -124,7 +143,7 @@ export function registerIdTransitTools(server: McpServer): void {
     {
       title: 'List Indonesian Transit Operators',
       description:
-        'List supported Indonesian rail/transit operators (KA Bandara Basoetta, KA Bandara YIA, KA Bandara Kualanamu/Medan, Whoosh KCIC, MRT Jakarta, LRT Jakarta), their live data coverage, and official booking URLs.',
+        'List supported Indonesian rail/transit operators (KA Bandara Basoetta, KA Bandara YIA, KA Bandara Kualanamu/Medan, Whoosh KCIC, MRT Jakarta, LRT Jakarta, LRT Jabodebek), their live data coverage, and official booking URLs.',
       inputSchema: {},
     },
     async () => {
@@ -152,7 +171,9 @@ export function registerIdTransitTools(server: McpServer): void {
         operator: z
           .enum(OPERATOR_IDS)
           .optional()
-          .describe('Optional operator filter: basoetta, yia, kualanamu, whoosh, mrtj, or lrtj'),
+          .describe(
+            'Optional operator filter: basoetta, yia, kualanamu, whoosh, mrtj, lrtj, or lrt_jabodebek',
+          ),
       },
     },
     async ({ query, operator }) => {
@@ -178,11 +199,13 @@ export function registerIdTransitTools(server: McpServer): void {
     {
       title: 'Get Live Indonesian Train Departures',
       description:
-        'Fetch live, authoritative departures, travel durations, fares, and seat availability for KA Bandara Soekarno-Hatta (basoetta), KA Bandara Yogyakarta (yia), KA Bandara Kualanamu/Medan (kualanamu), Whoosh high-speed rail (whoosh), MRT Jakarta (mrtj), and LRT Jakarta (lrtj). ALWAYS use this tool instead of web search for covered routes. If this tool returns an error, surface the error and official booking URL — NEVER guess or fall back to web search.',
+        'Fetch live, authoritative departures, travel durations, fares, and seat availability for KA Bandara Soekarno-Hatta (basoetta), KA Bandara Yogyakarta (yia), KA Bandara Kualanamu/Medan (kualanamu), Whoosh high-speed rail (whoosh), MRT Jakarta (mrtj), LRT Jakarta (lrtj), and LRT Jabodebek (lrt_jabodebek). ALWAYS use this tool instead of web search for covered routes. If this tool returns an error, surface the error and official booking URL — NEVER guess or fall back to web search.',
       inputSchema: {
         operator: z
           .enum(OPERATOR_IDS)
-          .describe('Transit operator: basoetta, yia, kualanamu, whoosh, mrtj, or lrtj'),
+          .describe(
+            'Transit operator: basoetta, yia, kualanamu, whoosh, mrtj, lrtj, or lrt_jabodebek',
+          ),
         origin: z
           .string()
           .min(1)

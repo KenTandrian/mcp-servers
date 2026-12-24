@@ -1,6 +1,17 @@
-export type OperatorId = 'basoetta' | 'yia' | 'kualanamu' | 'whoosh' | 'mrtj' | 'lrtj';
+export type OperatorId =
+  | 'basoetta'
+  | 'yia'
+  | 'kualanamu'
+  | 'whoosh'
+  | 'mrtj'
+  | 'lrtj'
+  | 'lrt_jabodebek';
 
-export type DataKind = 'live_availability' | 'official_timetable' | 'official_headway';
+export type DataKind =
+  | 'live_availability'
+  | 'official_timetable'
+  | 'official_headway'
+  | 'gtfs_schedule';
 
 export interface OperatorInfo {
   id: OperatorId;

@@ -12,6 +12,7 @@ Zero-config [Model Context Protocol](https://modelcontextprotocol.io) servers fo
 | [`@kentandrian/bmkg-mcp`](./packages/bmkg) | [![npm](https://img.shields.io/npm/v/@kentandrian/bmkg-mcp)](https://www.npmjs.com/package/@kentandrian/bmkg-mcp) | BMKG weather forecasts, earthquake alerts, and Indonesian region codes | 4 |
 | [`@kentandrian/id-news-mcp`](./packages/id-news) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-news-mcp)](https://www.npmjs.com/package/@kentandrian/id-news-mcp) | Latest and searchable news from CNBC Indonesia, Antara, and Tempo | 3 |
 | [`@kentandrian/id-finance-mcp`](./packages/id-finance) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-finance-mcp)](https://www.npmjs.com/package/@kentandrian/id-finance-mcp) | Bank Indonesia IDR exchange rates and live IDR crypto prices (Indodax, Pintu) | 3 |
+| [`@kentandrian/id-transit-mcp`](./packages/id-transit) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-transit-mcp)](https://www.npmjs.com/package/@kentandrian/id-transit-mcp) | Live rail schedules, fares, and seat availability (KA Bandara Basoetta & YIA, Whoosh, MRTJ, LRTJ) | 3 |
 | [`@kentandrian/tokopedia-mcp`](./packages/tokopedia) | [![npm](https://img.shields.io/npm/v/@kentandrian/tokopedia-mcp)](https://www.npmjs.com/package/@kentandrian/tokopedia-mcp) | Tokopedia product search, shops, reviews, and categories *(unofficial)* | 8 |
 
 Each package README lists its tools and parameters.
@@ -26,6 +27,7 @@ Requires **Node.js 22+**. Add the servers you want to your MCP client config —
     "bmkg": { "command": "npx", "args": ["-y", "@kentandrian/bmkg-mcp"] },
     "id-news": { "command": "npx", "args": ["-y", "@kentandrian/id-news-mcp"] },
     "id-finance": { "command": "npx", "args": ["-y", "@kentandrian/id-finance-mcp"] },
+    "id-transit": { "command": "npx", "args": ["-y", "@kentandrian/id-transit-mcp"] },
     "tokopedia": { "command": "npx", "args": ["-y", "@kentandrian/tokopedia-mcp"] }
   }
 }
@@ -60,6 +62,7 @@ packages/
   bmkg/         weather, earthquakes, regions
   id-news/      news RSS digest
   id-finance/   exchange rates and crypto prices
+  id-transit/   live rail schedules, fares, and seat availability
   tokopedia/    e-commerce search (unofficial)
 ```
 

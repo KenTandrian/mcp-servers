@@ -1,16 +1,16 @@
-#!/usr/bin/env node
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { createIndonesiaMcpServer, parseModules } from './server.js';
+import { createIndonesiaHttpServer } from './http.js';
 
-function getModulesFromArgs(): string | undefined {
-  const arg = process.argv.find((a) => a.startsWith('--modules='));
-  if (arg) return arg.slice('--modules='.length);
-  const idx = process.argv.indexOf('--modules');
-  if (idx !== -1 && process.argv[idx + 1]) return process.argv[idx + 1];
-  return process.env.ID_MCP_MODULES;
-}
+export { createIndonesiaHttpServer } from './http.js';
+export {
+  ALL_MODULES,
+  createIndonesiaMcpServer,
+  INDONESIA_MCP_INSTRUCTIONS,
+  INDONESIA_MCP_VERSION,
+  type ModuleId,
+  parseModules,
+} from './server.js';
+export { handleHealthRequest, handleMcpRequest } from './web.js';
 
-const modules = parseModules(getModulesFromArgs());
-const server = createIndonesiaMcpServer(modules);
-const transport = new StdioServerTransport();
-await server.connect(transport);
+const server = createIndonesiaHttpServer();
+
+export default server;

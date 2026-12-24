@@ -1,9 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["sin1"],
-  "buildCommand": "cd ../.. && pnpm --filter @kentandrian/indonesia-mcp... build",
-  "rewrites": [
-    { "source": "/mcp", "destination": "/api/mcp" },
-    { "source": "/", "destination": "/api/index" }
-  ]
+  "buildCommand": "cd ../.. && pnpm --filter @kentandrian/indonesia-mcp... build"
 }

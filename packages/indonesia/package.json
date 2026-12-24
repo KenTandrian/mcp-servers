@@ -39,7 +39,7 @@
     "./web": "./build/web.js"
   },
   "bin": {
-    "indonesia-mcp": "./build/index.js"
+    "indonesia-mcp": "./build/cli.js"
   },
   "files": [
     "build",
@@ -48,7 +48,7 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsx watch src/http.ts",
-    "start": "node build/index.js",
+    "start": "node build/cli.js",
     "start:http": "node build/http.js",
     "typecheck": "tsc --noEmit",
     "test:unit": "tsx --test test/*.test.ts",

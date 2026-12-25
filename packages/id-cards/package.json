@@ -1,6 +1,6 @@
 {
   "name": "@kentandrian/id-cards-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Indonesian credit and multi-currency debit card MCP server with deterministic miles, cashback, and FX net-value comparison",
   "keywords": [
     "mcp",
@@ -46,6 +46,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "prepublishOnly": "pnpm build",
     "dev": "tsx watch src/index.ts",
     "start": "node build/index.js",
     "typecheck": "tsc --noEmit",

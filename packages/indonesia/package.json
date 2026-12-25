@@ -1,6 +1,6 @@
 {
   "name": "@kentandrian/indonesia-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "All-in-one Indonesian MCP server (Remote Streamable HTTP + stdio) for live rail transit, BMKG weather/earthquakes, BI FX & crypto, news, and Tokopedia",
   "keywords": [
     "mcp",
@@ -48,6 +48,7 @@
   "scripts": {
     "build:css": "node scripts/build-css.mjs",
     "build": "pnpm build:css && tsc",
+    "prepublishOnly": "pnpm build",
     "dev": "tsx watch src/http.ts",
     "start": "node build/cli.js",
     "start:http": "node build/http.js",

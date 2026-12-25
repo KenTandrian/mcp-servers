@@ -1,6 +1,6 @@
 {
   "name": "@kentandrian/id-transit-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Indonesian live public transit MCP server for KA Bandara (Basoetta & YIA), Whoosh high-speed rail, MRT Jakarta, and LRT Jakarta",
   "keywords": [
     "mcp",
@@ -48,6 +48,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "prepublishOnly": "pnpm build",
     "dev": "tsx watch src/index.ts",
     "start": "node build/index.js",
     "typecheck": "tsc --noEmit",

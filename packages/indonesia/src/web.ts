@@ -150,6 +150,22 @@ export async function handleMcpRequest(req: Request): Promise<Response> {
     );
   }
 
+  const startMs = Date.now();
+  let rpcMethod: string | undefined;
+  let toolName: string | undefined;
+  try {
+    const body = (await req.clone().json()) as {
+      method?: unknown;
+      params?: { name?: unknown };
+    };
+    if (typeof body?.method === 'string') rpcMethod = body.method;
+    if (rpcMethod === 'tools/call' && typeof body?.params?.name === 'string') {
+      toolName = body.params.name;
+    }
+  } catch {
+    // Non-JSON or batch payload; transport will handle validation.
+  }
+
   const url = new URL(req.url);
   const modules = parseModules(url.searchParams.get('modules'), DEFAULT_REMOTE_MODULES);
 
@@ -167,6 +183,16 @@ export async function handleMcpRequest(req: Request): Promise<Response> {
     for (const [k, v] of Object.entries(rlHeaders)) {
       headers.set(k, v);
     }
+    console.info(
+      JSON.stringify({
+        event: 'mcp_request',
+        method: rpcMethod ?? 'unknown',
+        ...(toolName ? { tool: toolName } : {}),
+        status: corsRes.status,
+        durationMs: Date.now() - startMs,
+        moduleCount: modules.length,
+      }),
+    );
     return new Response(corsRes.body, {
       status: corsRes.status,
       statusText: corsRes.statusText,

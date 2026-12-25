@@ -69,6 +69,17 @@ async function runSuite(baseUrl: string): Promise<void> {
     assert.match(basoetta, /SUDB.*BST/);
     console.log('id_transit_get_departures (basoetta) over HTTP OK');
 
+    if (process.env.MCP_URL) {
+      const kualanamu = getText(
+        await fullClient.callTool({
+          name: 'id_transit_get_departures',
+          arguments: { operator: 'kualanamu', origin: 'Medan', destination: 'KNO', date, limit: 2 },
+        }),
+      );
+      assert.match(kualanamu, /MDN.*KNM/);
+      console.log('id_transit_get_departures (kualanamu) over remote HTTP OK');
+    }
+
     const eq = getText(await fullClient.callTool({ name: 'get_latest_earthquake', arguments: {} }));
     assert.match(eq, /Latest BMKG Earthquake/);
     console.log('get_latest_earthquake over HTTP OK');

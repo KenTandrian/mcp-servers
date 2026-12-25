@@ -29,6 +29,18 @@ function withCors(res: Response): Response {
   });
 }
 
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><clipPath id="r"><rect width="32" height="32" rx="7"/></clipPath><g clip-path="url(#r)"><rect width="32" height="16" fill="#C81E1E"/><rect y="16" width="32" height="16" fill="#FAFAF8"/></g><rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="none" stroke="#171717" stroke-opacity="0.14"/></svg>`;
+
+export function handleFaviconRequest(): Response {
+  return new Response(FAVICON_SVG, {
+    status: 200,
+    headers: {
+      'Content-Type': 'image/svg+xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=86400, immutable',
+    },
+  });
+}
+
 export function handleOgImageRequest(): Response {
   return new Response(OG_IMAGE_PNG, {
     status: 200,

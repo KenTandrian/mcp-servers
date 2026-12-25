@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
-import { handleHealthRequest, handleMcpRequest, handleOgImageRequest } from './web.js';
+import {
+  handleFaviconRequest,
+  handleHealthRequest,
+  handleMcpRequest,
+  handleOgImageRequest,
+} from './web.js';
 
 async function toWebRequest(req: IncomingMessage): Promise<Request> {
   const host = req.headers.host ?? '127.0.0.1';
@@ -52,6 +57,11 @@ export function createIndonesiaHttpServer() {
 
       if (pathname === '/og.png') {
         await sendWebResponse(res, handleOgImageRequest());
+        return;
+      }
+
+      if (pathname === '/favicon.svg' || pathname === '/favicon.ico') {
+        await sendWebResponse(res, handleFaviconRequest());
         return;
       }
 

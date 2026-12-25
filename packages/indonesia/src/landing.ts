@@ -29,6 +29,7 @@ export function renderLandingHtml(origin: string): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>indonesia-mcp</title>
   <meta name="description" content="Free, zero-config MCP server for live Indonesian rail schedules, BMKG weather and earthquakes, Bank Indonesia FX and crypto, local news, and Indonesian cards.">
   <meta property="og:type" content="website">

@@ -1,16 +1,25 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.KenTandrian/indonesia-mcp",
-  "description": "All-in-one Indonesian MCP server for live rail schedules (KA Bandara, Whoosh, MRTJ, LRTJ), BMKG weather/earthquakes, BI FX & crypto, news, and Tokopedia.",
+  "title": "Indonesia MCP",
+  "description": "Make your AI actually useful in Indonesia: 9 live rail operators (KA Bandara, Whoosh, KRL, MRT/LRT), BMKG weather, BI FX & crypto, local news, and 21 ID cards + live promos.",
   "repository": {
     "url": "https://github.com/KenTandrian/mcp-servers",
     "source": "github",
+    "id": "1460287298",
     "subfolder": "packages/indonesia"
   },
   "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://id-mcp.kentandrian.com/mcp"
+    }
+  ],
   "packages": [
     {
       "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@kentandrian/indonesia-mcp",
       "version": "0.1.0",
       "transport": {

@@ -1,16 +1,19 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.KenTandrian/id-cards-mcp",
-  "description": "Curated Indonesian credit and multi-currency debit cards with deterministic miles, cashback, and FX net-value comparison.",
+  "title": "Indonesian Credit & Debit Cards",
+  "description": "21 Indonesian credit & multi-currency debit cards with live BI FX vs. rewards calculator, bank exclusions, dated devaluations, and live BCA/Mandiri/CIMB Niaga promos.",
   "repository": {
     "url": "https://github.com/KenTandrian/mcp-servers",
     "source": "github",
+    "id": "1460287298",
     "subfolder": "packages/id-cards"
   },
   "version": "0.1.0",
   "packages": [
     {
       "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@kentandrian/id-cards-mcp",
       "version": "0.1.0",
       "transport": {

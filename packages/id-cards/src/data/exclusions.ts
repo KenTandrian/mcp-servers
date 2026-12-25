@@ -70,3 +70,31 @@ export const OCBC_ADS_CAVEAT: EarnExclusionRule = {
   note: 'Verify OCBC 90°N T&C for digital ad spend (MCC 7311 / bill-pay conduits may be excluded from Travel Miles).',
   sourceUrl: 'https://www.ocbc.id/id/individu/kartu-kredit/ocbc-90n',
 };
+
+const CIMB_URL = 'https://www.cimbniaga.co.id/id/personal/kartu-kredit';
+
+/**
+ * Official CIMB Niaga credit card exclusions (Poin Xtra / ALL Reward Points).
+ * Utilities, taxes/government, and insurance still earn base points, though
+ * individual promo campaigns may exclude them from campaign spend targets.
+ */
+export const CIMB_NIAGA_EXCLUSIONS: EarnExclusionRule[] = [
+  {
+    merchants: ['qris'],
+    severity: 'exclude',
+    note: 'CIMB Niaga excludes QRIS transactions funded by Credit Card (via OCTO) from earning Poin Xtra / ALL Reward Points.',
+    sourceUrl: CIMB_URL,
+  },
+  {
+    merchants: ['paper.id', 'paperid'],
+    severity: 'exclude',
+    note: 'CIMB Niaga excludes business invoice platforms (such as Paper.id) from earning Poin Xtra / ALL Reward Points.',
+    sourceUrl: CIMB_URL,
+  },
+  {
+    merchants: ['cicilan', 'installment'],
+    severity: 'exclude',
+    note: 'CIMB Niaga excludes retail transactions converted into monthly installments (cicilan) from earning points.',
+    sourceUrl: CIMB_URL,
+  },
+];

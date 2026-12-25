@@ -180,6 +180,19 @@ describe('compareCardsForSpend', () => {
     assert.equal(row?.fxMarkupCostIdr, 350_000);
     assert.equal(row?.netValueIdr, 469_000);
   });
+
+  it('excludes Paper.id, QRIS, and cicilan on CIMB Niaga credit cards', () => {
+    for (const merchant of ['Paper.id', 'QRIS', 'Cicilan 0%']) {
+      const res = compareCardsForSpend({
+        amount: 3_000_000,
+        currency: 'IDR',
+        merchant,
+        ownedCards: ['CIMB World ALL Accor'],
+      });
+      assert.equal(res.rows[0]?.excluded, true, `Expected ${merchant} to be excluded`);
+      assert.equal(res.rows[0]?.rewardsValueIdr, 0);
+    }
+  });
 });
 
 describe('bank promo HTML parsers', () => {

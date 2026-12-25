@@ -1,6 +1,7 @@
 import type { CardProfile } from '../types.js';
 import {
   BCA_VISA_MC_EXCLUSIONS,
+  CIMB_NIAGA_EXCLUSIONS,
   DBS_EEA_EXCLUSION,
   OCBC_ADS_CAVEAT,
   TAX_GOVT_EXCLUSION,
@@ -250,13 +251,14 @@ export const CARDS: CardProfile[] = [
         ],
       },
     ],
+    exclusions: CIMB_NIAGA_EXCLUSIONS,
     fxFeePct: 2.5,
     annualFeeIdr: 3_000_000,
     annualFeeNote:
       'Rp3.000.000/yr primary (Rp1.500.000 supplementary); waivable via Rp25M/2mo Year 1, Rp150M/yr or CIMB Preferred (Rp500M AUM) Year 2+.',
     perks: [
       'Fixed-value ALL Accor points (2,000 pts = €40; ~5.7%–6.0% gross return on FX & APAC Accor hotels)',
-      'Still earns full base rate (2.5 ALL pts / Rp50k) on utilities and tax/government payments',
+      'Still earns full base rate (2.5 ALL pts / Rp50k) on utilities, tax/government, and insurance (capped at 2x permanent credit limit/billing cycle)',
       'Bundled ALL Accor+ Explorer (30 Status Nights, 2 Stay Plus nights, 30% dining) after Rp10M / 3-month spend',
       'Note: Complimentary airport lounge access was removed effective 2026-01-01',
     ],
@@ -276,6 +278,7 @@ export const CARDS: CardProfile[] = [
     rewardProgram: 'Poin Xtra -> KrisFlyer / GarudaMiles / Asia Miles',
     rewardValuation: MILES_VALUATION,
     earn: [{ idrPerMileDomestic: 7_500, idrPerMileOverseas: 7_500 }],
+    exclusions: CIMB_NIAGA_EXCLUSIONS,
     fxFeePct: 2.5,
     annualFeeIdr: 0,
     annualFeeNote: 'Free annual fee for life (subject to CIMB Niaga T&C).',

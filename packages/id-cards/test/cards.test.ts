@@ -75,6 +75,56 @@ describe('compareCardsForSpend', () => {
     const parsed = parseLatestBiMidRate(xml);
     assert.deepEqual(parsed, { ratePerUnit: 107, date: '2026-12-24' });
   });
+
+  it('zeros rewards and warns on BCA Visa/MC Prudential insurance exclusion while BCA Everyday still earns', () => {
+    const res = compareCardsForSpend({
+      amount: 5_000_000,
+      currency: 'IDR',
+      category: 'insurance',
+      merchant: 'Prudential',
+      spendDate: '2026-12-25',
+      ownedCards: ['BCA SQ Signature', 'BCA Everyday'],
+    });
+    const sq = res.rows.find((r) => r.card.id === 'bca-sq-signature');
+    const everyday = res.rows.find((r) => r.card.id === 'bca-everyday');
+    assert.equal(sq?.excluded, true);
+    assert.equal(sq?.rewardsValueIdr, 0);
+    assert.ok(sq?.warnings.some((w) => w.includes('2025-09-23')));
+    assert.equal(everyday?.excluded, false);
+    assert.ok((everyday?.rewardsValueIdr ?? 0) > 0);
+  });
+
+  it('applies dated BCA SQ devaluation on/after 2027-01-05 and warns before', () => {
+    const before = compareCardsForSpend({
+      amount: 14_000_000,
+      currency: 'IDR',
+      spendDate: '2026-12-25',
+      ownedCards: ['BCA SQ Infinite'],
+    });
+    const after = compareCardsForSpend({
+      amount: 14_000_000,
+      currency: 'IDR',
+      spendDate: '2027-01-05',
+      ownedCards: ['BCA SQ Infinite'],
+    });
+    assert.equal(before.rows[0]?.milesEarned, Math.floor(14_000_000 / 10_800));
+    assert.ok(before.rows[0]?.warnings.some((w) => w.includes('2027-01-05')));
+    assert.equal(after.rows[0]?.milesEarned, 1_000);
+    assert.equal(after.rows[0]?.warnings.length, 0);
+  });
+
+  it('excludes DBS Travel Signature in EEA when passed an EU country code like FR', () => {
+    const res = compareCardsForSpend({
+      amount: 500,
+      currency: 'EUR',
+      region: 'FR',
+      ownedCards: ['Digibank Travel Visa Signature', 'UOB Zenith'],
+    });
+    const dbs = res.rows.find((r) => r.card.id === 'dbs-travel-signature');
+    assert.equal(dbs?.excluded, true);
+    assert.equal(dbs?.rewardsValueIdr, 0);
+    assert.ok((dbs?.netValueIdr ?? 0) < 0);
+  });
 });
 
 describe('bank promo HTML parsers', () => {

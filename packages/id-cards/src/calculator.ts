@@ -1,5 +1,13 @@
 import { CARDS, findCards } from './data/cards.js';
-import type { CardProfile, CardType, SpendCategory, SpendComparisonRow } from './types.js';
+import type {
+  CardProfile,
+  CardType,
+  CategoryBonusRule,
+  EarnRateSpec,
+  RewardValuation,
+  SpendCategory,
+  SpendComparisonRow,
+} from './types.js';
 
 /** Default approximate mid-market IDR reference rates when caller omits fxRateToIdr. */
 export const DEFAULT_FX_TO_IDR: Record<string, number> = {
@@ -21,12 +29,180 @@ export const DEFAULT_FX_TO_IDR: Record<string, number> = {
 
 export const DEFAULT_MILE_VALUE_IDR = 200;
 
+const EEA_COUNTRIES = new Set([
+  'AT',
+  'BE',
+  'BG',
+  'HR',
+  'CY',
+  'CZ',
+  'DK',
+  'EE',
+  'FI',
+  'FR',
+  'DE',
+  'GR',
+  'HU',
+  'IS',
+  'IE',
+  'IT',
+  'LV',
+  'LI',
+  'LT',
+  'LU',
+  'MT',
+  'NL',
+  'NO',
+  'PL',
+  'PT',
+  'RO',
+  'SK',
+  'SI',
+  'ES',
+  'SE',
+  'UK',
+  'GB',
+  'EU',
+  'EEA',
+  'EUROPE',
+]);
+
+const APAC_COUNTRIES = new Set([
+  'ID',
+  'SG',
+  'MY',
+  'TH',
+  'VN',
+  'PH',
+  'JP',
+  'KR',
+  'HK',
+  'TW',
+  'CN',
+  'AU',
+  'NZ',
+  'IN',
+  'KH',
+  'LA',
+  'MM',
+  'BN',
+  'APAC',
+  'ASEAN',
+]);
+
+export function todayJakarta(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+/** Expand a user-provided country or region string into canonical region tags. */
+export function expandRegionTokens(region?: string): Set<string> {
+  const out = new Set<string>();
+  if (!region?.trim()) return out;
+  const upper = region.trim().toUpperCase();
+  out.add(upper);
+  if (EEA_COUNTRIES.has(upper)) {
+    out.add('EU');
+    out.add('EEA');
+  }
+  if (APAC_COUNTRIES.has(upper)) {
+    out.add('APAC');
+  }
+  return out;
+}
+
+export function resolveEarnSchedule(
+  entries: EarnRateSpec[],
+  spendDate: string,
+): { active: EarnRateSpec; upcoming?: EarnRateSpec } {
+  const activeCandidates = entries.filter(
+    (e) =>
+      (!e.effectiveFrom || e.effectiveFrom <= spendDate) &&
+      (!e.effectiveTo || e.effectiveTo >= spendDate),
+  );
+  activeCandidates.sort((a, b) => (a.effectiveFrom ?? '').localeCompare(b.effectiveFrom ?? ''));
+  const active = activeCandidates[activeCandidates.length - 1] ?? entries[0];
+
+  const upcomingCandidates = entries
+    .filter((e) => e.effectiveFrom && e.effectiveFrom > spendDate)
+    .sort((a, b) => (a.effectiveFrom ?? '').localeCompare(b.effectiveFrom ?? ''));
+
+  return {
+    active,
+    upcoming: upcomingCandidates[0],
+  };
+}
+
+function ruleMatchesSpend(
+  rule: {
+    categories?: SpendCategory[];
+    merchants?: string[];
+    regions?: string[];
+    foreignCurrencyOnly?: boolean;
+  },
+  ctx: {
+    category: SpendCategory;
+    merchantLower: string;
+    regionTokens: Set<string>;
+    isForeign: boolean;
+  },
+): boolean {
+  if (rule.foreignCurrencyOnly && !ctx.isForeign) return false;
+  if (rule.categories && rule.categories.length > 0 && !rule.categories.includes(ctx.category)) {
+    return false;
+  }
+  if (rule.merchants && rule.merchants.length > 0) {
+    if (!ctx.merchantLower) return false;
+    const matched = rule.merchants.some((m) => ctx.merchantLower.includes(m.toLowerCase()));
+    if (!matched) return false;
+  }
+  if (rule.regions && rule.regions.length > 0) {
+    const matched = rule.regions.some((r) => ctx.regionTokens.has(r.toUpperCase()));
+    if (!matched) return false;
+  }
+  return true;
+}
+
+function resolvePointValueIdr(
+  valuation: RewardValuation,
+  mileValueIdr: number,
+  valuationFxRates: Record<string, number>,
+): { valuePerPointIdr: number; label: string } {
+  if (valuation.type === 'miles') {
+    const val = mileValueIdr ?? valuation.defaultValueIdr;
+    return { valuePerPointIdr: val, label: `Rp${val.toLocaleString('id-ID')}/mile` };
+  }
+  if (valuation.type === 'fixed_currency') {
+    const fx =
+      valuation.currency === 'IDR'
+        ? 1
+        : (valuationFxRates[valuation.currency] ?? DEFAULT_FX_TO_IDR[valuation.currency] ?? 1);
+    const valuePerPointIdr = valuation.valuePerPoint * fx;
+    const label =
+      valuation.currency === 'IDR'
+        ? `Rp${valuation.valuePerPoint.toLocaleString('id-ID')}/pt`
+        : `${valuation.currency} ${valuation.valuePerPoint}/pt (~Rp${Math.round(valuePerPointIdr).toLocaleString('id-ID')}/pt)`;
+    return { valuePerPointIdr, label };
+  }
+  return { valuePerPointIdr: 0, label: 'cashback' };
+}
+
 export interface CompareSpendOptions {
   amount: number;
   currency: string;
   category?: SpendCategory;
+  merchant?: string;
+  region?: string;
+  /** ISO date (YYYY-MM-DD) for evaluating dated earn schedules and exclusions. */
+  spendDate?: string;
   /** Optional explicit exchange rate (1 unit of currency in IDR). */
   fxRateToIdr?: number;
+  /** Live or reference FX rates for fixed_currency point valuations (e.g. { EUR: 19500, USD: 16800 }). */
+  valuationFxRates?: Record<string, number>;
   /** Estimated IDR value per airline mile (default Rp200). */
   mileValueIdr?: number;
   cardTypes?: CardType[];
@@ -40,6 +216,9 @@ export interface CompareSpendResult {
   fxRateUsed: number;
   mileValueIdr: number;
   category: SpendCategory;
+  merchant?: string;
+  region?: string;
+  spendDate: string;
   rows: SpendComparisonRow[];
 }
 
@@ -66,44 +245,117 @@ export function evaluateCardForSpend(
   currency: string,
   category: SpendCategory,
   mileValueIdr: number,
+  extra?: {
+    merchant?: string;
+    region?: string;
+    spendDate?: string;
+    valuationFxRates?: Record<string, number>;
+  },
 ): SpendComparisonRow {
   const cur = currency.toUpperCase();
   const isForeign = cur !== 'IDR';
-  const hasMatchingWallet = isForeign && Boolean(card.multiCurrencyWallets?.includes(cur));
+  const spendDate = extra?.spendDate ?? todayJakarta();
+  const merchantLower = extra?.merchant?.trim().toLowerCase() ?? '';
+  const regionTokens = expandRegionTokens(extra?.region);
+  const valuationFxRates = extra?.valuationFxRates ?? {};
 
-  // FX markup cost: 0 for domestic IDR or funded multi-currency wallet
+  const hasMatchingWallet = isForeign && Boolean(card.multiCurrencyWallets?.includes(cur));
   const effectiveFxFeePct = !isForeign ? 0 : hasMatchingWallet ? 0 : card.fxFeePct;
   const fxMarkupCostIdr = Math.round((amountIdr * effectiveFxFeePct) / 100);
 
-  let milesEarned: number | undefined;
-  let rewardsValueIdr = 0;
-  let earnExplanation = card.earn.rewardProgram;
+  const { active: earn, upcoming } = resolveEarnSchedule(card.earn, spendDate);
+  const valuation = earn.valuationOverride ?? card.rewardValuation;
+  const warnings: string[] = [];
 
-  // 1. Check cashback cards first
-  const catCashback = card.earn.categoryCashbackPct?.[category];
-  const baseCashback = isForeign ? card.earn.cashbackPctOverseas : card.earn.cashbackPctDomestic;
-  const cashbackPct = catCashback ?? baseCashback;
+  if (upcoming?.effectiveFrom) {
+    const summary = upcoming.changeNote ?? `Earn schedule changes on ${upcoming.effectiveFrom}`;
+    warnings.push(`Upcoming (${upcoming.effectiveFrom}): ${summary}`);
+  }
 
-  if (cashbackPct !== undefined && cashbackPct > 0) {
-    rewardsValueIdr = Math.round((amountIdr * cashbackPct) / 100);
-    earnExplanation = `${cashbackPct}% cashback`;
-  } else {
-    // 2. Check miles cards
-    const byCurrency = isForeign ? card.earn.idrPerMileByCurrency?.[cur] : undefined;
-    const byCategory = card.earn.categoryIdrPerMile?.[category];
-    const baseRate = isForeign ? card.earn.idrPerMileOverseas : card.earn.idrPerMileDomestic;
-    const idrPerMile = byCurrency ?? byCategory ?? baseRate;
+  // Evaluate exclusions
+  let excluded = false;
+  const matchCtx = { category, merchantLower, regionTokens, isForeign };
+  for (const rule of card.exclusions ?? []) {
+    if (!ruleMatchesSpend(rule, matchCtx)) continue;
+    const isActive =
+      (!rule.effectiveFrom || rule.effectiveFrom <= spendDate) &&
+      (!rule.effectiveTo || rule.effectiveTo >= spendDate);
+    if (!isActive) {
+      if (rule.effectiveFrom && rule.effectiveFrom > spendDate) {
+        warnings.push(`Upcoming exclusion (${rule.effectiveFrom}): ${rule.note}`);
+      }
+      continue;
+    }
 
-    if (idrPerMile && idrPerMile > 0) {
-      milesEarned = Math.floor(amountIdr / idrPerMile);
-      rewardsValueIdr = Math.round(milesEarned * mileValueIdr);
-      earnExplanation = `Rp${idrPerMile.toLocaleString('id-ID')}/mile (${milesEarned.toLocaleString('id-ID')} miles)`;
-    } else if (hasMatchingWallet) {
-      earnExplanation = `0% FX conversion via ${cur} wallet`;
-    } else if (isForeign) {
-      earnExplanation = `~${effectiveFxFeePct}% FX spread (no miles)`;
+    if ((rule.severity ?? 'exclude') === 'exclude') {
+      excluded = true;
+      const dateTag = rule.effectiveFrom ? ` (effective ${rule.effectiveFrom})` : '';
+      warnings.push(`Excluded (0x)${dateTag}: ${rule.note}`);
     } else {
-      earnExplanation = 'No direct spend rewards';
+      warnings.push(`Caveat: ${rule.note}`);
+    }
+  }
+
+  let milesEarned: number | undefined;
+  let pointsEarned: number | undefined;
+  let rewardsValueIdr = 0;
+  let earnExplanation = card.rewardProgram;
+
+  if (excluded) {
+    rewardsValueIdr = 0;
+    earnExplanation = 'Excluded (0x points/miles)';
+  } else {
+    // Check rich bonus rules first (category / merchant / region / FX)
+    const matchedBonus: CategoryBonusRule | undefined = (earn.bonuses ?? []).find((b) =>
+      ruleMatchesSpend(b, matchCtx),
+    );
+
+    const catCashback = matchedBonus?.cashbackPct ?? earn.categoryCashbackPct?.[category];
+    const baseCashback = isForeign ? earn.cashbackPctOverseas : earn.cashbackPctDomestic;
+    const cashbackPct = catCashback ?? baseCashback;
+
+    if (cashbackPct !== undefined && cashbackPct > 0) {
+      rewardsValueIdr = Math.round((amountIdr * cashbackPct) / 100);
+      earnExplanation = `${cashbackPct}% cashback`;
+    } else {
+      const blockSpec =
+        matchedBonus?.pointsPerBlock ??
+        (isForeign ? earn.pointsPerBlockOverseas : earn.pointsPerBlockDomestic);
+
+      if (blockSpec && blockSpec.perIdr > 0 && blockSpec.points > 0) {
+        const blocks = Math.floor(amountIdr / blockSpec.perIdr);
+        pointsEarned = Number((blocks * blockSpec.points).toFixed(2));
+        const { valuePerPointIdr, label } = resolvePointValueIdr(
+          valuation,
+          mileValueIdr,
+          valuationFxRates,
+        );
+        rewardsValueIdr = Math.round(pointsEarned * valuePerPointIdr);
+        const unit = blockSpec.unitLabel ?? 'pts';
+        earnExplanation = `${blockSpec.points} ${unit}/Rp${blockSpec.perIdr.toLocaleString('id-ID')} (${pointsEarned.toLocaleString('id-ID')} ${unit} @ ${label})`;
+      } else {
+        const byCurrency = isForeign ? earn.idrPerMileByCurrency?.[cur] : undefined;
+        const byCategory = matchedBonus?.idrPerMile ?? earn.categoryIdrPerMile?.[category];
+        const baseRate = isForeign ? earn.idrPerMileOverseas : earn.idrPerMileDomestic;
+        const idrPerMile = byCurrency ?? byCategory ?? baseRate;
+
+        if (idrPerMile && idrPerMile > 0) {
+          milesEarned = Math.floor(amountIdr / idrPerMile);
+          const { valuePerPointIdr } = resolvePointValueIdr(
+            valuation,
+            mileValueIdr,
+            valuationFxRates,
+          );
+          rewardsValueIdr = Math.round(milesEarned * valuePerPointIdr);
+          earnExplanation = `Rp${idrPerMile.toLocaleString('id-ID')}/mile (${milesEarned.toLocaleString('id-ID')} miles)`;
+        } else if (hasMatchingWallet) {
+          earnExplanation = `0% FX conversion via ${cur} wallet`;
+        } else if (isForeign) {
+          earnExplanation = `~${effectiveFxFeePct}% FX spread (no miles)`;
+        } else {
+          earnExplanation = 'No direct spend rewards';
+        }
+      }
     }
   }
 
@@ -114,11 +366,14 @@ export function evaluateCardForSpend(
     card,
     amountIdr,
     milesEarned,
+    pointsEarned,
     rewardsValueIdr,
     fxMarkupCostIdr,
     netValueIdr,
     netReturnPct,
     usedMultiCurrencyWallet: hasMatchingWallet,
+    excluded,
+    warnings,
     earnExplanation,
   };
 }
@@ -134,11 +389,19 @@ export function compareCardsForSpend(options: CompareSpendOptions): CompareSpend
 
   const category = options.category ?? 'general';
   const mileValueIdr = options.mileValueIdr ?? DEFAULT_MILE_VALUE_IDR;
+  const spendDate = options.spendDate ?? todayJakarta();
   const amountIdr = Math.round(options.amount * fxRateUsed);
   const pool = resolveCardPool(options.cardTypes, options.ownedCards);
 
   const rows = pool
-    .map((card) => evaluateCardForSpend(card, amountIdr, cur, category, mileValueIdr))
+    .map((card) =>
+      evaluateCardForSpend(card, amountIdr, cur, category, mileValueIdr, {
+        merchant: options.merchant,
+        region: options.region,
+        spendDate,
+        valuationFxRates: options.valuationFxRates,
+      }),
+    )
     .sort((a, b) => b.netValueIdr - a.netValueIdr || a.fxMarkupCostIdr - b.fxMarkupCostIdr);
 
   return {
@@ -148,6 +411,9 @@ export function compareCardsForSpend(options: CompareSpendOptions): CompareSpend
     fxRateUsed,
     mileValueIdr,
     category,
+    merchant: options.merchant,
+    region: options.region,
+    spendDate,
     rows,
   };
 }

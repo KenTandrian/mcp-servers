@@ -1,38 +1,112 @@
 import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { compareCardsForSpend, DEFAULT_MILE_VALUE_IDR } from '../calculator.js';
+import {
+  compareCardsForSpend,
+  DEFAULT_MILE_VALUE_IDR,
+  resolveEarnSchedule,
+  todayJakarta,
+} from '../calculator.js';
 import { CARDS, findCards } from '../data/cards.js';
 import { resolveFxRateToIdr } from '../fx.js';
 import { searchBankPromos } from '../promos/index.js';
-import type { CardProfile } from '../types.js';
+import type { CardProfile, EarnRateSpec } from '../types.js';
+
+const SPEND_CATEGORIES = [
+  'general',
+  'dining',
+  'travel',
+  'online',
+  'supermarket',
+  'utilities',
+  'tax',
+  'insurance',
+  'hotel',
+  'airfare',
+  'ads',
+] as const;
 
 function formatIdr(amount: number): string {
   const sign = amount < 0 ? '-' : '';
   return `${sign}Rp${Math.abs(Math.round(amount)).toLocaleString('id-ID')}`;
 }
 
+function formatEarnSummary(spec: EarnRateSpec): string {
+  const parts: string[] = [];
+  if (spec.idrPerMileDomestic || spec.idrPerMileOverseas) {
+    parts.push(
+      `Domestic ${spec.idrPerMileDomestic ? `Rp${spec.idrPerMileDomestic.toLocaleString('id-ID')}/mile` : 'N/A'} | Overseas ${spec.idrPerMileOverseas ? `Rp${spec.idrPerMileOverseas.toLocaleString('id-ID')}/mile` : 'N/A'}`,
+    );
+  }
+  if (spec.pointsPerBlockDomestic || spec.pointsPerBlockOverseas) {
+    const fmt = (b?: { points: number; perIdr: number; unitLabel?: string }) =>
+      b ? `${b.points} ${b.unitLabel ?? 'pts'}/Rp${b.perIdr.toLocaleString('id-ID')}` : 'N/A';
+    parts.push(
+      `Domestic ${fmt(spec.pointsPerBlockDomestic)} | Overseas ${fmt(spec.pointsPerBlockOverseas)}`,
+    );
+  }
+  if (spec.cashbackPctDomestic !== undefined) {
+    parts.push(`${spec.cashbackPctDomestic}% base cashback`);
+  }
+  return parts.join('; ') || 'No direct spend rewards';
+}
+
 function formatCardDetail(card: CardProfile): string {
+  const today = todayJakarta();
+  const { active } = resolveEarnSchedule(card.earn, today);
+
   const lines: string[] = [
     `**${card.name}** (\`${card.id}\`)`,
     `Issuer: ${card.issuer} | Type: \`${card.cardType}\` | Network: ${card.network} | Reward: \`${card.rewardType}\``,
-    `Program: ${card.earn.rewardProgram}`,
+    `Program: ${card.rewardProgram}`,
   ];
 
-  if (card.earn.idrPerMileDomestic || card.earn.idrPerMileOverseas) {
+  if (card.rewardValuation.type === 'fixed_currency') {
     lines.push(
-      `Earn rate: Domestic ${card.earn.idrPerMileDomestic ? `Rp${card.earn.idrPerMileDomestic.toLocaleString('id-ID')}/mile` : 'N/A'} | Overseas ${card.earn.idrPerMileOverseas ? `Rp${card.earn.idrPerMileOverseas.toLocaleString('id-ID')}/mile` : 'N/A'}`,
+      `Reward valuation: Fixed ${card.rewardValuation.currency} ${card.rewardValuation.valuePerPoint}/pt (valued via live BI ${card.rewardValuation.currency}/IDR rate)`,
+    );
+  } else if (card.rewardValuation.type === 'miles') {
+    lines.push(
+      `Reward valuation: Airline miles (default Rp${card.rewardValuation.defaultValueIdr.toLocaleString('id-ID')}/mile, overridable)`,
     );
   }
-  if (card.earn.idrPerMileByCurrency) {
-    const accel = Object.entries(card.earn.idrPerMileByCurrency)
+
+  lines.push(`Active earn rate (${today}): ${formatEarnSummary(active)}`);
+
+  if (card.earn.length > 1) {
+    lines.push('Dated earn schedule:');
+    for (const entry of card.earn) {
+      const period = entry.effectiveFrom
+        ? entry.effectiveTo
+          ? `${entry.effectiveFrom} to ${entry.effectiveTo}`
+          : `From ${entry.effectiveFrom}`
+        : 'Baseline';
+      const note = entry.changeNote ? ` — ${entry.changeNote}` : '';
+      lines.push(`- **${period}**: ${formatEarnSummary(entry)}${note}`);
+    }
+  }
+
+  if (active.idrPerMileByCurrency) {
+    const accel = Object.entries(active.idrPerMileByCurrency)
       .map(([c, r]) => `${c}: Rp${r.toLocaleString('id-ID')}/mile`)
       .join(', ');
     lines.push(`Accelerated currencies: ${accel}`);
   }
-  if (card.earn.cashbackPctDomestic !== undefined) {
-    lines.push(`Cashback: ${card.earn.cashbackPctDomestic}% base`);
+
+  if (active.bonuses && active.bonuses.length > 0) {
+    lines.push('Bonus multipliers:');
+    for (const b of active.bonuses) {
+      const rate = b.pointsPerBlock
+        ? `${b.pointsPerBlock.points} ${b.pointsPerBlock.unitLabel ?? 'pts'}/Rp${b.pointsPerBlock.perIdr.toLocaleString('id-ID')}`
+        : b.idrPerMile
+          ? `Rp${b.idrPerMile.toLocaleString('id-ID')}/mile`
+          : b.cashbackPct
+            ? `${b.cashbackPct}% cashback`
+            : 'Bonus';
+      lines.push(`- ${rate}${b.note ? ` — ${b.note}` : ''}`);
+    }
   }
+
   lines.push(
     `Estimated FX fee: ~${card.fxFeePct}%${card.multiCurrencyWallets ? ' (0% in supported wallet currencies)' : ''}`,
   );
@@ -44,6 +118,21 @@ function formatCardDetail(card: CardProfile): string {
   lines.push(
     `Annual fee: ${card.annualFeeIdr === 0 ? 'Free (Rp0)' : formatIdr(card.annualFeeIdr)} — ${card.annualFeeNote}`,
   );
+
+  if (card.exclusions && card.exclusions.length > 0) {
+    lines.push('', 'Exclusions & caveats:');
+    for (const ex of card.exclusions) {
+      const tags = [
+        ex.effectiveFrom ? `from ${ex.effectiveFrom}` : undefined,
+        ex.mccs?.length ? `MCC ${ex.mccs.join(', ')}` : undefined,
+        ex.severity === 'warn' ? 'caveat' : '0x',
+      ]
+        .filter(Boolean)
+        .join(' | ');
+      lines.push(`- [${tags}] ${ex.note}`);
+    }
+  }
+
   lines.push('', 'Perks:', ...card.perks.map((p) => `- ${p}`));
   lines.push('', `Notes: ${card.notes}`);
   lines.push(`Source: ${card.sourceUrl} | Last verified: ${card.lastVerifiedAt}`);
@@ -66,10 +155,10 @@ export function registerIdCardsTools(server: McpServer): void {
           .string()
           .optional()
           .describe(
-            'Optional case-insensitive issuer filter (e.g. "BCA", "UOB", "OCBC", "Mandiri")',
+            'Optional case-insensitive issuer filter (e.g. "BCA", "UOB", "OCBC", "Mandiri", "CIMB")',
           ),
         network: z
-          .enum(['Visa', 'Mastercard', 'JCB', 'AMEX'])
+          .enum(['Visa', 'Mastercard', 'JCB', 'AMEX', 'BCA Card'])
           .optional()
           .describe('Optional card network filter'),
         rewardType: z
@@ -104,7 +193,7 @@ export function registerIdCardsTools(server: McpServer): void {
             ? `0% FX in ${c.multiCurrencyWallets.length} wallets`
             : `~${c.fxFeePct}% FX`;
           lines.push(
-            `- **${c.name}** (\`${c.id}\`) | ${c.cardType} · ${c.network} | ${fxNote} | ${c.earn.rewardProgram}`,
+            `- **${c.name}** (\`${c.id}\`) | ${c.cardType} · ${c.network} | ${fxNote} | ${c.rewardProgram}`,
           );
         }
         return textResult(lines.join('\n'));
@@ -116,13 +205,13 @@ export function registerIdCardsTools(server: McpServer): void {
     {
       title: 'Get Indonesian Card Details',
       description:
-        'Look up full earn rates, FX markup, multi-currency wallets, annual fee, perks, and verification date for an Indonesian credit or debit card.',
+        'Look up full earn rates (including dated devaluations/schedules), reward valuation, exclusions/MCC caveats, FX markup, multi-currency wallets, annual fee, and perks for an Indonesian credit or debit card.',
       inputSchema: {
         query: z
           .string()
           .min(1)
           .describe(
-            'Card name, alias, or ID (e.g. "BCA KrisFlyer Infinite", "UOB PRIVI Miles", "Poket Valas")',
+            'Card name, alias, or ID (e.g. "BCA KrisFlyer Signature", "CIMB World ALL Accor", "Poket Valas")',
           ),
       },
     },
@@ -152,7 +241,7 @@ export function registerIdCardsTools(server: McpServer): void {
     {
       title: 'Compare Indonesian Cards for a Spend',
       description:
-        'Deterministically rank Indonesian credit cards and multi-currency debit cards for a specific transaction (amount, currency, category) by net value = estimated rewards value minus FX markup cost. Pass ownedCards to compare only cards the user already holds.',
+        'Deterministically rank Indonesian credit cards and multi-currency debit cards for a specific transaction (amount, currency, category, optional merchant/region/spendDate) by net value = estimated rewards value minus FX markup cost, applying live Bank Indonesia FX rates, fixed-currency hotel valuations, dated earn schedules, and bank exclusions.',
       inputSchema: {
         amount: z
           .number()
@@ -167,15 +256,32 @@ export function registerIdCardsTools(server: McpServer): void {
           .default('IDR')
           .describe('3-letter ISO currency code (e.g. "IDR", "JPY", "SGD", "USD", "VND", "EUR")'),
         category: z
-          .enum(['general', 'dining', 'travel', 'online', 'supermarket'])
+          .enum(SPEND_CATEGORIES)
           .optional()
           .describe('Spend category (default "general")'),
+        merchant: z
+          .string()
+          .optional()
+          .describe(
+            'Optional merchant or brand hint for exclusions/bonuses (e.g. "Prudential", "Accor", "Mercure", "Marriott", "Meta Ads")',
+          ),
+        region: z
+          .string()
+          .optional()
+          .describe('Optional ISO country or region code (e.g. "ID", "SG", "FR", "EU", "APAC")'),
+        spendDate: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/, 'spendDate must be YYYY-MM-DD')
+          .optional()
+          .describe(
+            'Optional transaction date (YYYY-MM-DD, defaults to today WIB) for dated earn rates and upcoming devaluations.',
+          ),
         fxRateToIdr: z
           .number()
           .positive()
           .optional()
           .describe(
-            'Optional exchange rate (1 unit of currency in IDR). Recommended: pass live BI Kurs for exact math.',
+            'Optional explicit exchange rate (1 unit of currency in IDR). Defaults to live Bank Indonesia Kurs Transaksi.',
           ),
         mileValueIdr: z
           .number()
@@ -205,6 +311,9 @@ export function registerIdCardsTools(server: McpServer): void {
       amount,
       currency,
       category,
+      merchant,
+      region,
+      spendDate,
       fxRateToIdr,
       mileValueIdr,
       cardTypes,
@@ -212,12 +321,25 @@ export function registerIdCardsTools(server: McpServer): void {
       limit,
     }) =>
       withErrorHandling(async () => {
-        const fx = await resolveFxRateToIdr(currency, fxRateToIdr);
+        const [fx, eurFx, usdFx] = await Promise.all([
+          resolveFxRateToIdr(currency, fxRateToIdr),
+          resolveFxRateToIdr('EUR').catch(() => undefined),
+          resolveFxRateToIdr('USD').catch(() => undefined),
+        ]);
+
+        const valuationFxRates: Record<string, number> = {};
+        if (eurFx) valuationFxRates.EUR = eurFx.rate;
+        if (usdFx) valuationFxRates.USD = usdFx.rate;
+
         const result = compareCardsForSpend({
           amount,
           currency,
           category,
+          merchant,
+          region,
+          spendDate,
           fxRateToIdr: fx.rate,
+          valuationFxRates,
           mileValueIdr,
           cardTypes,
           ownedCards,
@@ -234,13 +356,21 @@ export function registerIdCardsTools(server: McpServer): void {
               ? ', fallback estimate'
               : '';
 
+        const metaParts = [
+          `Category: \`${result.category}\``,
+          result.merchant ? `Merchant: \`${result.merchant}\`` : undefined,
+          result.region ? `Region: \`${result.region}\`` : undefined,
+          `Date: \`${result.spendDate}\``,
+          `Mile valuation: Rp${result.mileValueIdr.toLocaleString('id-ID')}/mile`,
+        ].filter(Boolean);
+
         const shown = result.rows.slice(0, limit ?? 8);
         const lines: string[] = [
           `**Spend Comparison:** ${result.amount.toLocaleString('en-US')} ${result.currency}` +
             (result.currency !== 'IDR'
               ? ` (~${formatIdr(result.amountIdr)} @ ${result.fxRateUsed.toLocaleString('id-ID', { maximumFractionDigits: 2 })} IDR/${result.currency}${fxSourceTag})`
               : ''),
-          `Category: \`${result.category}\` | Mile valuation: Rp${result.mileValueIdr.toLocaleString('id-ID')}/mile`,
+          metaParts.join(' | '),
           'Ranking by **net value = estimated rewards − FX markup**:',
           '',
         ];
@@ -253,11 +383,14 @@ export function registerIdCardsTools(server: McpServer): void {
           lines.push(
             `   Rewards: ${formatIdr(row.rewardsValueIdr)} (${row.earnExplanation}) | FX cost: ${formatIdr(row.fxMarkupCostIdr)}`,
           );
+          for (const w of row.warnings) {
+            lines.push(`   - Warning: ${w}`);
+          }
         });
 
         lines.push(
           '',
-          '_Note: Curated card dataset (verified 2026-12-24). FX markups are estimates over mid-market rates; verify bank T&C and monthly caps before large purchases._',
+          '_Note: Curated card dataset (verified 2026-12-25). FX markups are estimates over mid-market rates; verify bank T&C and monthly caps before large purchases._',
         );
 
         return textResult(lines.join('\n'));

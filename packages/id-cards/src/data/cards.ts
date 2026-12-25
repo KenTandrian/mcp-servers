@@ -251,8 +251,9 @@ export const CARDS: CardProfile[] = [
       },
     ],
     fxFeePct: 2.5,
-    annualFeeIdr: 1_500_000,
-    annualFeeNote: 'Annual fee offset by bundled ALL Accor+ Explorer membership.',
+    annualFeeIdr: 3_000_000,
+    annualFeeNote:
+      'Rp3.000.000/yr primary (Rp1.500.000 supplementary); waivable via Rp25M/2mo Year 1, Rp150M/yr or CIMB Preferred (Rp500M AUM) Year 2+.',
     perks: [
       'Fixed-value ALL Accor points (2,000 pts = €40; ~5.7%–6.0% gross return on FX & APAC Accor hotels)',
       'Still earns full base rate (2.5 ALL pts / Rp50k) on utilities and tax/government payments',

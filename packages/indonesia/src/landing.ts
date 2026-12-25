@@ -139,7 +139,7 @@ export function renderLandingHtml(origin: string): string {
         <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
           <dt class="font-mono text-xs font-medium leading-6">cards</dt>
           <dd class="text-muted-foreground leading-relaxed">
-            18 Indonesian credit &amp; multi-currency debit cards — live BI FX vs. rewards calculator and live BCA, Mandiri &amp; CIMB Niaga promos.
+            21 Indonesian credit &amp; multi-currency debit cards — live BI FX vs. rewards calculator, bank exclusions, and live BCA, Mandiri &amp; CIMB Niaga promos.
           </dd>
         </div>
       </dl>

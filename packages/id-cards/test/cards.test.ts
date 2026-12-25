@@ -125,6 +125,61 @@ describe('compareCardsForSpend', () => {
     assert.equal(dbs?.rewardsValueIdr, 0);
     assert.ok((dbs?.netValueIdr ?? 0) < 0);
   });
+
+  it('acceptance #1: BCA SQ Visa Signature gets 0 on Prudential while BCA JCB Black & CIMB World ALL Accor earn', () => {
+    const res = compareCardsForSpend({
+      amount: 5_000_000,
+      currency: 'IDR',
+      category: 'insurance',
+      merchant: 'Prudential',
+      spendDate: '2026-12-25',
+      ownedCards: ['BCA SQ Signature', 'BCA JCB Black', 'CIMB World ALL Accor'],
+    });
+    const sq = res.rows.find((r) => r.card.id === 'bca-sq-signature');
+    const jcb = res.rows.find((r) => r.card.id === 'bca-jcb-black');
+    const cimb = res.rows.find((r) => r.card.id === 'cimb-world-all-accor');
+    assert.equal(sq?.excluded, true);
+    assert.equal(sq?.rewardsValueIdr, 0);
+    assert.equal(jcb?.excluded, false);
+    assert.ok((jcb?.rewardsValueIdr ?? 0) > 0);
+    assert.equal(cimb?.excluded, false);
+    assert.ok((cimb?.rewardsValueIdr ?? 0) > 0);
+  });
+
+  it('acceptance #2: CIMB World ALL Accor beats Mandiri/DBS/OCBC on utilities where they earn 0', () => {
+    const res = compareCardsForSpend({
+      amount: 2_000_000,
+      currency: 'IDR',
+      category: 'utilities',
+      ownedCards: ['CIMB World ALL Accor', 'Mandiri Signature', 'DBS Travel Signature', 'OCBC 90N'],
+    });
+    assert.equal(res.rows[0]?.card.id, 'cimb-world-all-accor');
+    assert.ok((res.rows[0]?.rewardsValueIdr ?? 0) > 0);
+    for (const id of ['mandiri-signature', 'dbs-travel-signature', 'ocbc-90n']) {
+      const row = res.rows.find((r) => r.card.id === id);
+      assert.equal(row?.excluded, true);
+      assert.equal(row?.rewardsValueIdr, 0);
+    }
+  });
+
+  it('acceptance #3: CIMB World ALL Accor values 7.5 ALL pts / Rp50k at €0.02 × live EUR/IDR on SGD Mercure APAC', () => {
+    const res = compareCardsForSpend({
+      amount: 1_000,
+      currency: 'SGD',
+      category: 'hotel',
+      merchant: 'Mercure',
+      region: 'APAC',
+      fxRateToIdr: 14_000,
+      valuationFxRates: { EUR: 19_500 },
+      ownedCards: ['CIMB World ALL Accor'],
+    });
+    const row = res.rows[0];
+    // 14,000,000 / 50,000 = 280 blocks * 7.5 = 2,100 ALL pts * €0.02 * 19,500 = Rp819,000
+    assert.equal(row?.pointsEarned, 2_100);
+    assert.equal(row?.rewardsValueIdr, 819_000);
+    assert.equal(row?.fxMarkupCostIdr, 350_000);
+    assert.equal(row?.netValueIdr, 469_000);
+  });
 });
 
 describe('bank promo HTML parsers', () => {

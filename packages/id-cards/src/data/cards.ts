@@ -14,7 +14,7 @@ const CASHBACK_VALUATION = { type: 'cashback' } as const;
 
 export const CARDS: CardProfile[] = [
   // =========================================================================
-  // CREDIT CARDS (13 curated top Indonesian cards)
+  // CREDIT CARDS (16 curated top Indonesian cards)
   // =========================================================================
   {
     id: 'bca-sq-infinite',
@@ -99,6 +99,30 @@ export const CARDS: CardProfile[] = [
     annualFeeNote: 'Waivable for BCA Solitaire/Prioritas or active spend.',
     perks: ['Flexible Reward BCA points', 'Low BCA FX spread', 'Airport lounge & travel insurance'],
     notes: 'Strong BCA all-rounder with flexible Reward BCA redemption.',
+    sourceUrl: 'https://www.bca.co.id/id/Individu/produk/kartu-kredit',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'bca-jcb-black',
+    name: 'BCA JCB Black',
+    aliases: ['bca jcb', 'jcb black', 'bca jcb black'],
+    issuer: 'BCA',
+    cardType: 'credit',
+    network: 'JCB',
+    rewardType: 'miles',
+    rewardProgram: 'Reward BCA -> KrisFlyer / GarudaMiles',
+    rewardValuation: MILES_VALUATION,
+    earn: [{ idrPerMileDomestic: 12_000, idrPerMileOverseas: 12_000 }],
+    fxFeePct: 2.0,
+    annualFeeIdr: 450_000,
+    annualFeeNote: 'Waivable with regular spend via Halo BCA.',
+    perks: [
+      'Exempt from BCA Visa/Mastercard 10-MCC (utilities/tax) and Prudential insurance exclusions',
+      'JCB international airport lounges (Japan, Singapore, Hawaii, etc.)',
+      'Competitive BCA FX spread (~2%)',
+    ],
+    notes:
+      'Key BCA workhorse for Prudential insurance, utilities, and tax payments excluded on BCA Visa/Mastercard.',
     sourceUrl: 'https://www.bca.co.id/id/Individu/produk/kartu-kredit',
     lastVerifiedAt: VERIFIED_DATE,
   },
@@ -192,6 +216,55 @@ export const CARDS: CardProfile[] = [
     lastVerifiedAt: VERIFIED_DATE,
   },
   {
+    id: 'cimb-world-all-accor',
+    name: 'CIMB Niaga Mastercard World ALL Accor',
+    aliases: ['cimb all accor', 'world all accor', 'cimb accor', 'all accor world'],
+    issuer: 'CIMB Niaga',
+    cardType: 'credit',
+    network: 'Mastercard',
+    rewardType: 'points',
+    rewardProgram: 'ALL Accor Reward Points (2,000 pts = €40 fixed)',
+    rewardValuation: { type: 'fixed_currency', currency: 'EUR', valuePerPoint: 0.02 },
+    earn: [
+      {
+        pointsPerBlockDomestic: { points: 2.5, perIdr: 50_000, unitLabel: 'ALL pts' },
+        pointsPerBlockOverseas: { points: 7.5, perIdr: 50_000, unitLabel: 'ALL pts' },
+        bonuses: [
+          {
+            merchants: [
+              'accor',
+              'sofitel',
+              'swissotel',
+              'mercure',
+              'ibis',
+              'novotel',
+              'pullman',
+              'fairmont',
+              'raffles',
+              'mgallery',
+            ],
+            regions: ['APAC'],
+            pointsPerBlock: { points: 7.5, perIdr: 50_000, unitLabel: 'ALL pts' },
+            note: '7.5 ALL pts per Rp50.000 at Accor hotels in APAC (and on all foreign currency spend)',
+          },
+        ],
+      },
+    ],
+    fxFeePct: 2.5,
+    annualFeeIdr: 1_500_000,
+    annualFeeNote: 'Annual fee offset by bundled ALL Accor+ Explorer membership.',
+    perks: [
+      'Fixed-value ALL Accor points (2,000 pts = €40; ~5.7%–6.0% gross return on FX & APAC Accor hotels)',
+      'Still earns full base rate (2.5 ALL pts / Rp50k) on utilities and tax/government payments',
+      'Bundled ALL Accor+ Explorer (30 Status Nights, 2 Stay Plus nights, 30% dining) after Rp10M / 3-month spend',
+      'Note: Complimentary airport lounge access was removed effective 2026-01-01',
+    ],
+    notes:
+      'Standout Indonesian hotel/FX card: 7.5 ALL pts / Rp50k on all foreign currency spend & APAC Accor properties, plus utilities/tax eligibility.',
+    sourceUrl: 'https://www.cimbniaga.co.id/id/personal/kartu-kredit',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
     id: 'cimb-jcb-ultimate',
     name: 'CIMB Niaga JCB Ultimate',
     aliases: ['cimb jcb', 'jcb ultimate', 'cimb niaga jcb ultimate'],
@@ -266,6 +339,65 @@ export const CARDS: CardProfile[] = [
       'Strong Mandiri dining & travel promos',
     ],
     notes: 'Accessible Mandiri travel card with 2x overseas earn rate.',
+    sourceUrl: 'https://www.mandirikartukredit.com/',
+    lastVerifiedAt: VERIFIED_DATE,
+  },
+  {
+    id: 'mandiri-marriott-bonvoy',
+    name: 'Mandiri Marriott Bonvoy Visa Signature',
+    aliases: ['mandiri marriott', 'mandiri bonvoy', 'marriott bonvoy mandiri'],
+    issuer: 'Mandiri',
+    cardType: 'credit',
+    network: 'Visa',
+    rewardType: 'points',
+    rewardProgram: 'Marriott Bonvoy Points',
+    rewardValuation: { type: 'fixed_currency', currency: 'USD', valuePerPoint: 0.007 },
+    earn: [
+      {
+        pointsPerBlockDomestic: { points: 3, perIdr: 20_000, unitLabel: 'Bonvoy pts' },
+        pointsPerBlockOverseas: { points: 5, perIdr: 20_000, unitLabel: 'Bonvoy pts' },
+        bonuses: [
+          {
+            categories: ['airfare'],
+            pointsPerBlock: { points: 5, perIdr: 20_000, unitLabel: 'Bonvoy pts' },
+            note: '5 Bonvoy pts per Rp20.000 on airfare spend',
+          },
+          {
+            merchants: [
+              'marriott',
+              'sheraton',
+              'westin',
+              'ritz-carlton',
+              'st regis',
+              'jw marriott',
+              'w hotel',
+              'courtyard',
+              'aloft',
+              'moxy',
+              'fairfield',
+              'le meridien',
+              'renaissance',
+            ],
+            pointsPerBlock: { points: 5, perIdr: 20_000, unitLabel: 'Bonvoy pts' },
+            note: '5 Bonvoy pts per Rp20.000 at participating Marriott Bonvoy hotels',
+          },
+        ],
+      },
+    ],
+    exclusions: [
+      UTILITIES_EXCLUSION('Mandiri', 'https://www.mandirikartukredit.com/'),
+      TAX_GOVT_EXCLUSION('Mandiri', 'https://www.mandirikartukredit.com/'),
+    ],
+    fxFeePct: 2.5,
+    annualFeeIdr: 1_000_000,
+    annualFeeNote: 'Check Mandiri welcome/annual spend waiver terms.',
+    perks: [
+      'Automatic Marriott Bonvoy Silver Elite status (does not grant 15 Elite Night Credits)',
+      '5 Bonvoy pts / Rp20k on FX, airfare, and Marriott properties (3 pts / Rp20k domestic)',
+      'Rp1 domestic airport merchant/lounge program (verify 2027 renewal)',
+    ],
+    notes:
+      'Strong Marriott co-brand sidekick for airfare, Marriott stays, and overseas spend; excludes utilities and tax.',
     sourceUrl: 'https://www.mandirikartukredit.com/',
     lastVerifiedAt: VERIFIED_DATE,
   },

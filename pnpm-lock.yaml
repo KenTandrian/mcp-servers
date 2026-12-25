@@ -253,25 +253,25 @@ importers:
   packages/indonesia:
     dependencies:
       '@kentandrian/bmkg-mcp':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../bmkg
       '@kentandrian/id-cards-mcp':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../id-cards
       '@kentandrian/id-finance-mcp':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../id-finance
       '@kentandrian/id-news-mcp':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../id-news
       '@kentandrian/id-transit-mcp':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../id-transit
       '@kentandrian/mcp-core':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
       '@kentandrian/tokopedia-mcp':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../tokopedia
       '@modelcontextprotocol/sdk':
         specifier: ^1.25.0

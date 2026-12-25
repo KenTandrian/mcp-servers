@@ -12,7 +12,7 @@ export type ModuleId = (typeof ALL_MODULES)[number];
 
 const MODULE_SET = new Set<string>(ALL_MODULES);
 
-export const INDONESIA_MCP_VERSION = '0.1.1';
+export const INDONESIA_MCP_VERSION = '0.1.2';
 
 export const INDONESIA_MCP_INSTRUCTIONS = [
   'All-in-one live Indonesian data server covering rail transit, BMKG weather/earthquakes, Bank Indonesia FX & crypto, news, and Tokopedia.',

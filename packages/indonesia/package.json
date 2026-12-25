@@ -1,6 +1,6 @@
 {
   "name": "@kentandrian/indonesia-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "All-in-one Indonesian MCP server (Remote Streamable HTTP + stdio) for live rail transit, BMKG weather/earthquakes, BI FX & crypto, news, and Tokopedia",
   "keywords": [
     "mcp",
@@ -59,13 +59,13 @@
     "clean": "node -e \"const fs=require('fs');fs.rmSync('build',{recursive:true,force:true});fs.rmSync('src/landing-css.ts',{force:true})\""
   },
   "dependencies": {
-    "@kentandrian/bmkg-mcp": "workspace:*",
-    "@kentandrian/id-cards-mcp": "workspace:*",
-    "@kentandrian/id-finance-mcp": "workspace:*",
-    "@kentandrian/id-news-mcp": "workspace:*",
-    "@kentandrian/id-transit-mcp": "workspace:*",
-    "@kentandrian/mcp-core": "workspace:*",
-    "@kentandrian/tokopedia-mcp": "workspace:*",
+    "@kentandrian/bmkg-mcp": "workspace:^",
+    "@kentandrian/id-cards-mcp": "workspace:^",
+    "@kentandrian/id-finance-mcp": "workspace:^",
+    "@kentandrian/id-news-mcp": "workspace:^",
+    "@kentandrian/id-transit-mcp": "workspace:^",
+    "@kentandrian/mcp-core": "workspace:^",
+    "@kentandrian/tokopedia-mcp": "workspace:^",
     "@modelcontextprotocol/sdk": "^1.25.0",
     "zod": "^3.25.0"
   },

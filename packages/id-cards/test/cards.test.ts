@@ -193,6 +193,27 @@ describe('compareCardsForSpend', () => {
       assert.equal(res.rows[0]?.rewardsValueIdr, 0);
     }
   });
+
+  it('excludes utilities and tax on UOB and Danamon, and excludes insurance on Danamon', () => {
+    const util = compareCardsForSpend({
+      amount: 2_000_000,
+      currency: 'IDR',
+      category: 'utilities',
+      ownedCards: ['CIMB World ALL Accor', 'UOB Zenith', 'Danamon JCB Precious'],
+    });
+    assert.equal(util.rows[0]?.card.id, 'cimb-world-all-accor');
+    assert.equal(util.rows.find((r) => r.card.id === 'uob-zenith')?.excluded, true);
+    assert.equal(util.rows.find((r) => r.card.id === 'danamon-jcb-precious')?.excluded, true);
+
+    const ins = compareCardsForSpend({
+      amount: 5_000_000,
+      currency: 'IDR',
+      category: 'insurance',
+      ownedCards: ['Danamon JCB Precious', 'CIMB World ALL Accor'],
+    });
+    assert.equal(ins.rows.find((r) => r.card.id === 'danamon-jcb-precious')?.excluded, true);
+    assert.equal(ins.rows.find((r) => r.card.id === 'cimb-world-all-accor')?.excluded, false);
+  });
 });
 
 describe('bank promo HTML parsers', () => {

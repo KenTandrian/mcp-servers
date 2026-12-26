@@ -2,7 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.KenTandrian/indonesia-mcp",
   "title": "Indonesia MCP",
-  "description": "Make your AI actually useful in Indonesia: 9 live rail operators (KA Bandara, Whoosh, KRL, MRT/LRT), BMKG weather, BI FX & crypto, local news, and 21 ID cards + live promos.",
+  "description": "Make your AI useful in Indonesia: live rail, BMKG weather, BI FX, crypto, news, and ID cards",
+  "websiteUrl": "https://id-mcp.kentandrian.com",
   "repository": {
     "url": "https://github.com/KenTandrian/mcp-servers",
     "source": "github",

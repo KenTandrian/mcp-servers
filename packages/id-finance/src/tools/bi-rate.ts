@@ -1,0 +1,111 @@
+import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import { fetchText, financeCache } from '../api.js';
+
+const BI_RATE_URL = 'https://www.bi.go.id/id/statistik/indikator/bi-rate.aspx';
+
+export interface BiRateEntry {
+  dateLabel: string;
+  ratePct: number;
+}
+
+function stripTags(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Parse Bank Indonesia BI-Rate HTML table rows into structured entries (newest first).
+ */
+export function parseBiRateHtml(html: string): BiRateEntry[] {
+  const entries: BiRateEntry[] = [];
+  const rowMatches = html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi);
+
+  for (const rowMatch of rowMatches) {
+    const cells = [...rowMatch[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)]
+      .map((m) => stripTags(m[1]))
+      .filter((c) => c.length > 0);
+
+    const rateIdx = cells.findIndex((c) => /^\d+(?:[.,]\d+)?\s*%$/.test(c));
+    if (rateIdx < 1) continue;
+
+    const ratePct = Number(cells[rateIdx].replace('%', '').replace(',', '.').trim());
+    const dateLabel = cells[rateIdx - 1];
+    if (!Number.isFinite(ratePct) || !dateLabel) continue;
+
+    entries.push({ dateLabel, ratePct });
+  }
+
+  return entries;
+}
+
+/**
+ * Format Bank Indonesia BI-Rate latest decision and recent history.
+ */
+export function formatBiRate(entries: BiRateEntry[], limit = 6): string {
+  if (entries.length === 0) {
+    return 'No Bank Indonesia BI-Rate entries found.';
+  }
+
+  const latest = entries[0];
+  const prev = entries[1];
+  let deltaNote = '';
+  if (prev) {
+    const diffBps = Math.round((latest.ratePct - prev.ratePct) * 100);
+    if (diffBps === 0) deltaNote = ' (unchanged vs. prior month)';
+    else deltaNote = ` (${diffBps > 0 ? '+' : ''}${diffBps} bps vs. ${prev.dateLabel})`;
+  }
+
+  const lines: string[] = [
+    `Bank Indonesia Benchmark Interest Rate (**BI-Rate**)`,
+    `- Current BI-Rate: **${latest.ratePct.toFixed(2)}%** as of ${latest.dateLabel}${deltaNote}`,
+  ];
+
+  const history = entries.slice(0, limit);
+  if (history.length > 1) {
+    lines.push('', `Recent Decisions (${history.length} meetings):`);
+    for (const row of history) {
+      lines.push(`- ${row.dateLabel}: **${row.ratePct.toFixed(2)}%**`);
+    }
+  }
+
+  lines.push('', `Source: ${BI_RATE_URL}`);
+  return lines.join('\n');
+}
+
+export function registerBiRateTools(server: McpServer): void {
+  server.tool(
+    'get_bi_rate',
+    'Get the current official Bank Indonesia benchmark interest rate (BI-Rate) and recent monthly RDG decision history.',
+    {
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(10)
+        .default(6)
+        .describe('Number of recent monthly BI-Rate decisions to show (default: 6, max: 10)'),
+    },
+    async ({ limit }) =>
+      withErrorHandling(async () => {
+        const count = limit ?? 6;
+        const entries = await financeCache.getOrSet(
+          financeCache.key('bi-rate'),
+          async () => {
+            const html = await fetchText(BI_RATE_URL, 'Bank Indonesia BI-Rate');
+            const parsed = parseBiRateHtml(html);
+            if (parsed.length === 0) {
+              throw new Error('Could not parse BI-Rate table from bi.go.id');
+            }
+            return parsed;
+          },
+          60 * 60_000,
+        );
+        return textResult(formatBiRate(entries, count));
+      }),
+  );
+}

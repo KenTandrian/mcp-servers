@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { formatBiKurs, parseBiKursXml } from '../src/tools/bi-kurs.js';
+import { formatBiRate, parseBiRateHtml } from '../src/tools/bi-rate.js';
 import {
   formatCryptoComparison,
   formatCryptoPrices,
@@ -115,5 +116,21 @@ describe('id-finance parsers and formatters', () => {
     assert.match(out, /2\.182\.000 \/ gram/);
     assert.match(out, /For \*\*5 g\*\*:/);
     assert.match(out, /11\.250\.000/);
+  });
+
+  it('parses Bank Indonesia BI-Rate HTML table and computes bps change', () => {
+    const html = `<table>
+      <tr><td>1</td><td>16 Desember 2026</td><td>6,25 %</td><td><a href="#">Lihat</a></td></tr>
+      <tr><td>2</td><td>18 November 2026</td><td>6,00 %</td><td><a href="#">Lihat</a></td></tr>
+    </table>`;
+
+    const entries = parseBiRateHtml(html);
+    assert.equal(entries.length, 2);
+    assert.equal(entries[0]?.dateLabel, '16 Desember 2026');
+    assert.equal(entries[0]?.ratePct, 6.25);
+
+    const out = formatBiRate(entries, 2);
+    assert.match(out, /Current BI-Rate: \*\*6\.25%\*\* as of 16 Desember 2026 \(\+25 bps/);
+    assert.match(out, /- 18 November 2026: \*\*6\.00%\*\*/);
   });
 });

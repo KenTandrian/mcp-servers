@@ -41,13 +41,13 @@ async function runSuite(baseUrl: string): Promise<void> {
   assert.equal(getMcpRes.status, 405, `Expected 405 on GET /mcp, got ${getMcpRes.status}`);
   console.log('GET /mcp -> 405 OK');
 
-  // 3. Default remote MCP over Streamable HTTP (transit, weather, finance, news, cards -> 17 tools)
+  // 3. Default remote MCP over Streamable HTTP (transit, weather, finance, news, cards -> 20 tools)
   const fullClient = new Client({ name: 'indonesia-smoke-full', version: '0.1.0' });
   const fullTransport = new StreamableHTTPClientTransport(new URL(`${baseUrl}/mcp`));
   await fullClient.connect(fullTransport);
   try {
     const { tools } = await fullClient.listTools();
-    assert.equal(tools.length, 17, `Expected 17 default remote tools, got ${tools.length}`);
+    assert.equal(tools.length, 20, `Expected 20 default remote tools, got ${tools.length}`);
     console.log(`Streamable HTTP /mcp OK (${tools.length} tools)`);
 
     const resolved = getText(
@@ -118,7 +118,7 @@ async function runSuite(baseUrl: string): Promise<void> {
     await fullClient.close();
   }
 
-  // 4. Module-filtered MCP (?modules=transit,weather -> 7 tools)
+  // 4. Module-filtered MCP (?modules=transit,weather -> 8 tools)
   const filteredClient = new Client({ name: 'indonesia-smoke-filtered', version: '0.1.0' });
   const filteredTransport = new StreamableHTTPClientTransport(
     new URL(`${baseUrl}/mcp?modules=transit,weather`),
@@ -126,7 +126,7 @@ async function runSuite(baseUrl: string): Promise<void> {
   await filteredClient.connect(filteredTransport);
   try {
     const { tools } = await filteredClient.listTools();
-    assert.equal(tools.length, 7, `Expected 7 filtered tools, got ${tools.length}`);
+    assert.equal(tools.length, 8, `Expected 8 filtered tools, got ${tools.length}`);
     console.log(`Streamable HTTP /mcp?modules=transit,weather OK (${tools.length} tools)`);
   } finally {
     await filteredClient.close();

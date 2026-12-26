@@ -123,7 +123,7 @@ export function renderLandingHtml(origin: string): string {
     <section aria-labelledby="modules-heading" class="mt-10 border-t border-border pt-8">
       <div class="flex items-center gap-2">
         <h2 id="modules-heading" class="text-sm font-semibold">Included tools</h2>
-        <span class="badge font-mono tabular-nums" data-variant="secondary">17</span>
+        <span class="badge font-mono tabular-nums" data-variant="secondary">20</span>
       </div>
       <dl class="mt-4 divide-y divide-border text-sm">
         <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
@@ -135,13 +135,13 @@ export function renderLandingHtml(origin: string): string {
         <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
           <dt class="font-mono text-xs font-medium leading-6">weather</dt>
           <dd class="text-muted-foreground leading-relaxed">
-            BMKG 3-day forecasts, latest &amp; recent earthquakes, ADM4 region lookup.
+            BMKG 3-day city forecasts, active extreme weather warnings, latest &amp; recent earthquakes, ADM4 region lookup.
           </dd>
         </div>
         <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
           <dt class="font-mono text-xs font-medium leading-6">finance</dt>
           <dd class="text-muted-foreground leading-relaxed">
-            Official Bank Indonesia Kurs Transaksi (USD, SGD, JPY, etc.) and Indodax/Pintu IDR crypto prices.
+            Official Bank Indonesia Kurs Transaksi &amp; BI-Rate, Pegadaian live gold prices, and Indodax/Pintu IDR crypto prices.
           </dd>
         </div>
         <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">

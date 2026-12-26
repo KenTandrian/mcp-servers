@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { resolveCityAdm4 } from '../src/data/cities.js';
 import { formatEarthquake } from '../src/tools/earthquake.js';
 import { formatWeatherForecast } from '../src/tools/weather.js';
 import { buildWilayahUrl, formatRegionList } from '../src/tools/wilayah.js';
@@ -142,5 +143,15 @@ describe('bmkg formatters and helpers', () => {
     assert.match(list, /1 result\(s\)/);
     assert.match(list, /\*\*DKI Jakarta\*\* — `31`/);
     assert.doesNotMatch(list, /Jawa Barat/);
+  });
+
+  it('resolves major Indonesian city names and aliases to ADM4 codes', () => {
+    assert.equal(resolveCityAdm4('Medan')?.adm4, '12.71.01.1001');
+    assert.equal(resolveCityAdm4('Jakarta')?.adm4, '31.71.01.1001');
+    assert.equal(resolveCityAdm4('jaksel')?.adm4, '31.74.07.1001');
+    assert.equal(resolveCityAdm4('Bali')?.adm4, '51.71.01.1001');
+    assert.equal(resolveCityAdm4('Jogja')?.adm4, '34.71.01.1001');
+    assert.equal(resolveCityAdm4('Tangsel')?.adm4, '36.74.01.1001');
+    assert.equal(resolveCityAdm4('UnknownVillageXYZ'), undefined);
   });
 });

@@ -2,6 +2,7 @@ import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { bmkgCache, fetchJson } from '../api.js';
+import { resolveCityAdm4 } from '../data/cities.js';
 
 const BMKG_WEATHER_URL = 'https://api.bmkg.go.id/publik/prakiraan-cuaca';
 
@@ -73,12 +74,20 @@ export function formatWeatherForecast(
 export function registerWeatherTools(server: McpServer): void {
   server.tool(
     'get_weather_forecast',
-    'Get BMKG 3-day, 3-hourly weather forecast for an Indonesian village/kelurahan by its ADM4 code (e.g. "31.71.03.1001"). Use list_regions to discover ADM4 codes.',
+    'Get BMKG 3-day, 3-hourly weather forecast for an Indonesian city or village/kelurahan. Pass `city` (e.g. "Medan", "Jakarta Selatan", "Bandung", "Bali") for instant 1-step lookup of major cities, or `adm4` (e.g. "31.71.03.1001") for a specific village (use list_regions to look up other ADM4 codes).',
     {
       adm4: z
         .string()
         .regex(/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/, 'Expected ADM4 code format like "31.71.03.1001"')
+        .optional()
         .describe('Indonesian ADM4 village/kelurahan code, e.g. "31.71.03.1001"'),
+      city: z
+        .string()
+        .min(1)
+        .optional()
+        .describe(
+          'Major Indonesian city or area name for 1-step lookup (e.g. "Medan", "Jakarta Selatan", "Bandung", "Bali", "Surabaya", "Yogyakarta"). Ignored if adm4 is provided.',
+        ),
       days: z
         .number()
         .int()
@@ -87,17 +96,33 @@ export function registerWeatherTools(server: McpServer): void {
         .default(2)
         .describe('Number of forecast days to include, 1-3 (default: 2)'),
     },
-    async ({ adm4, days }) =>
+    async ({ adm4, city, days }) =>
       withErrorHandling(async () => {
+        let resolvedAdm4 = adm4;
+        if (!resolvedAdm4) {
+          if (!city) {
+            return textResult(
+              'Please provide either `city` (e.g. "Medan", "Jakarta Selatan", "Bali") or `adm4` (e.g. "31.71.03.1001"). Use list_regions to find ADM4 codes for smaller towns.',
+            );
+          }
+          const match = resolveCityAdm4(city);
+          if (!match) {
+            return textResult(
+              `No built-in city default found for "${city}". Use list_regions (provinces -> regencies -> districts -> villages) to look up its ADM4 code, then call get_weather_forecast with \`adm4\`.`,
+            );
+          }
+          resolvedAdm4 = match.adm4;
+        }
+
         const maxDays = days ?? 2;
         const text = await bmkgCache.getOrSet(
-          bmkgCache.key('weather', adm4, maxDays),
+          bmkgCache.key('weather', resolvedAdm4, maxDays),
           async () => {
-            const url = `${BMKG_WEATHER_URL}?adm4=${encodeURIComponent(adm4)}`;
-            const res = await fetchJson<WeatherResponse>(url, `BMKG weather (${adm4})`);
+            const url = `${BMKG_WEATHER_URL}?adm4=${encodeURIComponent(resolvedAdm4)}`;
+            const res = await fetchJson<WeatherResponse>(url, `BMKG weather (${resolvedAdm4})`);
             const entry = res.data?.[0];
             if (!entry) {
-              return `No weather forecast found for ADM4 code "${adm4}".`;
+              return `No weather forecast found for ADM4 code "${resolvedAdm4}".`;
             }
             return formatWeatherForecast(entry.lokasi, entry.cuaca ?? [], maxDays);
           },

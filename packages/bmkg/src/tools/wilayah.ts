@@ -77,6 +77,7 @@ export function registerWilayahTools(server: McpServer): void {
         .describe('Parent region code (required for regencies, districts, and villages)'),
       query: z.string().optional().describe('Optional case-insensitive name or code filter'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ level, parentCode, query }) =>
       withErrorHandling(async () => {
         const regionLevel = level ?? 'provinces';

@@ -75,6 +75,7 @@ export function registerNewsTools(server: McpServer): void {
     'list_news_sources',
     'List supported Indonesian news outlets and categories available in @kentandrian/id-news-mcp.',
     {},
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     async () =>
       withErrorHandling(async () => {
         const lines = ['Indonesian News Sources', ''];
@@ -105,6 +106,7 @@ export function registerNewsTools(server: McpServer): void {
         .default(15)
         .describe('Maximum number of articles to return, 1-30 (default: 15)'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ source, category, limit }) =>
       withErrorHandling(async () => {
         const articles = await fetchCombinedArticles(source, category);
@@ -136,6 +138,7 @@ export function registerNewsTools(server: McpServer): void {
         .default(15)
         .describe('Maximum number of matching articles to return, 1-30 (default: 15)'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ query, source, category, limit }) =>
       withErrorHandling(async () => {
         const articles = await fetchCombinedArticles(source, category);

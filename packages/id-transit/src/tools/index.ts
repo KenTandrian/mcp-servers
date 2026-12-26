@@ -242,6 +242,20 @@ async function fetchOperatorDepartures(
   }
 }
 
+const READ_ONLY_LOCAL = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
+
+const READ_ONLY_REMOTE = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+} as const;
+
 export function registerIdTransitTools(server: McpServer): void {
   server.registerTool(
     'id_transit_list_operators',
@@ -250,6 +264,7 @@ export function registerIdTransitTools(server: McpServer): void {
       description:
         'List supported Indonesian rail/transit operators (KA Bandara Basoetta, KA Bandara YIA, KA Bandara Kualanamu/Medan, Whoosh KCIC, MRT Jakarta, LRT Jakarta, LRT Jabodebek, KRL Commuter Line Jabodetabek, LRT Palembang/Sumsel), their live data coverage, and official booking URLs.',
       inputSchema: {},
+      annotations: READ_ONLY_LOCAL,
     },
     async () => {
       const lines = ['Supported Indonesian Transit Operators:', ''];
@@ -280,6 +295,7 @@ export function registerIdTransitTools(server: McpServer): void {
             'Optional operator filter: basoetta, yia, kualanamu, whoosh, mrtj, lrtj, lrt_jabodebek, krl_jabodetabek, or lrt_palembang',
           ),
       },
+      annotations: READ_ONLY_REMOTE,
     },
     async ({ query, operator }) => {
       let matches =
@@ -384,6 +400,7 @@ export function registerIdTransitTools(server: McpServer): void {
           .optional()
           .describe('Maximum number of departures to return (default 15, max 50)'),
       },
+      annotations: READ_ONLY_REMOTE,
     },
     async ({ operator, origin, destination, date, after_time, all_day, limit }) => {
       const targetDate = date ?? todayJakarta();

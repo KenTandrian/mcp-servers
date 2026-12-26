@@ -238,6 +238,7 @@ export function registerSearchTools(server: McpServer): void {
         .optional()
         .describe('Optional filter key=value pairs (e.g. {"shop_tier":"2","rt":"4,5"})'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async (params) =>
       withErrorHandling(async () => {
         const cacheKey = tokopediaCache.key(

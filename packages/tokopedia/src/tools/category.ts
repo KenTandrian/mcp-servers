@@ -111,6 +111,7 @@ export function registerCategoryTools(server: McpServer): void {
         .default(2)
         .describe('Tree depth to display: 1=top-level, 2=subcategories, 3=leaf categories'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ categoryId, depth }) =>
       withErrorHandling(async () => {
         const treeDepth = depth ?? 2;
@@ -152,6 +153,7 @@ export function registerCategoryTools(server: McpServer): void {
       priceMin: z.number().optional().describe('Minimum price in IDR'),
       priceMax: z.number().optional().describe('Maximum price in IDR'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async (params) =>
       withErrorHandling(async () => {
         const currentPage = params.page ?? 1;

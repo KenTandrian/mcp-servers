@@ -159,6 +159,7 @@ export function registerFilterTools(server: McpServer): void {
     {
       query: z.string().min(1).describe('The search query to get filters for'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ query }) =>
       withErrorHandling(async () => {
         const cacheKey = tokopediaCache.key('filters', query);

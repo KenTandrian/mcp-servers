@@ -107,6 +107,7 @@ export function registerWarningTools(server: McpServer): void {
         .default(15)
         .describe('Maximum number of active warnings to return (default: 15, max: 40)'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ province, limit }) =>
       withErrorHandling(async () => {
         const warnings = await bmkgCache.getOrSet(

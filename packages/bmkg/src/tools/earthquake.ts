@@ -61,6 +61,7 @@ export function registerEarthquakeTools(server: McpServer): void {
     'get_latest_earthquake',
     'Get the latest significant earthquake recorded by BMKG (Indonesia), including magnitude, depth, coordinates, felt report, and shakemap URL.',
     {},
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async () =>
       withErrorHandling(async () => {
         const text = await bmkgCache.getOrSet(
@@ -94,6 +95,7 @@ export function registerEarthquakeTools(server: McpServer): void {
         .default(10)
         .describe('Number of earthquakes to return, 1-15 (default: 10)'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ type, limit }) =>
       withErrorHandling(async () => {
         const feedType = type ?? 'felt';

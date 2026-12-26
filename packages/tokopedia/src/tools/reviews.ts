@@ -303,6 +303,7 @@ export function registerReviewTools(server: McpServer): void {
         .default('all')
         .describe('Filter reviews (default: all)'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ productId, page, limit, sort, filter }) =>
       withErrorHandling(async () => {
         const currentPage = page ?? 1;
@@ -346,6 +347,7 @@ export function registerReviewTools(server: McpServer): void {
     {
       productId: z.string().min(1).describe('Numeric product ID (from search_products `id` field)'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ productId }) =>
       withErrorHandling(async () => {
         const cacheKey = tokopediaCache.key('rating_summary', productId);

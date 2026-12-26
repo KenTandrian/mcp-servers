@@ -217,6 +217,7 @@ export function registerCryptoTools(server: McpServer): void {
         .default(20)
         .describe('Maximum entries to return when symbols is omitted, 1-50 (default: 20)'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ exchange, symbols, limit }) =>
       withErrorHandling(async () => {
         const source = exchange ?? 'all';
@@ -236,6 +237,7 @@ export function registerCryptoTools(server: McpServer): void {
     {
       symbol: z.string().min(1).describe('Coin symbol, e.g. "BTC", "ETH", "SOL", "USDT"'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ symbol }) =>
       withErrorHandling(async () => {
         const code = symbol.trim().toUpperCase();

@@ -320,6 +320,7 @@ export function registerShopTools(server: McpServer): void {
       shopId: z.number().int().positive().optional().describe('Numeric shop ID'),
       shopDomain: z.string().optional().describe('Shop domain/slug from the URL, e.g. "logitech"'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ shopId, shopDomain }) =>
       withErrorHandling(async () => {
         if (!shopId && !shopDomain) {
@@ -366,6 +367,7 @@ export function registerShopTools(server: McpServer): void {
           'Sort: 1=default, 2=newest, 3=best selling, 4=price low->high, 5=price high->low',
         ),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ shopDomain, shopId, page, perPage, keyword, sort }) =>
       withErrorHandling(async () => {
         if (!shopId && !shopDomain) {

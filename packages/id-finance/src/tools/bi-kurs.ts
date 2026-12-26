@@ -108,6 +108,7 @@ export function registerBiKursTools(server: McpServer): void {
         .optional()
         .describe('Optional target date (YYYY-MM-DD). Defaults to latest available business day.'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ currency, date }) =>
       withErrorHandling(async () => {
         const code = currency.toUpperCase();

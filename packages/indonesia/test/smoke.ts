@@ -48,7 +48,14 @@ async function runSuite(baseUrl: string): Promise<void> {
   try {
     const { tools } = await fullClient.listTools();
     assert.equal(tools.length, 20, `Expected 20 default remote tools, got ${tools.length}`);
-    console.log(`Streamable HTTP /mcp OK (${tools.length} tools)`);
+    for (const tool of tools) {
+      assert.equal(
+        tool.annotations?.readOnlyHint,
+        true,
+        `Expected readOnlyHint: true on tool ${tool.name}`,
+      );
+    }
+    console.log(`Streamable HTTP /mcp OK (${tools.length} tools, all readOnlyHint: true)`);
 
     const resolved = getText(
       await fullClient.callTool({

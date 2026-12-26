@@ -139,6 +139,20 @@ function formatCardDetail(card: CardProfile): string {
   return lines.join('\n');
 }
 
+const READ_ONLY_LOCAL = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
+
+const READ_ONLY_REMOTE = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+} as const;
+
 export function registerIdCardsTools(server: McpServer): void {
   server.registerTool(
     'id_cards_list',
@@ -146,6 +160,7 @@ export function registerIdCardsTools(server: McpServer): void {
       title: 'List Indonesian Credit & Travel Debit Cards',
       description:
         'List curated Indonesian credit cards and multi-currency/travel debit cards (BCA, Mandiri, UOB, CIMB Niaga, OCBC, Danamon, DBS, Jenius, blu, Bank Jago) with optional filters.',
+      annotations: READ_ONLY_LOCAL,
       inputSchema: {
         cardType: z
           .enum(['credit', 'debit'])
@@ -206,6 +221,7 @@ export function registerIdCardsTools(server: McpServer): void {
       title: 'Get Indonesian Card Details',
       description:
         'Look up full earn rates (including dated devaluations/schedules), reward valuation, exclusions/MCC caveats, FX markup, multi-currency wallets, annual fee, and perks for an Indonesian credit or debit card.',
+      annotations: READ_ONLY_LOCAL,
       inputSchema: {
         query: z
           .string()
@@ -242,6 +258,7 @@ export function registerIdCardsTools(server: McpServer): void {
       title: 'Compare Indonesian Cards for a Spend',
       description:
         'Deterministically rank Indonesian credit cards and multi-currency debit cards for a specific transaction (amount, currency, category, optional merchant/region/spendDate) by net value = estimated rewards value minus FX markup cost, applying live Bank Indonesia FX rates, fixed-currency hotel valuations, dated earn schedules, and bank exclusions.',
+      annotations: READ_ONLY_REMOTE,
       inputSchema: {
         amount: z
           .number()
@@ -403,6 +420,7 @@ export function registerIdCardsTools(server: McpServer): void {
       title: 'Search Live Indonesian Bank Card Promos',
       description:
         'Fetch live credit/debit card promos from BCA (promo.bca.co.id), Bank Mandiri (mandirikartukredit.com/hot-offer), and CIMB Niaga (cimbniaga.co.id), optionally filtered by bank, BCA category (fnb, travel, lifestyle, shopping, ecommerce, groceries, entertainment, gadget), or keyword.',
+      annotations: READ_ONLY_REMOTE,
       inputSchema: {
         bank: z
           .enum(['bca', 'mandiri', 'cimb'])

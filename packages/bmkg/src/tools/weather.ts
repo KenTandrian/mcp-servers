@@ -96,6 +96,7 @@ export function registerWeatherTools(server: McpServer): void {
         .default(2)
         .describe('Number of forecast days to include, 1-3 (default: 2)'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ adm4, city, days }) =>
       withErrorHandling(async () => {
         let resolvedAdm4 = adm4;

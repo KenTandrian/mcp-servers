@@ -90,6 +90,7 @@ export function registerBiRateTools(server: McpServer): void {
         .default(6)
         .describe('Number of recent monthly BI-Rate decisions to show (default: 6, max: 10)'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ limit }) =>
       withErrorHandling(async () => {
         const count = limit ?? 6;

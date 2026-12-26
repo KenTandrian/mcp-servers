@@ -66,6 +66,7 @@ export function registerGoldTools(server: McpServer): void {
         .default(1)
         .describe('Weight in grams to calculate total buy/buyback price (default: 1)'),
     },
+    { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ grams }) =>
       withErrorHandling(async () => {
         const weight = grams ?? 1;

@@ -4,6 +4,13 @@
   "title": "Indonesia MCP",
   "description": "Make your AI useful in Indonesia: live rail, BMKG weather, BI FX, crypto, news, and ID cards",
   "websiteUrl": "https://id-mcp.kentandrian.com",
+  "icons": [
+    {
+      "src": "https://id-mcp.kentandrian.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/KenTandrian/mcp-servers",
     "source": "github",

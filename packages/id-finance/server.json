@@ -3,6 +3,13 @@
   "name": "io.github.KenTandrian/id-finance-mcp",
   "title": "Indonesian Finance",
   "description": "Bank Indonesia IDR exchange rates and live IDR crypto prices from Indodax and Pintu",
+  "icons": [
+    {
+      "src": "https://id-mcp.kentandrian.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/KenTandrian/mcp-servers",
     "source": "github",

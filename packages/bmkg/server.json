@@ -3,6 +3,13 @@
   "name": "io.github.KenTandrian/bmkg-mcp",
   "title": "BMKG",
   "description": "Indonesian weather forecasts, earthquake alerts, and region codes from BMKG",
+  "icons": [
+    {
+      "src": "https://id-mcp.kentandrian.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/KenTandrian/mcp-servers",
     "source": "github",

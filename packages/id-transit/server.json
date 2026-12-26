@@ -3,6 +3,13 @@
   "name": "io.github.KenTandrian/id-transit-mcp",
   "title": "Indonesian Rail Transit",
   "description": "Live Indonesian rail schedules & fares: KA Bandara, Whoosh, KRL, MRT Jakarta, and LRT (9 operators)",
+  "icons": [
+    {
+      "src": "https://id-mcp.kentandrian.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/KenTandrian/mcp-servers",
     "source": "github",

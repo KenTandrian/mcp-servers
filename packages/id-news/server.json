@@ -3,6 +3,13 @@
   "name": "io.github.KenTandrian/id-news-mcp",
   "title": "Indonesian News",
   "description": "Latest Indonesian news from CNBC Indonesia, Antara, and Tempo RSS feeds",
+  "icons": [
+    {
+      "src": "https://id-mcp.kentandrian.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/KenTandrian/mcp-servers",
     "source": "github",

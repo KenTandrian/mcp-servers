@@ -135,7 +135,7 @@ export function renderLandingHtml(origin: string): string {
         <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
           <dt class="font-mono text-xs font-medium leading-6">weather</dt>
           <dd class="text-muted-foreground leading-relaxed">
-            BMKG 3-day city forecasts, active extreme weather warnings, latest &amp; recent earthquakes, ADM4 region lookup.
+            BMKG 3-day city forecasts, active extreme weather warnings, latest &amp; recent earthquakes, and region/kelurahan lookup.
           </dd>
         </div>
         <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">

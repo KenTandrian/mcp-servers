@@ -1,0 +1,69 @@
+name: Publish to MCP Registry
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Release']
+    types: [completed]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.42
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v4
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "${archive}" "${base_url}/${archive}"
+          curl --fail --location --silent --show-error --output "${archive}.sigstore.json" "${base_url}/${archive}.sigstore.json"
+
+          cosign verify-blob \
+            --bundle "${archive}.sigstore.json" \
+            --certificate-identity-regexp "https://github.com/modelcontextprotocol/registry/.github/workflows/.*" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "${archive}"
+
+          tar -xzf "${archive}" mcp-publisher
+
+      - name: Validate server.json manifests
+        run: |
+          set -euo pipefail
+          for file in packages/*/server.json; do
+            echo "Validating $file"
+            ./mcp-publisher validate "$file"
+          done
+
+      - name: Authenticate with MCP Registry (GitHub OIDC)
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish unpublished versions to MCP Registry
+        run: |
+          set -euo pipefail
+          for file in packages/*/server.json; do
+            name=$(jq -r '.name' "$file")
+            version=$(jq -r '.version' "$file")
+            encoded_name=$(jq -rn --arg s "$name" '$s | @uri')
+            status=$(curl -s -o /dev/null -w "%{http_code}" "https://registry.modelcontextprotocol.io/v0.1/servers/${encoded_name}/versions/${version}")
+            if [ "$status" = "200" ]; then
+              echo "Skipping ${name}@${version} (already published)"
+              continue
+            fi
+            echo "Publishing ${name}@${version} from ${file}"
+            ./mcp-publisher publish "$file"
+          done

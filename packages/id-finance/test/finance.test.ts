@@ -7,6 +7,7 @@ import {
   normalizeIndodaxTickers,
   normalizePintuPrices,
 } from '../src/tools/crypto.js';
+import { formatGoldPrice } from '../src/tools/gold.js';
 
 describe('id-finance parsers and formatters', () => {
   it('parses Bank Indonesia XML and formats exchange rate summary', () => {
@@ -97,5 +98,22 @@ describe('id-finance parsers and formatters', () => {
     const cmpText = formatCryptoComparison('BTC', indodax[0], pintu[0]);
     assert.match(cmpText, /\*\*BTC\/IDR\*\* Exchange Comparison/);
     assert.match(cmpText, /Spread \(Indodax vs Pintu\)/);
+  });
+
+  it('formats Pegadaian gold buy/buyback prices and gram totals', () => {
+    const out = formatGoldPrice(
+      {
+        tglBerlaku: '2026-12-26',
+        hargaJual: 22500,
+        hargaBeli: 21820,
+        unit: '0.01',
+      },
+      5,
+    );
+    assert.match(out, /Effective: 2026-12-26/);
+    assert.match(out, /2\.250\.000 \/ gram/);
+    assert.match(out, /2\.182\.000 \/ gram/);
+    assert.match(out, /For \*\*5 g\*\*:/);
+    assert.match(out, /11\.250\.000/);
   });
 });

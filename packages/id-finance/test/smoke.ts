@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
-const EXPECTED_TOOLS = ['get_idr_exchange_rate', 'get_crypto_prices_idr', 'compare_crypto_idr'];
+const EXPECTED_TOOLS = [
+  'get_idr_exchange_rate',
+  'get_crypto_prices_idr',
+  'compare_crypto_idr',
+  'get_gold_price_idr',
+];
 
 function getText(result: Awaited<ReturnType<Client['callTool']>>): string {
   assert.notEqual(result.isError, true, `Unexpected tool error: ${JSON.stringify(result)}`);
@@ -53,6 +58,16 @@ async function main(): Promise<void> {
     );
     assert.match(cmpText, /BTC\/IDR\*\* Exchange Comparison/);
     console.log('compare_crypto_idr OK');
+
+    const goldText = getText(
+      await client.callTool({
+        name: 'get_gold_price_idr',
+        arguments: { grams: 2 },
+      }),
+    );
+    assert.match(goldText, /Pegadaian Tabungan Emas Gold Price/);
+    assert.match(goldText, /For \*\*2 g\*\*:/);
+    console.log('get_gold_price_idr OK');
   } finally {
     await client.close();
   }

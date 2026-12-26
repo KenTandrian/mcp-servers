@@ -1,6 +1,6 @@
 {
   "name": "@kentandrian/indonesia-mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "All-in-one Indonesian MCP server (Remote Streamable HTTP + stdio) for live rail transit, BMKG weather/earthquakes, BI FX & crypto, news, and Tokopedia",
   "keywords": [
     "mcp",

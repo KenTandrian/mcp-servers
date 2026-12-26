@@ -1,6 +1,6 @@
 {
   "name": "@kentandrian/bmkg-mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "BMKG MCP server for Indonesian weather forecasts, earthquake alerts, and region lookup",
   "keywords": [
     "mcp",

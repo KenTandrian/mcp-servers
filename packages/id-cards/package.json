@@ -1,6 +1,6 @@
 {
   "name": "@kentandrian/id-cards-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Indonesian credit and multi-currency debit card MCP server with deterministic miles, cashback, and FX net-value comparison",
   "keywords": [
     "mcp",

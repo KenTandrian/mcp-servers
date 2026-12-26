@@ -78,8 +78,48 @@ describe('bmkg formatters and helpers', () => {
 
     assert.match(output, /Weather Forecast: \*\*Kemayoran/);
     assert.match(output, /### Day 1/);
-    assert.match(output, /Cerah \(Sunny\) \| 27°C \| Humidity: 84%/);
+    assert.match(
+      output,
+      /Cerah \(Sunny\) \| 27°C \| Humidity: 84% \| Wind: W 1\.3 km\/h \| Rain: 0 mm/,
+    );
     assert.doesNotMatch(output, /### Day 2/);
+  });
+
+  it('omits Rain field when BMKG precipitation (tp) is missing', () => {
+    const output = formatWeatherForecast(
+      {
+        adm1: '12',
+        adm2: '12.71',
+        adm3: '12.71.01',
+        adm4: '12.71.01.1001',
+        desa: 'Pasar Baru',
+        kecamatan: 'Medan Kota',
+        kotkab: 'Kota Medan',
+        provinsi: 'Sumatera Utara',
+        lat: 3.58,
+        lon: 98.68,
+        timezone: '+0700',
+      },
+      [
+        [
+          {
+            local_datetime: '2026-12-26 12:00:00',
+            t: 31,
+            hu: 70,
+            weather_desc: 'Berawan',
+            weather_desc_en: 'Cloudy',
+            wd: 'NE',
+            ws: 5.2,
+            tcc: 60,
+          },
+        ],
+      ],
+      1,
+    );
+
+    assert.match(output, /Berawan \(Cloudy\) \| 31°C \| Humidity: 70% \| Wind: NE 5\.2 km\/h$/m);
+    assert.doesNotMatch(output, /Rain:/);
+    assert.doesNotMatch(output, /undefined/);
   });
 
   it('builds wilayah URLs and filters region lists', () => {

@@ -28,7 +28,7 @@ export interface WeatherForecastSlot {
   wd: string;
   ws: number;
   tcc: number;
-  tp: number;
+  tp?: number;
 }
 
 interface WeatherResponse {
@@ -60,8 +60,9 @@ export function formatWeatherForecast(
     lines.push('', `### Day ${dayIdx + 1}`);
     for (const s of slots) {
       const desc = s.weather_desc_en ? `${s.weather_desc} (${s.weather_desc_en})` : s.weather_desc;
+      const rain = typeof s.tp === 'number' && Number.isFinite(s.tp) ? ` | Rain: ${s.tp} mm` : '';
       lines.push(
-        `- ${s.local_datetime}: ${desc} | ${s.t}°C | Humidity: ${s.hu}% | Wind: ${s.wd} ${s.ws} km/h | Rain: ${s.tp} mm`,
+        `- ${s.local_datetime}: ${desc} | ${s.t}°C | Humidity: ${s.hu}% | Wind: ${s.wd} ${s.ws} km/h${rain}`,
       );
     }
   });

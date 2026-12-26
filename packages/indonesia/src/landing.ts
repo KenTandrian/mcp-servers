@@ -58,7 +58,10 @@ export function renderLandingHtml(origin: string): string {
   <main class="mx-auto max-w-2xl px-6 py-14 sm:py-20">
     <header>
       <div class="flex items-center justify-between gap-4">
-        <span class="font-mono text-xs text-muted-foreground">indonesia-mcp</span>
+        <div class="flex items-center gap-2">
+          <img src="/favicon.svg" alt="" width="20" height="20" class="size-5 shrink-0" />
+          <span class="font-mono text-xs text-muted-foreground">indonesia-mcp</span>
+        </div>
         <span class="badge font-mono" data-variant="outline">v${escapeHtml(INDONESIA_MCP_VERSION)}</span>
       </div>
       <h1 class="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">

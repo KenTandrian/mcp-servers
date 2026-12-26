@@ -37,6 +37,19 @@ interface RailinkResponse {
   };
 }
 
+export function isRailinkBookingWindowClosed(json: RailinkResponse): boolean {
+  return json.status === '10' && !json.response?.availabilitydatalist;
+}
+
+function todayJakarta(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
 export function parseRailinkDepartures(json: RailinkResponse): Departure[] {
   const days = json.response?.availabilitydatalist ?? [];
   const rows = days.flatMap((d) => d.scheduleDatas ?? []);
@@ -96,6 +109,25 @@ export async function getKualanamuDepartures(
   );
 
   const json = (await res.json()) as RailinkResponse;
+  if (isRailinkBookingWindowClosed(json)) {
+    if (date === todayJakarta()) {
+      const closedResult: DepartureResult = {
+        operator: OPERATORS.kualanamu,
+        origin,
+        destination,
+        date,
+        timezone: 'Asia/Jakarta',
+        fetchedAt: new Date().toISOString(),
+        departures: [],
+        note: `No remaining departures today — Railink's booking window for ${date} has closed (${json.message ?? 'status 10'}). Try querying tomorrow's date.`,
+      };
+      departureCache.set(cacheKey, closedResult);
+      return closedResult;
+    }
+    throw new Error(
+      `Railink schedule unavailable for ${date} (status 10: ${json.message ?? 'outside booking window'}). Railink publishes schedules within 7 days of departure.`,
+    );
+  }
   if (json.status && json.status !== '00' && !json.response?.availabilitydatalist) {
     throw new Error(
       `Railink returned status ${json.status}: ${json.message ?? 'No schedule data available'}`,

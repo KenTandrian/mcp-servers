@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { computeDurationMin, formatHhmm, parseRscPayload } from '../src/adapters/kci-airport.js';
 import { extractLrtjStations } from '../src/adapters/lrtj.js';
 import { isWeekendJakarta, parseSemicolonTimes } from '../src/adapters/mrtj.js';
-import { parseRailinkDepartures } from '../src/adapters/railink.js';
+import { isRailinkBookingWindowClosed, parseRailinkDepartures } from '../src/adapters/railink.js';
 import { parseWhooshTravelMinutes } from '../src/adapters/whoosh.js';
 import { findStationExactOrBest, OPERATORS, resolveStations } from '../src/stations.js';
 import {
@@ -91,6 +91,15 @@ describe('adapter parsers', () => {
     assert.equal(deps[0]?.durationMin, 44);
     assert.equal(deps[0]?.fareIdr, 70000);
     assert.equal(deps[0]?.seatsAvailable, 127);
+
+    assert.equal(
+      isRailinkBookingWindowClosed({
+        status: '10',
+        message: 'Reservation can be done on Days -7',
+      }),
+      true,
+    );
+    assert.equal(isRailinkBookingWindowClosed({ status: '00' }), false);
   });
 
   it('extracts LRT Jakarta stations from __NEXT_DATA__', () => {

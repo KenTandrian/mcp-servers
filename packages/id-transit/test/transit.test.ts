@@ -8,6 +8,7 @@ import { parseWhooshTravelMinutes } from '../src/adapters/whoosh.js';
 import { findStationExactOrBest, OPERATORS, resolveStations } from '../src/stations.js';
 import {
   formatDepartureResult,
+  getCorridorIntermediateStops,
   nowTimeJakarta,
   resolveEffectiveAfterTime,
 } from '../src/tools/index.js';
@@ -160,5 +161,25 @@ describe('formatDepartureResult', () => {
     assert.equal(resolveEffectiveAfterTime('2026-12-26', '18:00', false, now), '18:00');
     assert.equal(resolveEffectiveAfterTime('2026-12-26', undefined, true, now), undefined);
     assert.equal(resolveEffectiveAfterTime('2026-12-27', undefined, false, now), undefined);
+  });
+
+  it('computes corridor intermediate stops for MRT Jakarta and deduplicates identical stops', () => {
+    const blokM = findStationExactOrBest('Blok M', 'mrtj');
+    const senayan = findStationExactOrBest('Senayan', 'mrtj');
+    assert.ok(blokM && senayan);
+    const stops = getCorridorIntermediateStops('mrtj', blokM, senayan);
+    assert.deepEqual(stops, ['ASEAN']);
+
+    const out = formatDepartureResult({
+      operator: OPERATORS.mrtj,
+      origin: blokM,
+      destination: senayan,
+      date: '2026-12-27',
+      timezone: 'Asia/Jakarta',
+      fetchedAt: '2026-12-26T04:00:00.000Z',
+      corridorStops: stops,
+      departures: [{ depart: '08:00' }, { depart: '08:10' }],
+    });
+    assert.match(out, /Stops: 1 intermediate stop: ASEAN/);
   });
 });

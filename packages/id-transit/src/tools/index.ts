@@ -18,8 +18,9 @@ import {
   LRT_PALEMBANG_ALIASES,
   OPERATORS,
   resolveStations,
+  STATIONS,
 } from '../stations.js';
-import type { DepartureResult, OperatorId } from '../types.js';
+import type { DepartureResult, OperatorId, Station } from '../types.js';
 
 const LRT_JABODEBEK_GTFS_URL = 'https://files.mobilitydatabase.org/mdb-3693/latest.zip';
 const KRL_JABODETABEK_GTFS_URL = 'https://modahub.petakpeta.com/gtfs/krl-jabodetabek.zip';
@@ -72,6 +73,29 @@ export function formatIdr(amount: number): string {
   return `Rp${amount.toLocaleString('id-ID')}`;
 }
 
+const ALL_STOPS_CORRIDOR_OPERATORS = new Set<OperatorId>(['mrtj', 'lrtj']);
+
+export function getCorridorIntermediateStops(
+  operator: OperatorId,
+  origin: Station,
+  destination: Station,
+): string[] | undefined {
+  if (!ALL_STOPS_CORRIDOR_OPERATORS.has(operator)) return undefined;
+  const forward = origin.order < destination.order;
+  const min = Math.min(origin.order, destination.order);
+  const max = Math.max(origin.order, destination.order);
+  const stops = STATIONS.filter(
+    (s) => s.operator === operator && s.order > min && s.order < max,
+  ).sort((a, b) => (forward ? a.order - b.order : b.order - a.order));
+  return stops.map((s) => s.name);
+}
+
+function formatStopsSummary(stops: string[]): string {
+  if (stops.length === 0) return '0 intermediate stops (non-stop)';
+  const label = stops.length === 1 ? '1 intermediate stop' : `${stops.length} intermediate stops`;
+  return `${label}: ${stops.join(' -> ')}`;
+}
+
 export function formatDepartureResult(
   result: DepartureResult,
   afterTime?: string,
@@ -82,6 +106,17 @@ export function formatDepartureResult(
     : result.departures;
   const shown = filtered.slice(0, limit);
 
+  // Deduplicate identical per-departure intermediate stops into a single header line.
+  const departureStopLists = shown
+    .map((d) => d.intermediateStops)
+    .filter((s): s is string[] => s !== undefined);
+  const allShownHaveStops = shown.length > 0 && departureStopLists.length === shown.length;
+  const uniqueStopSignatures = new Set(departureStopLists.map((s) => s.join('|')));
+  const sharedStops =
+    result.corridorStops ??
+    (allShownHaveStops && uniqueStopSignatures.size === 1 ? departureStopLists[0] : undefined);
+  const showPerRowStops = !sharedStops && departureStopLists.length > 0;
+
   const lines: string[] = [
     `**${result.operator.name}**`,
     `Route: **${result.origin.name} (${result.origin.code}) -> ${result.destination.name} (${result.destination.code})**`,
@@ -90,6 +125,10 @@ export function formatDepartureResult(
     `Source: ${result.operator.sourceUrl}`,
     `Official booking/info: ${result.operator.bookingUrl}`,
   ];
+
+  if (sharedStops !== undefined) {
+    lines.push(`Stops: ${formatStopsSummary(sharedStops)}`);
+  }
 
   if (result.note) {
     lines.push(`Note: ${result.note}`);
@@ -115,6 +154,9 @@ export function formatDepartureResult(
       parts.push(
         typeof d.seatsAvailable === 'number' ? `${d.seatsAvailable} seats` : d.seatsAvailable,
       );
+    }
+    if (showPerRowStops && d.intermediateStops !== undefined) {
+      parts.push(formatStopsSummary(d.intermediateStops));
     }
     lines.push(parts.join(' | '));
   }
@@ -181,10 +223,14 @@ async function fetchOperatorDepartures(
       return getKualanamuDepartures(origin, destination, date);
     case 'whoosh':
       return getWhooshDepartures(origin, destination, date);
-    case 'mrtj':
-      return getMrtjDepartures(origin, destination, date);
-    case 'lrtj':
-      return getLrtjDepartures(origin, destination, date);
+    case 'mrtj': {
+      const res = await getMrtjDepartures(origin, destination, date);
+      return { ...res, corridorStops: getCorridorIntermediateStops('mrtj', origin, destination) };
+    }
+    case 'lrtj': {
+      const res = await getLrtjDepartures(origin, destination, date);
+      return { ...res, corridorStops: getCorridorIntermediateStops('lrtj', origin, destination) };
+    }
     case 'lrt_jabodebek':
       return getGtfsDepartures(
         OPERATORS.lrt_jabodebek,

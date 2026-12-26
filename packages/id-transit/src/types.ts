@@ -50,6 +50,8 @@ export interface Departure {
   fareIdr?: number;
   seatsAvailable?: number | string;
   fareOptions?: FareOption[];
+  /** Intermediate station names strictly between origin and destination (when known). */
+  intermediateStops?: string[];
 }
 
 export interface DepartureResult {
@@ -60,5 +62,7 @@ export interface DepartureResult {
   timezone: 'Asia/Jakarta';
   fetchedAt: string;
   departures: Departure[];
+  /** Shared intermediate station names when all trains on this route make identical stops. */
+  corridorStops?: string[];
   note?: string;
 }

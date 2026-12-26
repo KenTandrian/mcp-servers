@@ -308,12 +308,18 @@ export function queryGtfsDepartures(
     if (!orig || !dest || orig.seq >= dest.seq) continue;
 
     const routeName = feed.routes.get(trip.routeId) ?? trip.routeId;
+    const intermediateStops = [...trip.stops.values()]
+      .filter((s) => s.seq > orig.seq && s.seq < dest.seq)
+      .sort((a, b) => a.seq - b.seq)
+      .map((s) => feed.stops.get(s.stopId) ?? s.stopId);
+
     departures.push({
       trainName: trip.headsign ? `${routeName} -> ${trip.headsign}` : routeName,
       depart: orig.depart,
       arrive: dest.arrive,
       durationMin: computeDurationMin(orig.depart, dest.arrive),
       fareIdr: minFare,
+      intermediateStops,
     });
   }
 

@@ -92,9 +92,17 @@ describe('gtfs zero-dependency parser', () => {
           'LRT_BLUE,WEEKEND,T2,Jati Mulya\n',
       ],
       [
+        'stops.txt',
+        'stop_id,stop_name\n' +
+          'ST_DUKUH_ATAS,Dukuh Atas\n' +
+          'ST_CAWANG,Cawang\n' +
+          'ST_HALIM,Halim\n',
+      ],
+      [
         'stop_times.txt',
         'trip_id,arrival_time,departure_time,stop_id,stop_sequence\n' +
           'T1,06:05:00,06:05:00,ST_DUKUH_ATAS,1\n' +
+          'T1,06:18:00,06:18:00,ST_CAWANG,5\n' +
           'T1,06:28:00,06:28:00,ST_HALIM,9\n' +
           'T2,07:00:00,07:00:00,ST_DUKUH_ATAS,1\n' +
           'T2,07:23:00,07:23:00,ST_HALIM,9\n',
@@ -119,6 +127,7 @@ describe('gtfs zero-dependency parser', () => {
     assert.equal(departures[0]?.arrive, '06:28');
     assert.equal(departures[0]?.durationMin, 23);
     assert.equal(departures[0]?.fareIdr, 10000);
+    assert.deepEqual(departures[0]?.intermediateStops, ['Cawang']);
     assert.deepEqual(fareRange, [10000, 15000]);
   });
 });

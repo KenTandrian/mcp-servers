@@ -207,17 +207,31 @@ export const CARDS: CardProfile[] = [
     rewardType: 'miles',
     rewardProgram: 'UOB Points -> KrisFlyer / GarudaMiles / Asia Miles',
     rewardValuation: MILES_VALUATION,
-    earn: [{ idrPerMileDomestic: 7_500, idrPerMileOverseas: 5_000 }],
+    earn: [
+      {
+        effectiveTo: '2026-01-08',
+        idrPerMileDomestic: 7_500,
+        idrPerMileOverseas: 7_500,
+      },
+      {
+        effectiveFrom: '2026-01-09',
+        idrPerMileDomestic: 8_805,
+        idrPerMileOverseas: 8_805,
+        changeNote:
+          'Devalued Jan 9, 2026 from Rp7.500/mile (5 UOB pts) to Rp8.805/mile (5.87 UOB pts = 1 mile; 29,350 pts = 5,000 miles) flat across domestic and overseas spend.',
+      },
+    ],
     exclusions: UOB_EXCLUSIONS,
     fxFeePct: 3.0,
     annualFeeIdr: 3_500_000,
     annualFeeNote: 'High annual fee; usually offset by annual renewal bonus miles.',
     perks: [
-      'Top-tier overseas earn rate (~Rp5.000/mile)',
-      'DragonPass lounge visits',
+      'Flat Rp8.805/mile earn rate (domestic & overseas) with no monthly earn cap',
+      'DragonPass lounge visits & up to 5x/yr luxury airport transfers (3 domestic, 2 overseas)',
       'Annual bonus miles',
     ],
-    notes: 'High-tier UOB travel card for heavy domestic and international spenders.',
+    notes:
+      'High-tier UOB travel card (successor to Citi Prestige) with flat domestic & overseas earn and no monthly earn cap.',
     sourceUrl: 'https://www.uob.co.id/personal/kartu-kredit',
     lastVerifiedAt: VERIFIED_DATE,
   },

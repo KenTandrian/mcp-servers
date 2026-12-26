@@ -27,6 +27,26 @@ describe('id-cards dataset & search', () => {
     assert.equal(findCards('UOB PRIVI Miles')[0]?.id, 'uob-privi-miles');
     assert.equal(findCards('Garuda bluDebit')[0]?.id, 'garuda-bludebit');
   });
+
+  it('applies UOB Zenith Jan 9, 2026 devaluation (Rp7,500 -> Rp8,805/mile flat)', () => {
+    const pre = compareCardsForSpend({
+      amount: 8_805_000,
+      currency: 'IDR',
+      category: 'general',
+      spendDate: '2026-01-08',
+      ownedCards: ['UOB Zenith'],
+    }).rows[0];
+    const post = compareCardsForSpend({
+      amount: 8_805_000,
+      currency: 'IDR',
+      category: 'general',
+      spendDate: '2026-01-09',
+      ownedCards: ['UOB Zenith'],
+    }).rows[0];
+    assert.ok(pre && post);
+    assert.equal(Math.round(pre.milesEarned ?? 0), 1174);
+    assert.equal(Math.round(post.milesEarned ?? 0), 1000);
+  });
 });
 
 describe('compareCardsForSpend', () => {

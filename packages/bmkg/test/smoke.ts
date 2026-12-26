@@ -6,6 +6,7 @@ const EXPECTED_TOOLS = [
   'get_latest_earthquake',
   'get_recent_earthquakes',
   'get_weather_forecast',
+  'get_weather_warnings',
   'list_regions',
 ];
 
@@ -50,11 +51,20 @@ async function main(): Promise<void> {
     const weather = getText(
       await client.callTool({
         name: 'get_weather_forecast',
-        arguments: { adm4: '31.71.03.1001', days: 1 },
+        arguments: { city: 'Medan', days: 1 },
       }),
     );
-    assert.match(weather, /Weather Forecast: \*\*Kemayoran/);
+    assert.match(weather, /Weather Forecast: \*\*.*Medan/);
     console.log('get_weather_forecast OK');
+
+    const warnings = getText(
+      await client.callTool({
+        name: 'get_weather_warnings',
+        arguments: { limit: 3 },
+      }),
+    );
+    assert.match(warnings, /BMKG/);
+    console.log('get_weather_warnings OK');
 
     const regions = getText(
       await client.callTool({

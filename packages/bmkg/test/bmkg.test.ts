@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { resolveCityAdm4 } from '../src/data/cities.js';
 import { formatEarthquake } from '../src/tools/earthquake.js';
+import { formatWeatherWarnings, parseNowcastRss } from '../src/tools/warnings.js';
 import { formatWeatherForecast } from '../src/tools/weather.js';
 import { buildWilayahUrl, formatRegionList } from '../src/tools/wilayah.js';
 
@@ -153,5 +154,34 @@ describe('bmkg formatters and helpers', () => {
     assert.equal(resolveCityAdm4('Jogja')?.adm4, '34.71.01.1001');
     assert.equal(resolveCityAdm4('Tangsel')?.adm4, '36.74.01.1001');
     assert.equal(resolveCityAdm4('UnknownVillageXYZ'), undefined);
+  });
+
+  it('parses BMKG nowcast RSS warnings and filters by province', () => {
+    const xml = `<rss><channel>
+      <item>
+        <title>Hujan Lebat disertai Petir di Sumatera Utara</title>
+        <link>https://www.bmkg.go.id/alerts/nowcast/id/CSU001_alert.xml</link>
+        <description><![CDATA[Hujan lebat di Medan &amp; Deli Serdang]]></description>
+        <pubDate>Sat, 26 Dec 2026 11:50:00 +0700</pubDate>
+      </item>
+      <item>
+        <title>Hujan Lebat di Bali</title>
+        <link>https://www.bmkg.go.id/alerts/nowcast/id/CBL001_alert.xml</link>
+        <description>Hujan lebat di Badung</description>
+        <pubDate>Sat, 26 Dec 2026 12:30:00 +0800</pubDate>
+      </item>
+    </channel></rss>`;
+
+    const warnings = parseNowcastRss(xml);
+    assert.equal(warnings.length, 2);
+    assert.equal(warnings[0]?.description, 'Hujan lebat di Medan & Deli Serdang');
+
+    const filtered = formatWeatherWarnings(warnings, 'Sumatera Utara');
+    assert.match(filtered, /1 of 1/);
+    assert.match(filtered, /Sumatera Utara/);
+    assert.doesNotMatch(filtered, /Badung/);
+
+    const empty = formatWeatherWarnings(warnings, 'Papua');
+    assert.match(empty, /No active BMKG extreme weather warnings matching "Papua"/);
   });
 });

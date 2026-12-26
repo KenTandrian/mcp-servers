@@ -2,9 +2,7 @@
 import { createRequire } from 'node:module';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { registerEarthquakeTools } from './tools/earthquake.js';
-import { registerWeatherTools } from './tools/weather.js';
-import { registerWilayahTools } from './tools/wilayah.js';
+import { registerBmkgTools } from './tools/index.js';
 
 const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
 
@@ -13,9 +11,7 @@ const server = new McpServer({
   version,
 });
 
-registerEarthquakeTools(server);
-registerWeatherTools(server);
-registerWilayahTools(server);
+registerBmkgTools(server);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);

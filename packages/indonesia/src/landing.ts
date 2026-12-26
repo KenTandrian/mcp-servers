@@ -77,12 +77,24 @@ export function renderLandingHtml(origin: string): string {
 
       <div class="tabs mt-4" data-setup-tabs>
         <div role="tablist" aria-label="Connection methods" aria-orientation="horizontal" data-variant="line" class="border-b border-border w-full justify-start">
-          <button type="button" role="tab" id="tab-url" aria-selected="true" tabindex="0">Remote URL</button>
+          <button type="button" role="tab" id="tab-npx" aria-selected="true" tabindex="0">npx (stdio)</button>
+          <button type="button" role="tab" id="tab-url" aria-selected="false" tabindex="-1">Remote URL</button>
           <button type="button" role="tab" id="tab-json" aria-selected="false" tabindex="-1">mcp_config.json</button>
-          <button type="button" role="tab" id="tab-npx" aria-selected="false" tabindex="-1">npx (stdio)</button>
         </div>
 
-        <div role="tabpanel" aria-labelledby="tab-url">
+        <div role="tabpanel" aria-labelledby="tab-npx">
+          <div class="mt-4 flex items-center justify-between gap-3 rounded-md border border-border bg-muted/40 px-3.5 py-2.5">
+            <code id="npx-cmd" class="min-w-0 truncate font-mono text-xs sm:text-sm">${escapeHtml(npxCommand)}</code>
+            <button type="button" id="copy-npx" class="btn shrink-0 cursor-pointer font-mono" data-variant="outline" data-size="xs">
+              Copy
+            </button>
+          </div>
+          <p class="mt-3 text-xs text-muted-foreground">
+            Recommended for local clients (Claude Desktop, Cursor, Antigravity). Runs over stdio with no rate limits and unlocks Tokopedia search too (28 tools total).
+          </p>
+        </div>
+
+        <div role="tabpanel" aria-labelledby="tab-url" hidden="until-found">
           <div class="mt-4 flex items-center justify-between gap-3 rounded-md border border-border bg-muted/40 px-3.5 py-2.5">
             <code id="mcp-url" class="min-w-0 truncate font-mono text-xs sm:text-sm">${escapeHtml(mcpUrl)}</code>
             <button type="button" id="copy-url" class="btn shrink-0 cursor-pointer font-mono" data-variant="outline" data-size="xs">
@@ -106,18 +118,6 @@ export function renderLandingHtml(origin: string): string {
           </div>
           <p class="mt-3 text-xs text-muted-foreground">
             Works out of the box with zero local installs or API keys.
-          </p>
-        </div>
-
-        <div role="tabpanel" aria-labelledby="tab-npx" hidden="until-found">
-          <div class="mt-4 flex items-center justify-between gap-3 rounded-md border border-border bg-muted/40 px-3.5 py-2.5">
-            <code id="npx-cmd" class="min-w-0 truncate font-mono text-xs sm:text-sm">${escapeHtml(npxCommand)}</code>
-            <button type="button" id="copy-npx" class="btn shrink-0 cursor-pointer font-mono" data-variant="outline" data-size="xs">
-              Copy
-            </button>
-          </div>
-          <p class="mt-3 text-xs text-muted-foreground">
-            Runs locally over stdio with no rate limits, and unlocks Tokopedia search too (Tokopedia blocks cloud IPs).
           </p>
         </div>
       </div>

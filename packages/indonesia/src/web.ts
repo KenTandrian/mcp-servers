@@ -29,7 +29,7 @@ function withCors(res: Response): Response {
   });
 }
 
-const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><clipPath id="r"><rect width="32" height="32" rx="7"/></clipPath><g clip-path="url(#r)"><rect width="32" height="16" fill="#C81E1E"/><rect y="16" width="32" height="16" fill="#FAFAF8"/></g><rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="none" stroke="#171717" stroke-opacity="0.14"/></svg>`;
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.5" fill="#18181b" stroke="#27272a" stroke-width="1.5"/><rect x="17.5" y="15" width="5.5" height="5.5" rx="1" fill="#dc2626"/><path d="M14 26h8.8v17h3.2v4.5H13.5V43h4.3V30.5H14V26z" fill="#fafafa"/><path d="M44.5 14.5h5.2V47.5h-5v-3.2c-1.5 2.4-3.9 3.7-7 3.7-5.5 0-9.2-4.3-9.2-10.9 0-6.6 3.7-10.9 9.2-10.9 3 0 5.3 1.2 6.8 3.4V14.5zm0 22.6c0-4-2.1-6.5-5.5-6.5-3.3 0-5.4 2.5-5.4 6.5s2.1 6.5 5.4 6.5c3.4 0 5.5-2.5 5.5-6.5z" fill="#fafafa"/></svg>`;
 
 export function handleFaviconRequest(): Response {
   return new Response(FAVICON_SVG, {

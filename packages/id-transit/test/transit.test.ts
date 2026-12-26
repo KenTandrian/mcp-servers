@@ -6,7 +6,11 @@ import { isWeekendJakarta, parseSemicolonTimes } from '../src/adapters/mrtj.js';
 import { parseRailinkDepartures } from '../src/adapters/railink.js';
 import { parseWhooshTravelMinutes } from '../src/adapters/whoosh.js';
 import { findStationExactOrBest, OPERATORS, resolveStations } from '../src/stations.js';
-import { formatDepartureResult } from '../src/tools/index.js';
+import {
+  formatDepartureResult,
+  nowTimeJakarta,
+  resolveEffectiveAfterTime,
+} from '../src/tools/index.js';
 
 describe('stations resolver', () => {
   it('resolves human aliases for Basoetta stations', () => {
@@ -137,5 +141,15 @@ describe('formatDepartureResult', () => {
     assert.match(out, /Fetched at: `2026-12-24T08:00:00.000Z`/);
     assert.match(out, /14:07/);
     assert.doesNotMatch(out, /06:07/);
+  });
+
+  it('defaults after_time to current WIB time for today unless all_day or explicit time is set', () => {
+    // 2026-12-26T08:15:00Z == 2026-12-26 15:15 WIB
+    const now = new Date('2026-12-26T08:15:00.000Z');
+    assert.equal(nowTimeJakarta(now), '15:15');
+    assert.equal(resolveEffectiveAfterTime('2026-12-26', undefined, false, now), '15:15');
+    assert.equal(resolveEffectiveAfterTime('2026-12-26', '18:00', false, now), '18:00');
+    assert.equal(resolveEffectiveAfterTime('2026-12-26', undefined, true, now), undefined);
+    assert.equal(resolveEffectiveAfterTime('2026-12-27', undefined, false, now), undefined);
   });
 });

@@ -37,13 +37,35 @@ const OPERATOR_IDS = [
   'lrt_palembang',
 ] as const;
 
-export function todayJakarta(): string {
+export function todayJakarta(now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Jakarta',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(new Date());
+  }).format(now);
+}
+
+export function nowTimeJakarta(now = new Date()): string {
+  const raw = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(now);
+  return raw.startsWith('24:') ? `00:${raw.slice(3)}` : raw;
+}
+
+export function resolveEffectiveAfterTime(
+  targetDate: string,
+  afterTime?: string,
+  allDay = false,
+  now = new Date(),
+): string | undefined {
+  if (afterTime) return afterTime;
+  if (allDay) return undefined;
+  if (targetDate === todayJakarta(now)) return nowTimeJakarta(now);
+  return undefined;
 }
 
 export function formatIdr(amount: number): string {
@@ -299,7 +321,15 @@ export function registerIdTransitTools(server: McpServer): void {
           .string()
           .regex(/^\d{2}:\d{2}$/, 'Time must be HH:MM (24h)')
           .optional()
-          .describe('Only show departures at or after HH:MM (24-hour WIB, e.g. "14:00")'),
+          .describe(
+            'Only show departures at or after HH:MM (24-hour WIB, e.g. "14:00"). When querying today and omitted, defaults to current WIB time unless all_day is true.',
+          ),
+        all_day: z
+          .boolean()
+          .optional()
+          .describe(
+            'Set true to show the full day timetable (including earlier trains) when querying today without after_time.',
+          ),
         limit: z
           .number()
           .int()
@@ -309,11 +339,12 @@ export function registerIdTransitTools(server: McpServer): void {
           .describe('Maximum number of departures to return (default 15, max 50)'),
       },
     },
-    async ({ operator, origin, destination, date, after_time, limit }) => {
+    async ({ operator, origin, destination, date, after_time, all_day, limit }) => {
       const targetDate = date ?? todayJakarta();
+      const effectiveAfterTime = resolveEffectiveAfterTime(targetDate, after_time, all_day);
       try {
         const result = await fetchOperatorDepartures(operator, origin, destination, targetDate);
-        return textResult(formatDepartureResult(result, after_time, limit ?? 15));
+        return textResult(formatDepartureResult(result, effectiveAfterTime, limit ?? 15));
       } catch (err) {
         const op = OPERATORS[operator];
         const msg = err instanceof Error ? err.message : String(err);

@@ -83,7 +83,7 @@ export const OPERATORS: Record<OperatorId, OperatorInfo> = {
     region: 'Palembang / South Sumatra (PLM)',
     dataKind: 'gtfs_schedule',
     bookingUrl: 'https://lrtsumsel.com/',
-    sourceUrl: 'https://modahub.petakpeta.com/gtfs/lrt-palembang.zip',
+    sourceUrl: 'https://files.mobilitydatabase.org/mdb-3642/latest.zip',
     notes:
       '13 stations (DJKA to Bandara SMB II, Rp5.000 city / Rp10.000 airport). Data: ModaHub by PetakPeta (modahub.petakpeta.com) and © OpenStreetMap contributors, ODbL 1.0.',
   },

@@ -78,6 +78,22 @@ async function runSuite(baseUrl: string): Promise<void> {
       );
       assert.match(kualanamu, /MDN.*KNM/);
       console.log('id_transit_get_departures (kualanamu) over remote HTTP OK');
+
+      const krl = getText(
+        await fullClient.callTool({
+          name: 'id_transit_get_departures',
+          arguments: {
+            operator: 'krl_jabodetabek',
+            origin: 'Manggarai',
+            destination: 'Jakarta Kota',
+            date,
+            after_time: '08:00',
+            limit: 2,
+          },
+        }),
+      );
+      assert.match(krl, /Manggarai.*Jakarta Kota/);
+      console.log('id_transit_get_departures (krl_jabodetabek) over remote HTTP OK');
     }
 
     const eq = getText(await fullClient.callTool({ name: 'get_latest_earthquake', arguments: {} }));

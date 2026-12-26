@@ -23,7 +23,7 @@ import type { DepartureResult, OperatorId } from '../types.js';
 
 const LRT_JABODEBEK_GTFS_URL = 'https://files.mobilitydatabase.org/mdb-3693/latest.zip';
 const KRL_JABODETABEK_GTFS_URL = 'https://modahub.petakpeta.com/gtfs/krl-jabodetabek.zip';
-const LRT_PALEMBANG_GTFS_URL = 'https://modahub.petakpeta.com/gtfs/lrt-palembang.zip';
+const LRT_PALEMBANG_GTFS_URL = 'https://files.mobilitydatabase.org/mdb-3642/latest.zip';
 
 const OPERATOR_IDS = [
   'basoetta',

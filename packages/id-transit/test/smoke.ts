@@ -166,22 +166,27 @@ async function main(): Promise<void> {
     assert.match(jabodebek, /ST_DUKUH_ATAS.*ST_HALIM/);
     console.log('lrt_jabodebek live OK');
 
-    const krl = getText(
-      await client.callTool({
-        name: 'id_transit_get_departures',
-        arguments: {
-          operator: 'krl_jabodetabek',
-          origin: 'Manggarai',
-          destination: 'Jakarta Kota',
-          date,
-          after_time: '08:00',
-          limit: 3,
-        },
-      }),
-    );
-    assert.match(krl, /Manggarai.*Jakarta Kota/);
-    assert.match(krl, /\*\*08:/);
-    console.log('krl_jabodetabek live OK');
+    const krlRes = await client.callTool({
+      name: 'id_transit_get_departures',
+      arguments: {
+        operator: 'krl_jabodetabek',
+        origin: 'Manggarai',
+        destination: 'Jakarta Kota',
+        date,
+        after_time: '08:00',
+        limit: 3,
+      },
+    });
+    const krlErrText =
+      krlRes.isError === true ? ((krlRes.content as Array<{ text?: string }>)[0]?.text ?? '') : '';
+    if (process.env.CI === 'true' && /HTTP 403/.test(krlErrText)) {
+      console.log('krl_jabodetabek skipped on CI runner (HTTP 403 WAF; verified via smoke-remote)');
+    } else {
+      const krl = getText(krlRes);
+      assert.match(krl, /Manggarai.*Jakarta Kota/);
+      assert.match(krl, /\*\*08:/);
+      console.log('krl_jabodetabek live OK');
+    }
 
     const palembang = getText(
       await client.callTool({

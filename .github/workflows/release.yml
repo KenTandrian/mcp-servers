@@ -47,5 +47,13 @@ jobs:
               continue
             fi
             echo "Staging $spec"
-            npm stage publish "./$tgz" --access public --provenance
+            if ! out=$(npm stage publish "./$tgz" --access public --provenance 2>&1); then
+              echo "$out"
+              if echo "$out" | grep -q "E409"; then
+                echo "Skipping $spec (already staged)"
+                continue
+              fi
+              exit 1
+            fi
+            echo "$out"
           done

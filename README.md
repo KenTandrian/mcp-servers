@@ -10,12 +10,12 @@ Zero-config [Model Context Protocol](https://modelcontextprotocol.io) servers fo
 
 | Package | Version | Description | Tools |
 | --- | --- | --- | --- |
-| [`@kentandrian/indonesia-mcp`](./packages/indonesia) | [![npm](https://img.shields.io/npm/v/@kentandrian/indonesia-mcp)](https://www.npmjs.com/package/@kentandrian/indonesia-mcp) | All-in-one Remote Streamable HTTP + stdio flagship combining all Indonesian modules | 25 |
-| [`@kentandrian/bmkg-mcp`](./packages/bmkg) | [![npm](https://img.shields.io/npm/v/@kentandrian/bmkg-mcp)](https://www.npmjs.com/package/@kentandrian/bmkg-mcp) | BMKG weather forecasts, earthquake alerts, and Indonesian region codes | 4 |
-| [`@kentandrian/id-cards-mcp`](./packages/id-cards) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-cards-mcp)](https://www.npmjs.com/package/@kentandrian/id-cards-mcp) | Indonesian credit & multi-currency debit cards calculator + live BCA/Mandiri promos | 4 |
+| [`@kentandrian/indonesia-mcp`](./packages/indonesia) | [![npm](https://img.shields.io/npm/v/@kentandrian/indonesia-mcp)](https://www.npmjs.com/package/@kentandrian/indonesia-mcp) | All-in-one Remote Streamable HTTP + stdio flagship combining all Indonesian modules | 28 |
+| [`@kentandrian/bmkg-mcp`](./packages/bmkg) | [![npm](https://img.shields.io/npm/v/@kentandrian/bmkg-mcp)](https://www.npmjs.com/package/@kentandrian/bmkg-mcp) | BMKG weather forecasts, severe weather warnings, earthquake alerts, and region lookup | 5 |
+| [`@kentandrian/id-cards-mcp`](./packages/id-cards) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-cards-mcp)](https://www.npmjs.com/package/@kentandrian/id-cards-mcp) | Indonesian credit & multi-currency debit cards calculator + live BCA/Mandiri/CIMB promos | 4 |
 | [`@kentandrian/id-news-mcp`](./packages/id-news) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-news-mcp)](https://www.npmjs.com/package/@kentandrian/id-news-mcp) | Latest and searchable news from CNBC Indonesia, Antara, and Tempo | 3 |
-| [`@kentandrian/id-finance-mcp`](./packages/id-finance) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-finance-mcp)](https://www.npmjs.com/package/@kentandrian/id-finance-mcp) | Bank Indonesia IDR exchange rates and live IDR crypto prices (Indodax, Pintu) | 3 |
-| [`@kentandrian/id-transit-mcp`](./packages/id-transit) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-transit-mcp)](https://www.npmjs.com/package/@kentandrian/id-transit-mcp) | Live rail schedules, fares, and seat availability (KA Bandara Basoetta & YIA, Whoosh, MRTJ, LRTJ) | 3 |
+| [`@kentandrian/id-finance-mcp`](./packages/id-finance) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-finance-mcp)](https://www.npmjs.com/package/@kentandrian/id-finance-mcp) | Bank Indonesia IDR FX rates & BI-Rate, Pegadaian gold prices, and live IDR crypto (Indodax, Pintu) | 5 |
+| [`@kentandrian/id-transit-mcp`](./packages/id-transit) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-transit-mcp)](https://www.npmjs.com/package/@kentandrian/id-transit-mcp) | Live rail schedules, fares, and seat availability across 9 Indonesian rail operators | 3 |
 | [`@kentandrian/tokopedia-mcp`](./packages/tokopedia) | [![npm](https://img.shields.io/npm/v/@kentandrian/tokopedia-mcp)](https://www.npmjs.com/package/@kentandrian/tokopedia-mcp) | Tokopedia product search, shops, reviews, and categories *(unofficial)* | 8 |
 
 Each package README lists its tools and parameters.
@@ -36,7 +36,7 @@ Add one URL to your MCP client (Claude, Cursor, Antigravity, etc.):
 }
 ```
 
-Covers **transit** (KA Bandara Basoetta/YIA/Kualanamu, Whoosh, MRTJ, LRTJ), **weather** (BMKG), **finance** (BI Kurs & crypto), and **news** in one server. Pass `?modules=transit,weather` to load a subset.
+Covers **transit** (9 rail operators), **weather** (BMKG forecasts, warnings & earthquakes), **finance** (BI Kurs, BI-Rate, Pegadaian gold & crypto), **news**, and **cards** (20 tools) in one server. Pass `?modules=transit,weather` to load a subset.
 
 ### Option 2: Standalone local stdio servers
 
@@ -91,10 +91,12 @@ packages/
 
 ### Releasing
 
-1. Bump `version` in each changed `package.json` and its `server.json` (CI fails on mismatch).
-2. Commit `chore: release x.y.z`, tag `vx.y.z`, and push the tag.
-3. The Release workflow stages each new version on npm; approve with `npm stage approve <id>` (2FA).
-4. Update the MCP Registry listing with `mcp-publisher publish` in each server folder.
+Packages are versioned independently (no lockstep repo tags):
+
+1. Bump `version` in each changed `package.json` and its matching `server.json` (CI fails on mismatch), then push to `main`.
+2. Trigger the **Release** workflow via `workflow_dispatch` (or push a `release/*` tag) — it builds, tests, and stages only unpublished package versions on npm via Trusted Publishing (OIDC).
+3. Approve the staged release with 2FA (`npm stage approve <id>`).
+4. Trigger the **Publish to MCP Registry** workflow via `workflow_dispatch` to sync new versions to the official MCP Registry.
 
 ## License
 

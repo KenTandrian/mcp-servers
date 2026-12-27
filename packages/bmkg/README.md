@@ -1,6 +1,6 @@
 # @kentandrian/bmkg-mcp
 
-BMKG MCP server for Indonesian weather forecasts, earthquake alerts, and administrative region code lookup (`wilayah.id`).
+BMKG MCP server for Indonesian weather forecasts, severe weather warnings, earthquake alerts, and administrative region lookup (`wilayah.id`).
 
 ## Tools
 
@@ -8,7 +8,8 @@ BMKG MCP server for Indonesian weather forecasts, earthquake alerts, and adminis
 | --- | --- |
 | `get_latest_earthquake` | Latest significant earthquake from BMKG TEWS (`autogempa`) |
 | `get_recent_earthquakes` | 15 most recent `felt` (`gempadirasakan`) or `m5_plus` (`gempaterkini`) earthquakes |
-| `get_weather_forecast` | 3-day, 3-hourly BMKG weather forecast by Indonesian `adm4` village code |
+| `get_weather_forecast` | 3-day, 3-hourly BMKG weather forecast by major `city` name or `adm4` village code |
+| `get_weather_warnings` | Active BMKG severe weather nowcast warnings, optionally filtered by province |
 | `list_regions` | Browse/filter Indonesian provinces, regencies, districts, and villages (`wilayah.id`) |
 
 ## Usage

@@ -10,10 +10,7 @@ export type OperatorId =
   | 'lrt_palembang';
 
 export type DataKind =
-  | 'live_availability'
-  | 'official_timetable'
-  | 'official_headway'
-  | 'gtfs_schedule';
+  'live_availability' | 'official_timetable' | 'official_headway' | 'gtfs_schedule';
 
 export interface OperatorInfo {
   id: OperatorId;

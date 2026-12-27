@@ -66,8 +66,8 @@
     "@kentandrian/id-transit-mcp": "workspace:^",
     "@kentandrian/mcp-core": "workspace:^",
     "@kentandrian/tokopedia-mcp": "workspace:^",
-    "@modelcontextprotocol/sdk": "^1.25.0",
-    "zod": "^3.25.0"
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",

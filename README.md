@@ -1,6 +1,7 @@
 # mcp-servers
 
 [![CI](https://github.com/KenTandrian/mcp-servers/actions/workflows/ci.yml/badge.svg)](https://github.com/KenTandrian/mcp-servers/actions/workflows/ci.yml)
+[![Indonesia MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.KenTandrian/indonesia-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.KenTandrian/indonesia-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 Zero-config [Model Context Protocol](https://modelcontextprotocol.io) servers for Indonesian everyday services — weather, earthquakes, news, exchange rates, crypto prices, and e-commerce. No API keys, no accounts: add one line to your MCP client and go.

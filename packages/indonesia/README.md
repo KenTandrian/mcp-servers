@@ -1,5 +1,7 @@
 # `@kentandrian/indonesia-mcp`
 
+[![Indonesia MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.KenTandrian/indonesia-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.KenTandrian/indonesia-mcp)
+
 **Make your AI actually useful in Indonesia.** One zero-config MCP server — available as a hosted **Remote Streamable HTTP MCP** (`https://id-mcp.kentandrian.com/mcp`) or local stdio CLI.
 
 ## Included Modules (25 Tools Total — 17 Default Remote)

@@ -52,7 +52,7 @@ export async function fetchLiveBiMidRate(
 
   const end = new Date();
   const start = new Date(end);
-  start.setUTCDate(start.getUTCDate() - 7);
+  start.setUTCDate(start.getUTCDate() - 14);
 
   const url =
     `${BI_KURS_URL}?mts=${encodeURIComponent(code)}` +

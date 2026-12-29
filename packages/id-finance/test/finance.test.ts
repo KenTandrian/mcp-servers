@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatBiKurs, parseBiKursXml } from '../src/tools/bi-kurs.js';
+import { formatBiKurs, isBiKursXml, parseBiKursXml } from '../src/tools/bi-kurs.js';
 import { formatBiRate, parseBiRateHtml } from '../src/tools/bi-rate.js';
 import {
   formatCryptoComparison,
@@ -31,6 +31,8 @@ describe('id-finance parsers and formatters', () => {
     const output = formatBiKurs('USD', rows);
     assert.match(output, /Bank Indonesia Kurs Transaksi: \*\*USD\/IDR\*\*/);
     assert.match(output, /Date: 2026-11-16/);
+    assert.equal(isBiKursXml(xml), true);
+    assert.equal(isBiKursXml('<html><body>Request Rejected</body></html>'), false);
   });
 
   it('picks the latest date and orders history newest-first regardless of input order', () => {

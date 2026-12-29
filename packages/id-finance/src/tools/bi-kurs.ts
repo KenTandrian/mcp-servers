@@ -19,6 +19,10 @@ function extractXmlTag(block: string, tag: string): string {
   return match?.[1]?.trim() ?? '';
 }
 
+export function isBiKursXml(body: string): boolean {
+  return /<(?:New)?DataSet\b/i.test(body);
+}
+
 /**
  * Parse Bank Indonesia `getSubKursLokal3` XML response into `BiKursRow` records.
  */
@@ -91,6 +95,40 @@ export function formatBiKurs(currency: string, rows: BiKursRow[]): string {
   return lines.join('\n');
 }
 
+async function fetchBiKursRows(
+  code: string,
+  startStr: string,
+  endStr: string,
+): Promise<BiKursRow[]> {
+  const url = `${BI_KURS_URL}?mts=${encodeURIComponent(code)}&startdate=${startStr}&enddate=${endStr}`;
+  const maxAttempts = 3;
+  let lastWasNonXml = false;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const body = await fetchText(url, `Bank Indonesia Kurs (${code})`);
+    if (isBiKursXml(body)) {
+      lastWasNonXml = false;
+      const rows = parseBiKursXml(body);
+      if (rows.length > 0 || attempt === maxAttempts) {
+        return rows;
+      }
+    } else {
+      lastWasNonXml = true;
+    }
+
+    if (attempt < maxAttempts) {
+      await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+    }
+  }
+
+  if (lastWasNonXml) {
+    throw new Error(
+      `Bank Indonesia Kurs API returned a non-XML response for ${code} after ${maxAttempts} attempts (upstream error or WAF block).`,
+    );
+  }
+  return [];
+}
+
 export function registerBiKursTools(server: McpServer): void {
   server.tool(
     'get_idr_exchange_rate',
@@ -114,21 +152,21 @@ export function registerBiKursTools(server: McpServer): void {
         const code = currency.toUpperCase();
         const end = date ? new Date(`${date}T00:00:00Z`) : new Date();
         const start = new Date(end);
-        start.setUTCDate(start.getUTCDate() - 7);
+        start.setUTCDate(start.getUTCDate() - 14);
 
         const startStr = formatDateYmd(start);
         const endStr = formatDateYmd(end);
+        const cacheKey = financeCache.key('bi_kurs', code, startStr, endStr);
+        const cached = financeCache.get<string>(cacheKey);
+        if (cached !== undefined) {
+          return textResult(cached);
+        }
 
-        const text = await financeCache.getOrSet(
-          financeCache.key('bi_kurs', code, startStr, endStr),
-          async () => {
-            const url = `${BI_KURS_URL}?mts=${encodeURIComponent(code)}&startdate=${startStr}&enddate=${endStr}`;
-            const xml = await fetchText(url, `Bank Indonesia Kurs (${code})`);
-            const rows = parseBiKursXml(xml);
-            return formatBiKurs(code, rows);
-          },
-          15 * 60_000,
-        );
+        const rows = await fetchBiKursRows(code, startStr, endStr);
+        const text = formatBiKurs(code, rows);
+        if (rows.length > 0) {
+          financeCache.set(cacheKey, text, 15 * 60_000);
+        }
 
         return textResult(text);
       }),

@@ -1,4 +1,4 @@
-import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
+import { parseXml, textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { bmkgCache, fetchText } from '../api.js';
@@ -12,38 +12,49 @@ export interface WeatherWarning {
   link: string;
 }
 
-function decodeXmlEntities(text: string): string {
-  return text
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
+interface RawRssItem {
+  title?: string;
+  description?: string;
+  pubDate?: string;
+  link?: string;
 }
 
-function extractTag(block: string, tag: string): string {
-  const match = block.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'i'));
-  return match ? decodeXmlEntities(match[1]) : '';
+interface NowcastRssDoc {
+  rss?: {
+    channel?: {
+      item?: RawRssItem[];
+    };
+  };
+}
+
+function cleanText(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**
  * Parse BMKG Peringatan Dini Cuaca (CAP Nowcast RSS) items.
  */
 export function parseNowcastRss(xml: string): WeatherWarning[] {
+  const doc = parseXml<NowcastRssDoc>(xml, { arrayTags: ['item'] });
+  const rawItems = doc.rss?.channel?.item ?? [];
   const items: WeatherWarning[] = [];
-  const itemMatches = xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi);
-  for (const match of itemMatches) {
-    const block = match[1];
-    const title = extractTag(block, 'title');
+
+  for (const raw of rawItems) {
+    const title = cleanText(raw.title);
     if (!title) continue;
     items.push({
       title,
-      description: extractTag(block, 'description'),
-      pubDate: extractTag(block, 'pubDate'),
-      link: extractTag(block, 'link'),
+      description: cleanText(raw.description),
+      pubDate: cleanText(raw.pubDate),
+      link: cleanText(raw.link),
     });
   }
   return items;

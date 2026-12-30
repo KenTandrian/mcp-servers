@@ -1,4 +1,4 @@
-import { DEFAULT_USER_AGENT, fetchWithRetry, TtlCache } from '@kentandrian/mcp-core';
+import { DEFAULT_USER_AGENT, fetchWithRetry, parseXml, TtlCache } from '@kentandrian/mcp-core';
 import type { FeedDefinition, NewsCategory, NewsSource } from './feeds.js';
 
 export const newsCache = new TtlCache(5 * 60 * 1000, 64);
@@ -14,7 +14,22 @@ export interface NewsArticle {
   category: NewsCategory;
 }
 
-function decodeEntities(input: string): string {
+interface RawRssItem {
+  title?: string;
+  link?: string;
+  pubDate?: string;
+  description?: string;
+}
+
+interface RssDoc {
+  rss?: {
+    channel?: {
+      item?: RawRssItem[];
+    };
+  };
+}
+
+function decodeHtmlEntities(input: string): string {
   return input
     .replaceAll('&amp;', '&')
     .replaceAll('&lt;', '<')
@@ -25,36 +40,31 @@ function decodeEntities(input: string): string {
     .replaceAll('&nbsp;', ' ');
 }
 
-function stripTagsAndCdata(raw: string): string {
-  const withoutCdata = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
-  const withoutTags = withoutCdata.replace(/<[^>]+>/g, ' ');
-  return decodeEntities(withoutTags)
+function cleanHtmlText(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const withoutTags = raw.replace(/<[^>]+>/g, ' ');
+  return decodeHtmlEntities(withoutTags)
     .replace(/\s+/g, ' ')
     .replace(/\s+([.,!?;:])/g, '$1')
     .trim();
-}
-
-function extractTag(block: string, tag: string): string {
-  const match = block.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, 'i'));
-  return match?.[1] ? stripTagsAndCdata(match[1]) : '';
 }
 
 /**
  * Parse an RSS 2.0 XML string into normalized `NewsArticle` records.
  */
 export function parseRssItems(xml: string, feed: FeedDefinition): NewsArticle[] {
+  const doc = parseXml<RssDoc>(xml, { arrayTags: ['item'] });
+  const rawItems = doc.rss?.channel?.item ?? [];
   const items: NewsArticle[] = [];
-  const itemMatches = xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi);
 
-  for (const match of itemMatches) {
-    const block = match[1];
-    const title = extractTag(block, 'title');
-    const link = extractTag(block, 'link');
+  for (const raw of rawItems) {
+    const title = cleanHtmlText(raw.title);
+    const link = cleanHtmlText(raw.link);
     if (!title || !link) continue;
 
-    const pubDate = extractTag(block, 'pubDate');
+    const pubDate = cleanHtmlText(raw.pubDate);
     const parsedTime = pubDate ? Date.parse(pubDate) : Number.NaN;
-    const summary = extractTag(block, 'description');
+    const summary = cleanHtmlText(raw.description);
 
     items.push({
       title,

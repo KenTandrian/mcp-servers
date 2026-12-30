@@ -18,6 +18,10 @@ function stripTags(html: string): string {
     .trim();
 }
 
+export function isBiRatePage(html: string): boolean {
+  return /<table\b/i.test(html) && /bi-rate|bank indonesia/i.test(html);
+}
+
 /**
  * Parse Bank Indonesia BI-Rate HTML table rows into structured entries (newest first).
  */
@@ -77,6 +81,31 @@ export function formatBiRate(entries: BiRateEntry[], limit = 6): string {
   return lines.join('\n');
 }
 
+async function fetchBiRateEntries(): Promise<BiRateEntry[]> {
+  const maxAttempts = 3;
+  let lastWasWafOrError = false;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const html = await fetchText(BI_RATE_URL, 'Bank Indonesia BI-Rate');
+    const parsed = parseBiRateHtml(html);
+    if (parsed.length > 0) {
+      return parsed;
+    }
+
+    lastWasWafOrError = !isBiRatePage(html);
+    if (attempt < maxAttempts) {
+      await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+    }
+  }
+
+  if (lastWasWafOrError) {
+    throw new Error(
+      `Bank Indonesia BI-Rate page returned a non-table response after ${maxAttempts} attempts (upstream error or WAF block).`,
+    );
+  }
+  throw new Error('Could not parse BI-Rate table from bi.go.id');
+}
+
 export function registerBiRateTools(server: McpServer): void {
   server.tool(
     'get_bi_rate',
@@ -96,14 +125,7 @@ export function registerBiRateTools(server: McpServer): void {
         const count = limit ?? 6;
         const entries = await financeCache.getOrSet(
           financeCache.key('bi-rate'),
-          async () => {
-            const html = await fetchText(BI_RATE_URL, 'Bank Indonesia BI-Rate');
-            const parsed = parseBiRateHtml(html);
-            if (parsed.length === 0) {
-              throw new Error('Could not parse BI-Rate table from bi.go.id');
-            }
-            return parsed;
-          },
+          fetchBiRateEntries,
           60 * 60_000,
         );
         return textResult(formatBiRate(entries, count));

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { formatBiKurs, isBiKursXml, parseBiKursXml } from '../src/tools/bi-kurs.js';
-import { formatBiRate, parseBiRateHtml } from '../src/tools/bi-rate.js';
+import { formatBiRate, isBiRatePage, parseBiRateHtml } from '../src/tools/bi-rate.js';
 import {
   formatCryptoComparison,
   formatCryptoPrices,
@@ -134,5 +134,7 @@ describe('id-finance parsers and formatters', () => {
     const out = formatBiRate(entries, 2);
     assert.match(out, /Current BI-Rate: \*\*6\.25%\*\* as of 16 Desember 2026 \(\+25 bps/);
     assert.match(out, /- 18 November 2026: \*\*6\.00%\*\*/);
+    assert.equal(isBiRatePage(`<h1>BI-Rate</h1>${html}`), true);
+    assert.equal(isBiRatePage('<html><body>Request Rejected</body></html>'), false);
   });
 });

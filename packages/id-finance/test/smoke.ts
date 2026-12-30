@@ -18,7 +18,7 @@ function extractRawText(result: Awaited<ReturnType<Client['callTool']>>): string
 function isBiWafBlock(result: Awaited<ReturnType<Client['callTool']>>): boolean {
   if (result.isError !== true) return false;
   const text = extractRawText(result);
-  return /non-XML response|WAF block|HTTP 403|ECONNRESET|fetch failed/i.test(text);
+  return /non-XML response|non-table response|WAF block|HTTP 403|ECONNRESET/i.test(text);
 }
 
 function getText(result: Awaited<ReturnType<Client['callTool']>>): string {

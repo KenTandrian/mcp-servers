@@ -117,7 +117,7 @@ async function runSuite(baseUrl: string): Promise<void> {
       process.env.CI === 'true' &&
       !isRemote &&
       fxResult.isError === true &&
-      /non-XML response|WAF block|HTTP 403|ECONNRESET|fetch failed/i.test(fxRaw)
+      /non-XML response|non-table response|WAF block|HTTP 403|ECONNRESET/i.test(fxRaw)
     ) {
       console.warn(
         `SKIP get_idr_exchange_rate on local CI runner (bi.go.id WAF-blocked runner IP; verified by live Vercel sin1 smoke): ${fxRaw}`,

@@ -1,4 +1,10 @@
-import { DEFAULT_USER_AGENT, fetchWithRetry, TtlCache } from '@kentandrian/mcp-core';
+import {
+  DEFAULT_USER_AGENT,
+  fetchWithRetry,
+  isValidXml,
+  parseXml,
+  TtlCache,
+} from '@kentandrian/mcp-core';
 import { DEFAULT_FX_TO_IDR } from './calculator.js';
 
 const BI_KURS_URL = 'https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursLokal3';
@@ -10,26 +16,42 @@ export interface ResolvedFxRate {
   date?: string;
 }
 
-function extractXmlTag(block: string, tag: string): string {
-  const match = block.match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'i'));
-  return match?.[1]?.trim() ?? '';
+interface RawBiKursTable {
+  nil_subkurslokal?: string;
+  beli_subkursasing?: string;
+  beli_subkurslokal?: string;
+  jual_subkursasing?: string;
+  jual_subkurslokal?: string;
+  tgl_subkurslokal?: string;
+}
+
+interface BiKursXmlDoc {
+  DataSet?: {
+    'diffgr:diffgram'?: {
+      NewDataSet?: {
+        Table?: RawBiKursTable[];
+      };
+    };
+  };
+  NewDataSet?: {
+    Table?: RawBiKursTable[];
+  };
 }
 
 export function parseLatestBiMidRate(
   xml: string,
 ): { ratePerUnit: number; date: string } | undefined {
+  if (!isValidXml(xml)) return undefined;
+
+  const doc = parseXml<BiKursXmlDoc>(xml, { arrayTags: ['Table'] });
+  const tables = doc.DataSet?.['diffgr:diffgram']?.NewDataSet?.Table ?? doc.NewDataSet?.Table ?? [];
   let latest: { ratePerUnit: number; date: string } | undefined;
 
-  for (const match of xml.matchAll(/<Table\b[^>]*>([\s\S]*?)<\/Table>/gi)) {
-    const block = match[1] ?? '';
-    const unitRaw = Number(extractXmlTag(block, 'nil_subkurslokal'));
-    const buy = Number(
-      extractXmlTag(block, 'beli_subkursasing') || extractXmlTag(block, 'beli_subkurslokal'),
-    );
-    const sell = Number(
-      extractXmlTag(block, 'jual_subkursasing') || extractXmlTag(block, 'jual_subkurslokal'),
-    );
-    const date = extractXmlTag(block, 'tgl_subkurslokal').slice(0, 10);
+  for (const table of tables) {
+    const unitRaw = Number(table.nil_subkurslokal ?? '');
+    const buy = Number(table.beli_subkursasing || table.beli_subkurslokal || '');
+    const sell = Number(table.jual_subkursasing || table.jual_subkurslokal || '');
+    const date = (table.tgl_subkurslokal ?? '').trim().slice(0, 10);
 
     if (!Number.isFinite(buy) || !Number.isFinite(sell) || buy <= 0 || sell <= 0) continue;
     const unit = Number.isFinite(unitRaw) && unitRaw > 0 ? unitRaw : 1;

@@ -134,7 +134,11 @@ describe('id-finance parsers and formatters', () => {
     const out = formatBiRate(entries, 2);
     assert.match(out, /Current BI-Rate: \*\*6\.25%\*\* as of 16 Desember 2026 \(\+25 bps/);
     assert.match(out, /- 18 November 2026: \*\*6\.00%\*\*/);
-    assert.equal(isBiRatePage(`<h1>BI-Rate</h1>${html}`), true);
+    assert.equal(isBiRatePage(`<h1>BI-Rate</h1><th>Tanggal</th>${html}`), true);
+    assert.equal(
+      isBiRatePage(`<h1>Bank Indonesia</h1><table><tr><td>Maintenance</td></tr></table>`),
+      false,
+    );
     assert.equal(isBiRatePage('<html><body>Request Rejected</body></html>'), false);
   });
 });

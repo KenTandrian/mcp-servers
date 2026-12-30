@@ -1,4 +1,4 @@
-import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
+import { isValidXml, parseXml, textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { fetchText, financeCache } from '../api.js';
@@ -14,33 +14,55 @@ export interface BiKursRow {
   date: string;
 }
 
-function extractXmlTag(block: string, tag: string): string {
-  const match = block.match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'i'));
-  return match?.[1]?.trim() ?? '';
+interface RawBiKursTable {
+  mts_subkurslokal?: string;
+  nil_subkurslokal?: string;
+  beli_subkursasing?: string;
+  beli_subkurslokal?: string;
+  jual_subkursasing?: string;
+  jual_subkurslokal?: string;
+  tgl_subkurslokal?: string;
+}
+
+interface BiKursXmlDoc {
+  DataSet?: {
+    'diffgr:diffgram'?: {
+      NewDataSet?: {
+        Table?: RawBiKursTable[];
+      };
+    };
+  };
+  NewDataSet?: {
+    Table?: RawBiKursTable[];
+  };
+}
+
+function previewSnippet(body: string): string {
+  return body.replace(/\s+/g, ' ').trim().slice(0, 100);
 }
 
 export function isBiKursXml(body: string): boolean {
-  return /<(?:New)?DataSet\b/i.test(body);
+  if (!isValidXml(body)) return false;
+  const doc = parseXml<BiKursXmlDoc>(body);
+  return Boolean(doc.DataSet || doc.NewDataSet);
 }
 
 /**
  * Parse Bank Indonesia `getSubKursLokal3` XML response into `BiKursRow` records.
  */
 export function parseBiKursXml(xml: string): BiKursRow[] {
-  const rows: BiKursRow[] = [];
-  const tables = xml.matchAll(/<Table\b[^>]*>([\s\S]*?)<\/Table>/gi);
+  if (!isValidXml(xml)) return [];
 
-  for (const match of tables) {
-    const block = match[1];
-    const currency = extractXmlTag(block, 'mts_subkurslokal');
-    const unit = Number(extractXmlTag(block, 'nil_subkurslokal'));
-    const buy = Number(
-      extractXmlTag(block, 'beli_subkursasing') || extractXmlTag(block, 'beli_subkurslokal'),
-    );
-    const sell = Number(
-      extractXmlTag(block, 'jual_subkursasing') || extractXmlTag(block, 'jual_subkurslokal'),
-    );
-    const date = extractXmlTag(block, 'tgl_subkurslokal');
+  const doc = parseXml<BiKursXmlDoc>(xml, { arrayTags: ['Table'] });
+  const tables = doc.DataSet?.['diffgr:diffgram']?.NewDataSet?.Table ?? doc.NewDataSet?.Table ?? [];
+  const rows: BiKursRow[] = [];
+
+  for (const table of tables) {
+    const currency = (table.mts_subkurslokal ?? '').trim();
+    const unit = Number(table.nil_subkurslokal ?? '');
+    const buy = Number(table.beli_subkursasing || table.beli_subkurslokal || '');
+    const sell = Number(table.jual_subkursasing || table.jual_subkurslokal || '');
+    const date = (table.tgl_subkurslokal ?? '').trim();
 
     if (!currency || !Number.isFinite(buy) || !Number.isFinite(sell) || !Number.isFinite(unit)) {
       continue;
@@ -103,6 +125,7 @@ async function fetchBiKursRows(
   const url = `${BI_KURS_URL}?mts=${encodeURIComponent(code)}&startdate=${startStr}&enddate=${endStr}`;
   const maxAttempts = 3;
   let lastWasNonXml = false;
+  let lastSnippet = '';
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const body = await fetchText(url, `Bank Indonesia Kurs (${code})`);
@@ -114,6 +137,7 @@ async function fetchBiKursRows(
       }
     } else {
       lastWasNonXml = true;
+      lastSnippet = previewSnippet(body);
     }
 
     if (attempt < maxAttempts) {
@@ -123,7 +147,7 @@ async function fetchBiKursRows(
 
   if (lastWasNonXml) {
     throw new Error(
-      `Bank Indonesia Kurs API returned a non-XML response for ${code} after ${maxAttempts} attempts (upstream error or WAF block).`,
+      `Bank Indonesia Kurs API returned a non-XML response for ${code} after ${maxAttempts} attempts (upstream error or WAF block: ${lastSnippet}).`,
     );
   }
   return [];

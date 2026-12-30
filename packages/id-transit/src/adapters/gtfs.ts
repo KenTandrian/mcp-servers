@@ -1,5 +1,5 @@
-import { inflateRawSync } from 'node:zlib';
 import { DEFAULT_USER_AGENT, fetchWithRetry, TtlCache } from '@kentandrian/mcp-core';
+import { strFromU8, unzipSync } from 'fflate';
 import { scoreStationList } from '../stations.js';
 import type { Departure, DepartureResult, OperatorId, OperatorInfo, Station } from '../types.js';
 import { computeDurationMin } from './kci-airport.js';
@@ -40,59 +40,23 @@ export interface ParsedGtfsFeed {
 }
 
 /**
- * Minimal zero-dependency ZIP reader (supports STORE=0 and DEFLATE=8 entries via Central Directory).
+ * Extract UTF-8 text files from a GTFS ZIP archive using fflate (skipping unneeded entries).
  */
 export function extractZipTextFiles(buf: Buffer, wanted?: Set<string>): Map<string, string> {
-  // Locate End of Central Directory record (0x06054b50) scanning backwards from EOF.
-  let eocdOffset = -1;
-  const minOffset = Math.max(0, buf.length - 65_557);
-  for (let i = buf.length - 22; i >= minOffset; i--) {
-    if (buf.readUInt32LE(i) === 0x06054b50) {
-      eocdOffset = i;
-      break;
-    }
-  }
-  if (eocdOffset === -1) {
-    throw new Error('Invalid GTFS ZIP: EOCD record not found.');
-  }
-
-  const totalEntries = buf.readUInt16LE(eocdOffset + 10);
-  const cdOffset = buf.readUInt32LE(eocdOffset + 16);
+  const entries = unzipSync(buf, {
+    filter: wanted
+      ? (file) => {
+          const baseName = file.name.split('/').pop() ?? file.name;
+          return wanted.has(baseName);
+        }
+      : undefined,
+  });
 
   const files = new Map<string, string>();
-  let offset = cdOffset;
-
-  for (let i = 0; i < totalEntries; i++) {
-    if (buf.readUInt32LE(offset) !== 0x02014b50) {
-      throw new Error('Invalid GTFS ZIP: Central Directory header mismatch.');
-    }
-    const method = buf.readUInt16LE(offset + 10);
-    const compressedSize = buf.readUInt32LE(offset + 20);
-    const nameLen = buf.readUInt16LE(offset + 28);
-    const extraLen = buf.readUInt16LE(offset + 30);
-    const commentLen = buf.readUInt16LE(offset + 32);
-    const localHeaderOffset = buf.readUInt32LE(offset + 42);
-    const name = buf.subarray(offset + 46, offset + 46 + nameLen).toString('utf8');
-    offset += 46 + nameLen + extraLen + commentLen;
-
+  for (const [name, data] of Object.entries(entries)) {
     const baseName = name.split('/').pop() ?? name;
-    if (wanted && !wanted.has(baseName)) continue;
-
-    if (buf.readUInt32LE(localHeaderOffset) !== 0x04034b50) {
-      throw new Error(`Invalid GTFS ZIP: Local file header mismatch for ${name}.`);
-    }
-    const localNameLen = buf.readUInt16LE(localHeaderOffset + 26);
-    const localExtraLen = buf.readUInt16LE(localHeaderOffset + 28);
-    const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
-    const raw = buf.subarray(dataStart, dataStart + compressedSize);
-
-    if (method === 0) {
-      files.set(baseName, raw.toString('utf8'));
-    } else if (method === 8) {
-      files.set(baseName, inflateRawSync(raw).toString('utf8'));
-    }
+    files.set(baseName, strFromU8(data));
   }
-
   return files;
 }
 

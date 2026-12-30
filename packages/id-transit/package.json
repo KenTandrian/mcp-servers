@@ -60,6 +60,7 @@
   "dependencies": {
     "@kentandrian/mcp-core": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.3",
+    "fflate": "^0.8.4",
     "zod": "^4.6.7"
   }
 }

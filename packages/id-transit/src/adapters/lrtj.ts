@@ -1,4 +1,4 @@
-import { DEFAULT_USER_AGENT, fetchWithRetry, TtlCache } from '@kentandrian/mcp-core';
+import { DEFAULT_USER_AGENT, fetchWithRetry, parseHtml, TtlCache } from '@kentandrian/mcp-core';
 import { OPERATORS } from '../stations.js';
 import type { Departure, DepartureResult, Station } from '../types.js';
 
@@ -20,11 +20,11 @@ interface LrtjStationRow {
 }
 
 export function extractLrtjStations(html: string): LrtjStationRow[] {
-  const match = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-  if (!match?.[1]) {
+  const nextData = parseHtml(html).querySelector('script#__NEXT_DATA__')?.textContent;
+  if (!nextData) {
     throw new Error('Could not locate __NEXT_DATA__ on LRT Jakarta schedule page.');
   }
-  const parsed = JSON.parse(match[1]) as {
+  const parsed = JSON.parse(nextData) as {
     props?: { pageProps?: { stations?: LrtjStationRow[] } };
   };
   const stations = parsed.props?.pageProps?.stations ?? [];

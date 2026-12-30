@@ -1,4 +1,4 @@
-import { parseXml, textResult, withErrorHandling } from '@kentandrian/mcp-core';
+import { htmlToText, parseXml, textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { bmkgCache, fetchText } from '../api.js';
@@ -28,15 +28,7 @@ interface NowcastRssDoc {
 }
 
 function cleanText(raw: unknown): string {
-  if (typeof raw !== 'string') return '';
-  return raw
-    .replaceAll('&amp;', '&')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replace(/\s+/g, ' ')
-    .trim();
+  return typeof raw === 'string' ? htmlToText(raw) : '';
 }
 
 /**

@@ -1,4 +1,10 @@
-import { DEFAULT_USER_AGENT, fetchWithRetry, parseXml, TtlCache } from '@kentandrian/mcp-core';
+import {
+  DEFAULT_USER_AGENT,
+  fetchWithRetry,
+  htmlToText,
+  parseXml,
+  TtlCache,
+} from '@kentandrian/mcp-core';
 import type { FeedDefinition, NewsCategory, NewsSource } from './feeds.js';
 
 export const newsCache = new TtlCache(5 * 60 * 1000, 64);
@@ -29,24 +35,8 @@ interface RssDoc {
   };
 }
 
-function decodeHtmlEntities(input: string): string {
-  return input
-    .replaceAll('&amp;', '&')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&apos;', "'")
-    .replaceAll('&nbsp;', ' ');
-}
-
 function cleanHtmlText(raw: unknown): string {
-  if (typeof raw !== 'string') return '';
-  const withoutTags = raw.replace(/<[^>]+>/g, ' ');
-  return decodeHtmlEntities(withoutTags)
-    .replace(/\s+/g, ' ')
-    .replace(/\s+([.,!?;:])/g, '$1')
-    .trim();
+  return typeof raw === 'string' ? htmlToText(raw) : '';
 }
 
 /**

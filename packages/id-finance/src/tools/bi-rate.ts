@@ -1,4 +1,4 @@
-import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
+import { parseHtml, textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { fetchText, financeCache } from '../api.js';
@@ -10,16 +10,18 @@ export interface BiRateEntry {
   ratePct: number;
 }
 
-function stripTags(html: string): string {
-  return html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/gi, ' ')
+function cleanCellText(text: string): string {
+  return text
+    .replace(/\u00a0/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
 export function isBiRatePage(html: string): boolean {
-  return /<table\b/i.test(html) && /bi-rate/i.test(html) && /tanggal/i.test(html);
+  const root = parseHtml(html);
+  if (!root.querySelector('table')) return false;
+  const text = root.textContent;
+  return /bi-rate/i.test(text) && /tanggal/i.test(text);
 }
 
 /**
@@ -27,11 +29,12 @@ export function isBiRatePage(html: string): boolean {
  */
 export function parseBiRateHtml(html: string): BiRateEntry[] {
   const entries: BiRateEntry[] = [];
-  const rowMatches = html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi);
+  const root = parseHtml(html);
 
-  for (const rowMatch of rowMatches) {
-    const cells = [...rowMatch[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)]
-      .map((m) => stripTags(m[1]))
+  for (const row of root.querySelectorAll('tr')) {
+    const cells = row
+      .querySelectorAll('td')
+      .map((td) => cleanCellText(td.textContent))
       .filter((c) => c.length > 0);
 
     const rateIdx = cells.findIndex((c) => /^\d+(?:[.,]\d+)?\s*%$/.test(c));

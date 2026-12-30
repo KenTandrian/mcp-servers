@@ -1,41 +1,40 @@
-import { DEFAULT_USER_AGENT, fetchWithRetry, TtlCache } from '@kentandrian/mcp-core';
+import { DEFAULT_USER_AGENT, fetchWithRetry, parseHtml, TtlCache } from '@kentandrian/mcp-core';
 import type { BankPromo } from '../types.js';
-import { decodeEntities, stripTags } from './html.js';
 
 const cache = new TtlCache(15 * 60_000, 4);
+
+function cleanText(text: string): string {
+  return text
+    .replace(/\u00a0/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 export function parseMandiriPromos(html: string): BankPromo[] {
   const promos: BankPromo[] = [];
   const seen = new Set<string>();
-  const chunks = html.split(/class="[^"]*\bhoff_item\b[^"]*"/);
+  const root = parseHtml(html);
 
-  for (let i = 1; i < chunks.length; i++) {
-    const block = chunks[i] ?? '';
-    const hrefMatch = block.match(
-      /href="(https:\/\/www\.mandirikartukredit\.com\/hot-offer\/[^"]+)"/,
-    );
-    if (!hrefMatch?.[1]) continue;
-    const url = hrefMatch[1];
-    if (seen.has(url)) continue;
+  for (const card of root.querySelectorAll('.hoff_item')) {
+    const link = card.querySelector('a[href^="https://www.mandirikartukredit.com/hot-offer/"]');
+    const url = link?.getAttribute('href');
+    if (!url || seen.has(url)) continue;
     seen.add(url);
 
-    const ribbonTitle = block.match(/class="ribbon--tittle"[^>]*>([\s\S]*?)<\/span>/);
-    const ribbonText = block.match(/class="ribbon--text"[^>]*>([\s\S]*?)<\/span>/);
-    const highlight = [
-      ribbonTitle ? stripTags(ribbonTitle[1]) : '',
-      ribbonText ? stripTags(ribbonText[1]) : '',
-    ]
+    const ribbonTitle = card.querySelector('.ribbon--tittle')?.textContent ?? '';
+    const ribbonText = card.querySelector('.ribbon--text')?.textContent ?? '';
+    const highlight = [cleanText(ribbonTitle), cleanText(ribbonText)]
       .filter(Boolean)
       .join(' ')
       .trim();
 
-    const merchantMatch = block.match(/class="[^"]*hoff_merc_title[^"]*"[^>]*>([\s\S]*?)<\/h4>/);
-    const merchantRaw = merchantMatch?.[1];
-    const firstBold = merchantRaw?.match(/<b[^>]*>([\s\S]*?)<\/b>/i);
-    const merchant = merchantRaw ? stripTags(firstBold?.[1] ?? merchantRaw) : undefined;
+    const merchantEl = card.querySelector('.hoff_merc_title');
+    const firstBold = merchantEl?.querySelector('b');
+    const merchantRaw = firstBold?.textContent ?? merchantEl?.textContent;
+    const merchant = merchantRaw ? cleanText(merchantRaw) || undefined : undefined;
 
-    const altMatch = block.match(/class="img-fluid lazyload"[^>]*alt="([^"]+)"/);
-    const altTitle = altMatch ? decodeEntities(altMatch[1]) : undefined;
+    const imgAlt = card.querySelector('img.lazyload')?.getAttribute('alt');
+    const altTitle = imgAlt ? cleanText(imgAlt) || undefined : undefined;
 
     const slugFallback = url.split('/').pop()?.replaceAll('-', ' ') ?? 'Mandiri Promo';
     const title =

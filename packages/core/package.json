@@ -40,6 +40,9 @@
     "build",
     "README.md"
   ],
+  "dependencies": {
+    "fast-xml-parser": "^5.12.2"
+  },
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",

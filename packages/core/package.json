@@ -41,7 +41,8 @@
     "README.md"
   ],
   "dependencies": {
-    "fast-xml-parser": "^5.12.2"
+    "fast-xml-parser": "^5.12.2",
+    "node-html-parser": "^9.1.0"
   },
   "scripts": {
     "build": "tsc",

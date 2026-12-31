@@ -56,6 +56,13 @@ Requires **Node.js 22+**. Useful if you only want a single domain or want Tokope
 
 Then ask things like *"Next KA Bandara from BNI City to Soetta tomorrow afternoon"*, *"Any earthquakes in Indonesia today?"*, or *"What's the BI USD/IDR rate?"*
 
+### Option 3: Portable Agent Plugins (`agent-plugins.org`)
+
+Ready-to-load [Agent Plugins 1.1.0](https://agent-plugins.org) bundles live under [`plugins/`](./plugins):
+
+- [`plugins/indonesia`](./plugins/indonesia) — zero-install remote Streamable HTTP plugin (`https://id-mcp.kentandrian.com/mcp`, 22 tools) + SVG/PNG icons.
+- [`plugins/tokopedia`](./plugins/tokopedia) — local stdio plugin (`npx -y @kentandrian/tokopedia-mcp`) + `tokopedia-shopping` product-vetting skill.
+
 ## Design
 
 - **LLM-friendly output** — concise, bounded text responses with clear tool and parameter descriptions.
@@ -87,6 +94,9 @@ packages/
   id-finance/   exchange rates and crypto prices
   id-transit/   live rail schedules, fares, and seat availability
   tokopedia/    e-commerce search (unofficial)
+plugins/
+  indonesia/    Agent Plugins 1.1.0 remote HTTP bundle
+  tokopedia/    Agent Plugins 1.1.0 stdio bundle + shopping skill
 ```
 
 ### Releasing

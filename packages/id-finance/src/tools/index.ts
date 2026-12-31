@@ -4,6 +4,7 @@ import { registerBiRateTools } from './bi-rate.ts';
 import { registerCryptoTools } from './crypto.ts';
 import { registerGoldTools } from './gold.ts';
 import { registerKursPajakTools } from './kurs-pajak.ts';
+import { registerTaxInterestTools } from './tax-interest.ts';
 
 export function registerIdFinanceTools(server: McpServer): void {
   registerBiKursTools(server);
@@ -11,4 +12,5 @@ export function registerIdFinanceTools(server: McpServer): void {
   registerCryptoTools(server);
   registerGoldTools(server);
   registerKursPajakTools(server);
+  registerTaxInterestTools(server);
 }

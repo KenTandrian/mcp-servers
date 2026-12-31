@@ -6,6 +6,7 @@ const EXPECTED_TOOLS = [
   'get_idr_exchange_rate',
   'get_bi_rate',
   'get_kurs_pajak',
+  'get_tax_interest_rates',
   'get_crypto_prices_idr',
   'compare_crypto_idr',
   'get_gold_price_idr',
@@ -96,6 +97,16 @@ async function main(): Promise<void> {
     assert.match(kursPajakText, /Kementerian Keuangan Kurs Pajak: \*\*USD\/IDR\*\*/);
     assert.match(kursPajakText, /Converted \*\*100 USD\*\*:/);
     console.log('get_kurs_pajak OK');
+
+    const taxInterestText = getText(
+      await client.callTool({
+        name: 'get_tax_interest_rates',
+        arguments: { underpaid_idr: 20_000_000, months_late: 3 },
+      }),
+    );
+    assert.match(taxInterestText, /Tarif Bunga KUP/);
+    assert.match(taxInterestText, /Sanksi Administrasi/);
+    console.log('get_tax_interest_rates OK');
 
     const biRateResult = await client.callTool({
       name: 'get_bi_rate',

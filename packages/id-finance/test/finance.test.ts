@@ -10,6 +10,7 @@ import {
 } from '../src/tools/crypto.ts';
 import { formatGoldPrice } from '../src/tools/gold.ts';
 import { formatKursPajak, parseKursPajakHtml } from '../src/tools/kurs-pajak.ts';
+import { formatTaxInterestRates, parseTaxInterestHtml } from '../src/tools/tax-interest.ts';
 
 describe('id-finance parsers and formatters', () => {
   it('parses Bank Indonesia XML and formats exchange rate summary', () => {
@@ -165,5 +166,35 @@ describe('id-finance parsers and formatters', () => {
     const jpyOut = formatKursPajak(snap, 'JPY', 1000);
     assert.match(jpyOut, /per 100 JPY/);
     assert.match(jpyOut, /113\.943,10/);
+  });
+
+  it('parses Kemenkeu Tarif Bunga Sanksi & Imbalan HTML and estimates penalty with 24-month cap', () => {
+    const html = `
+      <p>KMK Nomor 57/MK/EF.2/2026</p>
+      <p>Tanggal berlaku: 01 Desember 2026 - 31 Desember 2026</p>
+      <table>
+        <tr><th>No</th><th>Ketentuan</th><th>Tarif bunga per bulan</th></tr>
+        <tr><td>1</td><td>Pasal 19 ayat (1), Pasal 19 ayat (2), dan Pasal 19 ayat (3)</td><td>0,64% (nol koma enam empat persen)</td></tr>
+        <tr><td>2</td><td>Pasal 8 ayat (2), Pasal 8 ayat (2a), Pasal 9 ayat (2a), Pasal 9 ayat (2b), dan Pasal 14 ayat (3)</td><td>1,05% (satu koma nol lima persen)</td></tr>
+      </table>
+      <table>
+        <tr><th>Ketentuan</th><th>Tarif bunga per bulan</th></tr>
+        <tr><td>Pasal 11 ayat (3), Pasal 17B ayat (3), Pasal 17B ayat (4), dan Pasal 27B ayat (4)</td><td>0,64% (nol koma enam empat persen)</td></tr>
+      </table>
+    `;
+
+    const snap = parseTaxInterestHtml(html);
+    assert.equal(snap.decree, 'KMK Nomor 57/MK/EF.2/2026');
+    assert.equal(snap.effectivePeriod, '01 Desember 2026 - 31 Desember 2026');
+    assert.equal(snap.tiers.length, 3);
+    assert.equal(snap.tiers.filter((t) => t.kind === 'sanksi').length, 2);
+    assert.equal(snap.tiers.filter((t) => t.kind === 'imbalan').length, 1);
+
+    const out = formatTaxInterestRates(snap, 20_000_000, 3);
+    assert.match(out, /1\.05%\/month/);
+    assert.match(out, /630\.000/);
+
+    const capped = formatTaxInterestRates(snap, 10_000_000, 30);
+    assert.match(capped, /capped at \*\*24 months\*\*/);
   });
 });

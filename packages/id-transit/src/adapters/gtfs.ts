@@ -1,8 +1,8 @@
 import { DEFAULT_USER_AGENT, fetchWithRetry, TtlCache } from '@kentandrian/mcp-core';
 import { strFromU8, unzipSync } from 'fflate';
-import { scoreStationList } from '../stations.js';
-import type { Departure, DepartureResult, OperatorId, OperatorInfo, Station } from '../types.js';
-import { computeDurationMin } from './kci-airport.js';
+import { scoreStationList } from '../stations.ts';
+import type { Departure, DepartureResult, OperatorId, OperatorInfo, Station } from '../types.ts';
+import { computeDurationMin } from './kci-airport.ts';
 
 const feedCache = new TtlCache(6 * 60 * 60_000, 16);
 

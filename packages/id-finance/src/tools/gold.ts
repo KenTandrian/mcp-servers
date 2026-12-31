@@ -1,7 +1,7 @@
 import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { fetchJson, financeCache } from '../api.js';
+import { fetchJson, financeCache } from '../api.ts';
 
 const PEGADAIAN_GOLD_URL = 'https://sahabat.pegadaian.co.id/gold/prices/savings';
 

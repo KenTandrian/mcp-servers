@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatCategoryTree } from '../src/tools/category.js';
-import { buildFilterSortParams, formatFiltersAndSorts } from '../src/tools/filters.js';
-import { formatProductRatingSummary, formatProductReviews } from '../src/tools/reviews.js';
-import { formatShopInfo, formatShopProducts } from '../src/tools/shop.js';
+import { formatCategoryTree } from '../src/tools/category.ts';
+import { buildFilterSortParams, formatFiltersAndSorts } from '../src/tools/filters.ts';
+import { formatProductRatingSummary, formatProductReviews } from '../src/tools/reviews.ts';
+import { formatShopInfo, formatShopProducts } from '../src/tools/shop.ts';
 
 describe('tokopedia tool formatters', () => {
   it('builds filter sort params and formats filters/sorts', () => {

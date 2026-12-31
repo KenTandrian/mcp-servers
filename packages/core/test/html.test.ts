@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { htmlToText, parseHtml } from '../src/html.js';
+import { htmlToText, parseHtml } from '../src/html.ts';
 
 describe('html helpers', () => {
   it('parses HTML and supports CSS selectors and attributes', () => {

@@ -1,4 +1,4 @@
-import { HttpError } from './http.js';
+import { HttpError } from './http.ts';
 
 export interface McpToolResult {
   [key: string]: unknown;

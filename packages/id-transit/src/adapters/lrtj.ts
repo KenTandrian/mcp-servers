@@ -1,6 +1,6 @@
 import { DEFAULT_USER_AGENT, fetchWithRetry, parseHtml, TtlCache } from '@kentandrian/mcp-core';
-import { OPERATORS } from '../stations.js';
-import type { Departure, DepartureResult, Station } from '../types.js';
+import { OPERATORS } from '../stations.ts';
+import type { Departure, DepartureResult, Station } from '../types.ts';
 
 const LRTJ_SCHEDULE_URL = 'https://www.lrtjakarta.co.id/jadwal.html';
 const lrtjCache = new TtlCache(15 * 60_000);

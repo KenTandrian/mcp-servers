@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatBiKurs, isBiKursXml, parseBiKursXml } from '../src/tools/bi-kurs.js';
-import { formatBiRate, isBiRatePage, parseBiRateHtml } from '../src/tools/bi-rate.js';
+import { formatBiKurs, isBiKursXml, parseBiKursXml } from '../src/tools/bi-kurs.ts';
+import { formatBiRate, isBiRatePage, parseBiRateHtml } from '../src/tools/bi-rate.ts';
 import {
   formatCryptoComparison,
   formatCryptoPrices,
   normalizeIndodaxTickers,
   normalizePintuPrices,
-} from '../src/tools/crypto.js';
-import { formatGoldPrice } from '../src/tools/gold.js';
+} from '../src/tools/crypto.ts';
+import { formatGoldPrice } from '../src/tools/gold.ts';
 
 describe('id-finance parsers and formatters', () => {
   it('parses Bank Indonesia XML and formats exchange rate summary', () => {

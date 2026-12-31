@@ -1,6 +1,6 @@
 import { DEFAULT_USER_AGENT, fetchWithRetry, TtlCache } from '@kentandrian/mcp-core';
-import { OPERATORS } from '../stations.js';
-import type { Departure, DepartureResult, FareOption, Station } from '../types.js';
+import { OPERATORS } from '../stations.ts';
+import type { Departure, DepartureResult, FareOption, Station } from '../types.ts';
 
 const KCIC_QUERY_URL = 'https://ticket.kcic.co.id/ticket/ticketCache/query';
 const departureCache = new TtlCache(60_000);

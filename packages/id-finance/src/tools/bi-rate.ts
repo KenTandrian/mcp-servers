@@ -1,7 +1,7 @@
 import { parseHtml, textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { fetchText, financeCache } from '../api.js';
+import { fetchText, financeCache } from '../api.ts';
 
 const BI_RATE_URL = 'https://www.bi.go.id/id/statistik/indikator/bi-rate.aspx';
 

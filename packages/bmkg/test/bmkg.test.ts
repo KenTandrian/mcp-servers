@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { resolveCityAdm4 } from '../src/data/cities.js';
-import { formatEarthquake } from '../src/tools/earthquake.js';
-import { formatWeatherWarnings, parseNowcastRss } from '../src/tools/warnings.js';
-import { formatWeatherForecast } from '../src/tools/weather.js';
-import { buildWilayahUrl, formatRegionList } from '../src/tools/wilayah.js';
+import { resolveCityAdm4 } from '../src/data/cities.ts';
+import { formatEarthquake } from '../src/tools/earthquake.ts';
+import { formatWeatherWarnings, parseNowcastRss } from '../src/tools/warnings.ts';
+import { formatWeatherForecast } from '../src/tools/weather.ts';
+import { buildWilayahUrl, formatRegionList } from '../src/tools/wilayah.ts';
 
 describe('bmkg formatters and helpers', () => {
   it('formats earthquake alerts with shakemap and felt report', () => {

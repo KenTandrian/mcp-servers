@@ -12,6 +12,7 @@
     "sourceMap": true,
     "resolveJsonModule": true,
     "erasableSyntaxOnly": true,
+    "rewriteRelativeImportExtensions": true,
     "verbatimModuleSyntax": true,
     "types": ["node"]
   }

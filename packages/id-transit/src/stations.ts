@@ -1,4 +1,4 @@
-import type { OperatorId, OperatorInfo, Station } from './types.js';
+import type { OperatorId, OperatorInfo, Station } from './types.ts';
 
 export const OPERATORS: Record<OperatorId, OperatorInfo> = {
   basoetta: {

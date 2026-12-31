@@ -1,7 +1,7 @@
 import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { gqlRequest, tokopediaCache } from '../gql.js';
+import { gqlRequest, tokopediaCache } from '../gql.ts';
 
 const SHOP_INFO_QUERY = `query ShopInfoCore($id: Int!, $domain: String) {
   shopInfoByID(input: {shopIDs: [$id], fields: ["active_product", "allow_manage_all", "assets", "core", "closed_info", "create_info", "favorite", "location", "status", "is_open", "other-goldos", "shipment", "shopstats", "shop-snippet", "other-shiploc", "shopHomeType", "goapotik", "fs_type"], domain: $domain, source: "shoppage"}) {

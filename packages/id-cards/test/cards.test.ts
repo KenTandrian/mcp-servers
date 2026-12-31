@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compareCardsForSpend } from '../src/calculator.js';
-import { CARDS, findCards } from '../src/data/cards.js';
-import { parseLatestBiMidRate } from '../src/fx.js';
+import { compareCardsForSpend } from '../src/calculator.ts';
+import { CARDS, findCards } from '../src/data/cards.ts';
+import { parseLatestBiMidRate } from '../src/fx.ts';
 import {
   interleavePromos,
   parseBcaPromos,
   parseCimbPromos,
   parseMandiriPromos,
-} from '../src/promos/index.js';
+} from '../src/promos/index.ts';
 
 describe('id-cards dataset & search', () => {
   it('contains both credit and debit cards with verification metadata', () => {

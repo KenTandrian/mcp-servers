@@ -6,7 +6,7 @@ import {
   parseCsv,
   parseGtfsFeed,
   queryGtfsDepartures,
-} from '../src/adapters/gtfs.js';
+} from '../src/adapters/gtfs.ts';
 
 function buildMinimalZip(
   entries: Array<{ name: string; content: string; deflate?: boolean }>,

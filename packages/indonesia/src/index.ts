@@ -1,6 +1,6 @@
-import { createIndonesiaHttpServer } from './http.js';
+import { createIndonesiaHttpServer } from './http.ts';
 
-export { createIndonesiaHttpServer } from './http.js';
+export { createIndonesiaHttpServer } from './http.ts';
 export {
   ALL_MODULES,
   createIndonesiaMcpServer,
@@ -8,8 +8,8 @@ export {
   INDONESIA_MCP_VERSION,
   type ModuleId,
   parseModules,
-} from './server.js';
-export { handleHealthRequest, handleMcpRequest } from './web.js';
+} from './server.ts';
+export { handleHealthRequest, handleMcpRequest } from './web.ts';
 
 const server = createIndonesiaHttpServer();
 

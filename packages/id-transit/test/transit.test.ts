@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { computeDurationMin, formatHhmm, parseRscPayload } from '../src/adapters/kci-airport.js';
-import { extractLrtjStations } from '../src/adapters/lrtj.js';
-import { isWeekendJakarta, parseSemicolonTimes } from '../src/adapters/mrtj.js';
-import { isRailinkBookingWindowClosed, parseRailinkDepartures } from '../src/adapters/railink.js';
-import { parseWhooshTravelMinutes } from '../src/adapters/whoosh.js';
-import { findStationExactOrBest, OPERATORS, resolveStations } from '../src/stations.js';
+import { computeDurationMin, formatHhmm, parseRscPayload } from '../src/adapters/kci-airport.ts';
+import { extractLrtjStations } from '../src/adapters/lrtj.ts';
+import { isWeekendJakarta, parseSemicolonTimes } from '../src/adapters/mrtj.ts';
+import { isRailinkBookingWindowClosed, parseRailinkDepartures } from '../src/adapters/railink.ts';
+import { parseWhooshTravelMinutes } from '../src/adapters/whoosh.ts';
+import { findStationExactOrBest, OPERATORS, resolveStations } from '../src/stations.ts';
 import {
   formatDepartureResult,
   getCorridorIntermediateStops,
   nowTimeJakarta,
   resolveEffectiveAfterTime,
-} from '../src/tools/index.js';
+} from '../src/tools/index.ts';
 
 describe('stations resolver', () => {
   it('resolves human aliases for Basoetta stations', () => {

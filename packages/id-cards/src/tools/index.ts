@@ -6,11 +6,11 @@ import {
   DEFAULT_MILE_VALUE_IDR,
   resolveEarnSchedule,
   todayJakarta,
-} from '../calculator.js';
-import { CARDS, findCards } from '../data/cards.js';
-import { resolveFxRateToIdr } from '../fx.js';
-import { searchBankPromos } from '../promos/index.js';
-import type { CardProfile, EarnRateSpec } from '../types.js';
+} from '../calculator.ts';
+import { CARDS, findCards } from '../data/cards.ts';
+import { resolveFxRateToIdr } from '../fx.ts';
+import { searchBankPromos } from '../promos/index.ts';
+import type { CardProfile, EarnRateSpec } from '../types.ts';
 
 const SPEND_CATEGORIES = [
   'general',

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { TtlCache } from '../src/cache.js';
+import { TtlCache } from '../src/cache.ts';
 
 describe('TtlCache', () => {
   it('builds deterministic keys with undefined normalized to empty string', () => {

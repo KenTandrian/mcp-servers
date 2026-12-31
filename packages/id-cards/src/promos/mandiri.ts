@@ -1,5 +1,5 @@
 import { DEFAULT_USER_AGENT, fetchWithRetry, parseHtml, TtlCache } from '@kentandrian/mcp-core';
-import type { BankPromo } from '../types.js';
+import type { BankPromo } from '../types.ts';
 
 const cache = new TtlCache(15 * 60_000, 4);
 

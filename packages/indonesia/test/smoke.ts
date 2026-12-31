@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { createIndonesiaHttpServer } from '../src/http.js';
+import { createIndonesiaHttpServer } from '../src/http.ts';
 
 function getText(result: Awaited<ReturnType<Client['callTool']>>): string {
   assert.notEqual(result.isError, true, `Unexpected tool error: ${JSON.stringify(result)}`);

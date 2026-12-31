@@ -1,7 +1,7 @@
 import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { fetchJson, financeCache } from '../api.js';
+import { fetchJson, financeCache } from '../api.ts';
 
 const INDODAX_SUMMARIES_URL = 'https://indodax.com/api/summaries';
 const PINTU_RATES_URL = 'https://api.pintu.co.id/v2/trade/price-changes';

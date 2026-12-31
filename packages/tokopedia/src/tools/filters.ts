@@ -1,7 +1,7 @@
 import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { gqlRequest, tokopediaCache } from '../gql.js';
+import { gqlRequest, tokopediaCache } from '../gql.ts';
 
 const FILTER_SORT_QUERY = `
 query FilterSortProductQuery($params: String!) {

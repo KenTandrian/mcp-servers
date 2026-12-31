@@ -1,14 +1,14 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { renderLandingHtml } from './landing.js';
-import { OG_IMAGE_PNG } from './og-image.js';
-import { checkRateLimit, rateLimitHeaders } from './rate-limit.js';
+import { renderLandingHtml } from './landing.ts';
+import { OG_IMAGE_PNG } from './og-image.ts';
+import { checkRateLimit, rateLimitHeaders } from './rate-limit.ts';
 import {
   ALL_MODULES,
   createIndonesiaMcpServer,
   DEFAULT_REMOTE_MODULES,
   INDONESIA_MCP_VERSION,
   parseModules,
-} from './server.js';
+} from './server.ts';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',

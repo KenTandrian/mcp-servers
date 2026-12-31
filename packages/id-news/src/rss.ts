@@ -5,7 +5,7 @@ import {
   parseXml,
   TtlCache,
 } from '@kentandrian/mcp-core';
-import type { FeedDefinition, NewsCategory, NewsSource } from './feeds.js';
+import type { FeedDefinition, NewsCategory, NewsSource } from './feeds.ts';
 
 export const newsCache = new TtlCache(5 * 60 * 1000, 64);
 

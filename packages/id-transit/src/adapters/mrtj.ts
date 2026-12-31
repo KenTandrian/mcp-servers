@@ -1,6 +1,6 @@
 import { DEFAULT_USER_AGENT, fetchWithRetry, TtlCache } from '@kentandrian/mcp-core';
-import { OPERATORS } from '../stations.js';
-import type { Departure, DepartureResult, Station } from '../types.js';
+import { OPERATORS } from '../stations.ts';
+import type { Departure, DepartureResult, Station } from '../types.ts';
 
 const MRTJ_STATIONS_URL =
   'https://beweb-dev.jakartamrt.co.id/middleware/api/datum?filters[field][slug]=stasiun&locale=id';

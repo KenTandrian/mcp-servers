@@ -1,4 +1,4 @@
-import type { CardProfile } from '../types.js';
+import type { CardProfile } from '../types.ts';
 import {
   BCA_VISA_MC_EXCLUSIONS,
   CIMB_NIAGA_EXCLUSIONS,
@@ -9,7 +9,7 @@ import {
   TAX_GOVT_EXCLUSION,
   UOB_EXCLUSIONS,
   UTILITIES_EXCLUSION,
-} from './exclusions.js';
+} from './exclusions.ts';
 
 const VERIFIED_DATE = '2026-12-25';
 

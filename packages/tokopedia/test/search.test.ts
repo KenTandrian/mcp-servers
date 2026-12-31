@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildSearchParams, formatSearchResults } from '../src/tools/search.js';
+import { buildSearchParams, formatSearchResults } from '../src/tools/search.ts';
 
 describe('search parameter builder and formatter', () => {
   it('builds URLSearchParams with pagination, price bounds, categoryId, and filters', () => {

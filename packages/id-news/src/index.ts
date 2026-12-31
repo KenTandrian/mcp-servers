@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { registerNewsTools } from './tools/news.js';
+import { registerNewsTools } from './tools/news.ts';
 
 const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
 

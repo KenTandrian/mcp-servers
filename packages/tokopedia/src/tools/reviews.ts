@@ -1,7 +1,7 @@
 import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { gqlRequest, tokopediaCache } from '../gql.js';
+import { gqlRequest, tokopediaCache } from '../gql.ts';
 
 const REVIEW_LIST_QUERY = `query productReviewList($productID: String!, $page: Int!, $limit: Int!, $sortBy: String, $filterBy: String) {
   productrevGetProductReviewList(productID: $productID, page: $page, limit: $limit, sortBy: $sortBy, filterBy: $filterBy) {

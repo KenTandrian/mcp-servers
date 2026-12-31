@@ -1,5 +1,5 @@
-import { LANDING_CSS } from './landing-css.js';
-import { INDONESIA_MCP_VERSION } from './server.js';
+import { LANDING_CSS } from './landing-css.ts';
+import { INDONESIA_MCP_VERSION } from './server.ts';
 
 function escapeHtml(value: string): string {
   return value

@@ -1,8 +1,8 @@
 import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { NEWS_FEEDS, type NewsCategory, type NewsSource, selectFeeds } from '../feeds.js';
-import { fetchFeed, type NewsArticle } from '../rss.js';
+import { NEWS_FEEDS, type NewsCategory, type NewsSource, selectFeeds } from '../feeds.ts';
+import { fetchFeed, type NewsArticle } from '../rss.ts';
 
 function truncateSummary(text: string, maxLen = 220): string {
   if (text.length <= maxLen) return text;

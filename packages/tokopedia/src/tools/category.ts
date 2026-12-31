@@ -1,13 +1,13 @@
 import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { gqlRequest, tokopediaCache } from '../gql.js';
+import { gqlRequest, tokopediaCache } from '../gql.ts';
 import {
   buildSearchParams,
   formatSearchResults,
   SEARCH_QUERY,
   type SearchResponse,
-} from './search.js';
+} from './search.ts';
 
 const CATEGORY_ALL_LIST_QUERY = `query categoryAllList($categoryID: Int, $type: String) {
   CategoryAllList: categoryAllList(categoryID: $categoryID, type: $type) {

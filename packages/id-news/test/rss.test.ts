@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { selectFeeds } from '../src/feeds.js';
-import { parseRssItems } from '../src/rss.js';
-import { filterArticlesByKeyword, formatNewsDigest } from '../src/tools/news.js';
+import { selectFeeds } from '../src/feeds.ts';
+import { parseRssItems } from '../src/rss.ts';
+import { filterArticlesByKeyword, formatNewsDigest } from '../src/tools/news.ts';
 
 describe('id-news RSS parser and formatters', () => {
   it('selects feeds by source and category', () => {

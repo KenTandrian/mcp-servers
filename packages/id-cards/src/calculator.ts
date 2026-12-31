@@ -1,4 +1,4 @@
-import { CARDS, findCards } from './data/cards.js';
+import { CARDS, findCards } from './data/cards.ts';
 import type {
   CardProfile,
   CardType,
@@ -7,7 +7,7 @@ import type {
   RewardValuation,
   SpendCategory,
   SpendComparisonRow,
-} from './types.js';
+} from './types.ts';
 
 /** Default approximate mid-market IDR reference rates when caller omits fxRateToIdr. */
 export const DEFAULT_FX_TO_IDR: Record<string, number> = {

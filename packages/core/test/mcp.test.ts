@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { HttpError } from '../src/http.js';
-import { textResult, withErrorHandling } from '../src/mcp.js';
+import { HttpError } from '../src/http.ts';
+import { textResult, withErrorHandling } from '../src/mcp.ts';
 
 describe('mcp helpers', () => {
   it('wraps text in MCP content structure', () => {

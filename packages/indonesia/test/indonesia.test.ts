@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { checkMemoryRateLimit } from '../src/rate-limit.js';
-import { ALL_MODULES, DEFAULT_REMOTE_MODULES, parseModules } from '../src/server.js';
-import { handleHealthRequest, handleMcpRequest } from '../src/web.js';
+import { checkMemoryRateLimit } from '../src/rate-limit.ts';
+import { ALL_MODULES, DEFAULT_REMOTE_MODULES, parseModules } from '../src/server.ts';
+import { handleHealthRequest, handleMcpRequest } from '../src/web.ts';
 
 describe('parseModules', () => {
   it('defaults to all modules when omitted or empty', () => {

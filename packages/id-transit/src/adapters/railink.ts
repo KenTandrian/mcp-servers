@@ -1,7 +1,7 @@
 import { DEFAULT_USER_AGENT, fetchWithRetry, TtlCache } from '@kentandrian/mcp-core';
-import { OPERATORS } from '../stations.js';
-import type { Departure, DepartureResult, Station } from '../types.js';
-import { computeDurationMin, formatHhmm } from './kci-airport.js';
+import { OPERATORS } from '../stations.ts';
+import type { Departure, DepartureResult, Station } from '../types.ts';
+import { computeDurationMin, formatHhmm } from './kci-airport.ts';
 
 const RAILINK_SCHEDULE_URL =
   'https://reservationsvc.railink.co.id/api/service/artsmidapp/middleware/schedule/arts_getschedule_ibook_queue';

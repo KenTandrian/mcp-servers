@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { isValidXml, parseXml } from '../src/xml.js';
+import { isValidXml, parseXml } from '../src/xml.ts';
 
 describe('xml helpers', () => {
   it('validates well-formed XML and rejects HTML WAF pages', () => {

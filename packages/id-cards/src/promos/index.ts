@@ -1,7 +1,7 @@
-import type { BankPromo, PromoBank, PromoCategory } from '../types.js';
-import { fetchBcaPromos, parseBcaPromos } from './bca.js';
-import { fetchCimbPromos, parseCimbPromos } from './cimb.js';
-import { fetchMandiriPromos, parseMandiriPromos } from './mandiri.js';
+import type { BankPromo, PromoBank, PromoCategory } from '../types.ts';
+import { fetchBcaPromos, parseBcaPromos } from './bca.ts';
+import { fetchCimbPromos, parseCimbPromos } from './cimb.ts';
+import { fetchMandiriPromos, parseMandiriPromos } from './mandiri.ts';
 
 export { parseBcaPromos, parseCimbPromos, parseMandiriPromos };
 

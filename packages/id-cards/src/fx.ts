@@ -5,7 +5,7 @@ import {
   parseXml,
   TtlCache,
 } from '@kentandrian/mcp-core';
-import { DEFAULT_FX_TO_IDR } from './calculator.js';
+import { DEFAULT_FX_TO_IDR } from './calculator.ts';
 
 const BI_KURS_URL = 'https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursLokal3';
 const fxCache = new TtlCache(30 * 60_000, 32);

@@ -1,7 +1,7 @@
 import { htmlToText, parseXml, textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { bmkgCache, fetchText } from '../api.js';
+import { bmkgCache, fetchText } from '../api.ts';
 
 const BMKG_NOWCAST_RSS_URL = 'https://www.bmkg.go.id/alerts/nowcast/id';
 

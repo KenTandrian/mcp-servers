@@ -6,12 +6,12 @@ import {
   getGtfsDeparturesByQuery,
   loadGtfsFeed,
   resolveGtfsStations,
-} from '../adapters/gtfs.js';
-import { getKciAirportDepartures } from '../adapters/kci-airport.js';
-import { getLrtjDepartures } from '../adapters/lrtj.js';
-import { getMrtjDepartures } from '../adapters/mrtj.js';
-import { getKualanamuDepartures } from '../adapters/railink.js';
-import { getWhooshDepartures } from '../adapters/whoosh.js';
+} from '../adapters/gtfs.ts';
+import { getKciAirportDepartures } from '../adapters/kci-airport.ts';
+import { getLrtjDepartures } from '../adapters/lrtj.ts';
+import { getMrtjDepartures } from '../adapters/mrtj.ts';
+import { getKualanamuDepartures } from '../adapters/railink.ts';
+import { getWhooshDepartures } from '../adapters/whoosh.ts';
 import {
   findStationExactOrBest,
   KRL_STATION_ALIASES,
@@ -19,8 +19,8 @@ import {
   OPERATORS,
   resolveStations,
   STATIONS,
-} from '../stations.js';
-import type { DepartureResult, OperatorId, Station } from '../types.js';
+} from '../stations.ts';
+import type { DepartureResult, OperatorId, Station } from '../types.ts';
 
 const LRT_JABODEBEK_GTFS_URL = 'https://files.mobilitydatabase.org/mdb-3693/latest.zip';
 const KRL_JABODETABEK_GTFS_URL = 'https://modahub.petakpeta.com/gtfs/krl-jabodetabek.zip';

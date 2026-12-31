@@ -1,7 +1,7 @@
 import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { bmkgCache, fetchJson } from '../api.js';
+import { bmkgCache, fetchJson } from '../api.ts';
 
 const BMKG_TEWS_BASE = 'https://data.bmkg.go.id/DataMKG/TEWS';
 

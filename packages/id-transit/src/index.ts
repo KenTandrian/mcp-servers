@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { registerIdTransitTools } from './tools/index.js';
+import { registerIdTransitTools } from './tools/index.ts';
 
 const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
 

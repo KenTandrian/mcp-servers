@@ -1,6 +1,6 @@
 import { DEFAULT_USER_AGENT, fetchWithRetry, TtlCache } from '@kentandrian/mcp-core';
-import { OPERATORS } from '../stations.js';
-import type { Departure, DepartureResult, Station } from '../types.js';
+import { OPERATORS } from '../stations.ts';
+import type { Departure, DepartureResult, Station } from '../types.ts';
 
 const KCI_BASE_URL = 'https://airport-train.kci.id';
 const DEFAULT_ACTION_ID = '60d6cc16a3fdc004a61f55aa16c450f80f968c4e7e';

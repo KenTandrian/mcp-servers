@@ -1,7 +1,7 @@
 import { textResult, withErrorHandling } from '@kentandrian/mcp-core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { bmkgCache, fetchJson } from '../api.js';
+import { bmkgCache, fetchJson } from '../api.ts';
 
 const WILAYAH_BASE = 'https://wilayah.id/api';
 

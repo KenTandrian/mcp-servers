@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { createIndonesiaMcpServer, parseModules } from './server.js';
+import { createIndonesiaMcpServer, parseModules } from './server.ts';
 
 function getModulesFromArgs(): string | undefined {
   const arg = process.argv.find((a) => a.startsWith('--modules='));

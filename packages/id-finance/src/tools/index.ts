@@ -1,8 +1,8 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerBiKursTools } from './bi-kurs.js';
-import { registerBiRateTools } from './bi-rate.js';
-import { registerCryptoTools } from './crypto.js';
-import { registerGoldTools } from './gold.js';
+import { registerBiKursTools } from './bi-kurs.ts';
+import { registerBiRateTools } from './bi-rate.ts';
+import { registerCryptoTools } from './crypto.ts';
+import { registerGoldTools } from './gold.ts';
 
 export function registerIdFinanceTools(server: McpServer): void {
   registerBiKursTools(server);

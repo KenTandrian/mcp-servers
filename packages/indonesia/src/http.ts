@@ -6,7 +6,7 @@ import {
   handleHealthRequest,
   handleMcpRequest,
   handleOgImageRequest,
-} from './web.js';
+} from './web.ts';
 
 async function toWebRequest(req: IncomingMessage): Promise<Request> {
   const host = req.headers.host ?? '127.0.0.1';

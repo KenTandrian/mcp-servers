@@ -1,4 +1,4 @@
-import type { EarnExclusionRule } from '../types.js';
+import type { EarnExclusionRule } from '../types.ts';
 
 const BCA_EXCLUSION_URL = 'https://www.bca.co.id/id/Individu/produk/kartu-kredit';
 

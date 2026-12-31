@@ -73,7 +73,7 @@ export function formatNewsDigest(title: string, articles: NewsArticle[], limit: 
 export function registerNewsTools(server: McpServer): void {
   server.tool(
     'list_news_sources',
-    'List supported Indonesian news outlets and categories available in @kentandrian/id-news-mcp.',
+    'List supported Indonesian news outlets (CNBC Indonesia, Antara News, Tempo) and their available RSS categories (`general`, `business`, `tech`). Use this to discover valid `source` and `category` values; call `get_latest_news` or `search_news` directly if you already know the filter.',
     {},
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     async () =>
@@ -88,23 +88,27 @@ export function registerNewsTools(server: McpServer): void {
 
   server.tool(
     'get_latest_news',
-    'Get the latest Indonesian news digest from CNBC Indonesia, Antara News, and Tempo across general, business, or tech categories.',
+    'Get a deduplicated digest of the latest Indonesian news headlines from CNBC Indonesia, Antara News, and Tempo, sorted newest-first. Returns article title, outlet, category, publication date, short summary, and URL. Use this for general news browsing; use `search_news` to find articles on a specific topic or entity.',
     {
       source: z
         .enum(['cnbc', 'antara', 'tempo'])
         .optional()
-        .describe('Optional outlet filter: "cnbc", "antara", or "tempo"'),
+        .describe(
+          'Optional outlet filter: "cnbc" (CNBC Indonesia), "antara" (Antara News), or "tempo" (Tempo). Omit to combine all three.',
+        ),
       category: z
         .enum(['general', 'business', 'tech'])
         .optional()
-        .describe('Optional category filter: "general", "business", or "tech"'),
+        .describe(
+          'Optional category filter: "general", "business", or "tech". Omit to combine all categories.',
+        ),
       limit: z
         .number()
         .int()
         .min(1)
         .max(30)
         .default(15)
-        .describe('Maximum number of articles to return, 1-30 (default: 15)'),
+        .describe('Maximum number of articles to return, 1–30 (default: 15).'),
     },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ source, category, limit }) =>
@@ -119,24 +123,33 @@ export function registerNewsTools(server: McpServer): void {
 
   server.tool(
     'search_news',
-    'Search recent Indonesian news headlines and summaries across CNBC Indonesia, Antara News, and Tempo by keyword.',
+    'Search recent Indonesian news RSS headlines and summaries across CNBC Indonesia, Antara News, and Tempo by case-insensitive keyword. Returns matching article titles, outlet, publication date, summary, and URL (recent feed window only, not a full historical archive). Use `get_latest_news` instead when browsing without a keyword.',
     {
-      query: z.string().min(1).describe('Keyword to search for in article titles and summaries'),
+      query: z
+        .string()
+        .min(1)
+        .describe(
+          'Case-insensitive keyword or phrase to match in article titles and summaries (e.g. "BI-Rate", "rupiah", "IHSG", "Whoosh").',
+        ),
       source: z
         .enum(['cnbc', 'antara', 'tempo'])
         .optional()
-        .describe('Optional outlet filter: "cnbc", "antara", or "tempo"'),
+        .describe(
+          'Optional outlet filter: "cnbc", "antara", or "tempo". Omit to search all three.',
+        ),
       category: z
         .enum(['general', 'business', 'tech'])
         .optional()
-        .describe('Optional category filter: "general", "business", or "tech"'),
+        .describe(
+          'Optional category filter: "general", "business", or "tech". Omit to search all categories.',
+        ),
       limit: z
         .number()
         .int()
         .min(1)
         .max(30)
         .default(15)
-        .describe('Maximum number of matching articles to return, 1-30 (default: 15)'),
+        .describe('Maximum number of matching articles to return, 1–30 (default: 15).'),
     },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ query, source, category, limit }) =>

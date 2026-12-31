@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { formatCategoryTree } from '../src/tools/category.ts';
 import { buildFilterSortParams, formatFiltersAndSorts } from '../src/tools/filters.ts';
@@ -162,5 +163,33 @@ describe('tokopedia tool formatters', () => {
     assert.match(tree, /- \*\*Elektronik\*\* \(ID: 10\)/);
     assert.match(tree, / {2}- Audio \(ID: 101\)/);
     assert.doesNotMatch(tree, /Headphone/);
+  });
+
+  it('keeps plugins/tokopedia Agent Plugin manifests and skill valid and version-synced', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+      version: string;
+    };
+    const plugin = JSON.parse(
+      readFileSync(new URL('../../../plugins/tokopedia/plugin.json', import.meta.url), 'utf8'),
+    ) as Record<string, unknown>;
+    const mcp = JSON.parse(
+      readFileSync(new URL('../../../plugins/tokopedia/mcp.json', import.meta.url), 'utf8'),
+    ) as {
+      $schema: string;
+      mcpServers: Record<string, { type: string; command?: string; args?: string[] }>;
+    };
+    const skill = readFileSync(
+      new URL('../../../plugins/tokopedia/skills/tokopedia-shopping/SKILL.md', import.meta.url),
+      'utf8',
+    );
+
+    assert.equal(plugin.$schema, 'https://agent-plugins.org/schemas/1.1.0/plugin.schema.json');
+    assert.equal(plugin.name, 'tokopedia');
+    assert.equal(plugin.version, pkg.version);
+    assert.equal(mcp.$schema, 'https://agent-plugins.org/schemas/1.1.0/mcp.schema.json');
+    assert.equal(mcp.mcpServers.tokopedia?.type, 'stdio');
+    assert.equal(mcp.mcpServers.tokopedia?.command, 'npx');
+    assert.deepEqual(mcp.mcpServers.tokopedia?.args, ['-y', '@kentandrian/tokopedia-mcp']);
+    assert.match(skill, /^---\nname: tokopedia-shopping\ndescription:/);
   });
 });

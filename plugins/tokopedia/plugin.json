@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "tokopedia",
+  "displayName": "Tokopedia (Unofficial)",
+  "version": "0.1.3",
+  "description": "Unofficial Tokopedia product search, shop catalogs, ratings, and customer reviews over local stdio, bundled with a product-vetting shopping skill.",
+  "author": {
+    "name": "Kenrick Tandrian",
+    "url": "https://github.com/KenTandrian"
+  },
+  "homepage": "https://github.com/KenTandrian/mcp-servers/tree/main/packages/tokopedia#readme",
+  "repository": "https://github.com/KenTandrian/mcp-servers",
+  "license": "MIT",
+  "keywords": [
+    "tokopedia",
+    "indonesia",
+    "ecommerce",
+    "shopping",
+    "mcp",
+    "product-search",
+    "reviews"
+  ]
+}

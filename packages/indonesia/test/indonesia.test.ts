@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { checkMemoryRateLimit } from '../src/rate-limit.ts';
-import { ALL_MODULES, DEFAULT_REMOTE_MODULES, parseModules } from '../src/server.ts';
+import {
+  ALL_MODULES,
+  DEFAULT_REMOTE_MODULES,
+  INDONESIA_MCP_VERSION,
+  parseModules,
+} from '../src/server.ts';
 import { handleHealthRequest, handleMcpRequest } from '../src/web.ts';
 
 describe('parseModules', () => {
@@ -21,6 +27,13 @@ describe('parseModules', () => {
 });
 
 describe('handleHealthRequest', () => {
+  it('keeps INDONESIA_MCP_VERSION in sync with package.json', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+      version: string;
+    };
+    assert.equal(INDONESIA_MCP_VERSION, pkg.version);
+  });
+
   it('returns status JSON on /health with /mcp endpoint and modules list', async () => {
     const res = handleHealthRequest(new Request('https://id.kentandrian.com/health'));
     assert.equal(res.status, 200);

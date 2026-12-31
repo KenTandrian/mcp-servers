@@ -2,13 +2,14 @@ export const DEFAULT_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 
 export class HttpError extends Error {
-  constructor(
-    message: string,
-    public readonly statusCode?: number,
-    public readonly endpoint?: string,
-  ) {
+  readonly statusCode?: number;
+  readonly endpoint?: string;
+
+  constructor(message: string, statusCode?: number, endpoint?: string) {
     super(message);
     this.name = 'HttpError';
+    this.statusCode = statusCode;
+    this.endpoint = endpoint;
   }
 }
 

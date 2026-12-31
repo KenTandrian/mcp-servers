@@ -8,11 +8,13 @@ interface CacheEntry<T> {
  */
 export class TtlCache {
   private readonly store = new Map<string, CacheEntry<unknown>>();
+  private readonly defaultTtlMs: number;
+  private readonly maxEntries: number;
 
-  constructor(
-    private readonly defaultTtlMs = 5 * 60 * 1000,
-    private readonly maxEntries = 256,
-  ) {}
+  constructor(defaultTtlMs = 5 * 60 * 1000, maxEntries = 256) {
+    this.defaultTtlMs = defaultTtlMs;
+    this.maxEntries = maxEntries;
+  }
 
   key(namespace: string, ...parts: unknown[]): string {
     return `${namespace}:${parts.map((p) => (p === undefined ? '' : String(p))).join('|')}`;

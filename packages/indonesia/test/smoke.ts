@@ -11,14 +11,22 @@ function getText(result: Awaited<ReturnType<Client['callTool']>>): string {
   return content[0].text;
 }
 
-function tomorrowJakarta(): string {
-  const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+function jakartaDateOffset(days: number): string {
+  const d = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Jakarta',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(d);
+}
+
+function todayJakarta(): string {
+  return jakartaDateOffset(0);
+}
+
+function tomorrowJakarta(): string {
+  return jakartaDateOffset(1);
 }
 
 async function runSuite(baseUrl: string): Promise<void> {
@@ -77,12 +85,32 @@ async function runSuite(baseUrl: string): Promise<void> {
     console.log('id_transit_get_departures (basoetta) over HTTP OK');
 
     if (process.env.MCP_URL) {
-      const kualanamu = getText(
-        await fullClient.callTool({
+      let kualanamuRes = await fullClient.callTool({
+        name: 'id_transit_get_departures',
+        arguments: { operator: 'kualanamu', origin: 'Medan', destination: 'KNO', date, limit: 2 },
+      });
+      const kualanamuErr =
+        kualanamuRes.isError === true
+          ? ((kualanamuRes.content as Array<{ text?: string }>)[0]?.text ?? '')
+          : '';
+      if (/status 10:/i.test(kualanamuErr)) {
+        const today = todayJakarta();
+        console.warn(
+          `Railink has not published ${date} yet (status 10); retrying kualanamu with today (${today})`,
+        );
+        kualanamuRes = await fullClient.callTool({
           name: 'id_transit_get_departures',
-          arguments: { operator: 'kualanamu', origin: 'Medan', destination: 'KNO', date, limit: 2 },
-        }),
-      );
+          arguments: {
+            operator: 'kualanamu',
+            origin: 'Medan',
+            destination: 'KNO',
+            date: today,
+            all_day: true,
+            limit: 2,
+          },
+        });
+      }
+      const kualanamu = getText(kualanamuRes);
       assert.match(kualanamu, /MDN.*KNM/);
       console.log('id_transit_get_departures (kualanamu) over remote HTTP OK');
 

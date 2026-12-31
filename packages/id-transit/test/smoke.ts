@@ -15,14 +15,22 @@ function getText(result: Awaited<ReturnType<Client['callTool']>>): string {
   return content[0].text;
 }
 
-function tomorrowJakarta(): string {
-  const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+function jakartaDateOffset(days: number): string {
+  const d = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Jakarta',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(d);
+}
+
+function todayJakarta(): string {
+  return jakartaDateOffset(0);
+}
+
+function tomorrowJakarta(): string {
+  return jakartaDateOffset(1);
 }
 
 async function main(): Promise<void> {
@@ -84,20 +92,43 @@ async function main(): Promise<void> {
     assert.match(yia, /YK.*YIA/);
     console.log('yia live OK');
 
-    const kualanamuRes = await client.callTool({
+    let kualanamuRes = await client.callTool({
       name: 'id_transit_get_departures',
       arguments: { operator: 'kualanamu', origin: 'Medan', destination: 'KNO', date, limit: 3 },
     });
-    const kualanamuErrText =
+    let kualanamuErrText =
       kualanamuRes.isError === true
         ? ((kualanamuRes.content as Array<{ text?: string }>)[0]?.text ?? '')
         : '';
+    if (/status 10:/i.test(kualanamuErrText)) {
+      const today = todayJakarta();
+      console.warn(
+        `Railink has not published ${date} yet (status 10); retrying kualanamu with today (${today})`,
+      );
+      kualanamuRes = await client.callTool({
+        name: 'id_transit_get_departures',
+        arguments: {
+          operator: 'kualanamu',
+          origin: 'Medan',
+          destination: 'KNO',
+          date: today,
+          all_day: true,
+          limit: 3,
+        },
+      });
+      kualanamuErrText =
+        kualanamuRes.isError === true
+          ? ((kualanamuRes.content as Array<{ text?: string }>)[0]?.text ?? '')
+          : '';
+    }
     if (process.env.CI === 'true' && /HTTP 403/.test(kualanamuErrText)) {
       console.log('kualanamu skipped on CI runner (HTTP 403 geo-block; verified via smoke-remote)');
     } else {
       const kualanamu = getText(kualanamuRes);
       assert.match(kualanamu, /MDN.*KNM/);
-      assert.match(kualanamu, /seats/);
+      if (!/booking window.*closed/i.test(kualanamu)) {
+        assert.match(kualanamu, /seats/);
+      }
       console.log('kualanamu live OK');
     }
 

@@ -156,7 +156,7 @@ async function fetchBiKursRows(
 export function registerBiKursTools(server: McpServer): void {
   server.tool(
     'get_idr_exchange_rate',
-    'Get official Bank Indonesia (BI) Kurs Transaksi IDR exchange rate (buy, sell, mid) for a foreign currency such as USD, SGD, EUR, JPY, AUD, or CNY.',
+    'Get official Bank Indonesia (BI) daily Kurs Transaksi IDR exchange rate (buy, sell, mid) for commercial/bookkeeping FX (USD, SGD, EUR, JPY, AUD, CNY, etc.). For Indonesian tax/customs rates (Faktur Pajak, Bea Masuk, IMEI), use get_kurs_pajak instead.',
     {
       currency: z
         .string()

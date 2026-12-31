@@ -5,6 +5,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 const EXPECTED_TOOLS = [
   'get_idr_exchange_rate',
   'get_bi_rate',
+  'get_kurs_pajak',
   'get_crypto_prices_idr',
   'compare_crypto_idr',
   'get_gold_price_idr',
@@ -85,6 +86,16 @@ async function main(): Promise<void> {
     assert.match(goldText, /Pegadaian Tabungan Emas Gold Price/);
     assert.match(goldText, /For \*\*2 g\*\*:/);
     console.log('get_gold_price_idr OK');
+
+    const kursPajakText = getText(
+      await client.callTool({
+        name: 'get_kurs_pajak',
+        arguments: { currency: 'USD', amount: 100 },
+      }),
+    );
+    assert.match(kursPajakText, /Kementerian Keuangan Kurs Pajak: \*\*USD\/IDR\*\*/);
+    assert.match(kursPajakText, /Converted \*\*100 USD\*\*:/);
+    console.log('get_kurs_pajak OK');
 
     const biRateResult = await client.callTool({
       name: 'get_bi_rate',

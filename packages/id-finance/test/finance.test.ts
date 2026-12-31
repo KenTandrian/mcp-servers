@@ -9,6 +9,7 @@ import {
   normalizePintuPrices,
 } from '../src/tools/crypto.ts';
 import { formatGoldPrice } from '../src/tools/gold.ts';
+import { formatKursPajak, parseKursPajakHtml } from '../src/tools/kurs-pajak.ts';
 
 describe('id-finance parsers and formatters', () => {
   it('parses Bank Indonesia XML and formats exchange rate summary', () => {
@@ -140,5 +141,29 @@ describe('id-finance parsers and formatters', () => {
       false,
     );
     assert.equal(isBiRatePage('<html><body>Request Rejected</body></html>'), false);
+  });
+
+  it('parses Kemenkeu Kurs Pajak HTML including per-100 JPY conversion', () => {
+    const html = `
+      <p>KMK Nomor 62/MK/EF.2/2026</p>
+      <p>Tanggal berlaku: 30 Desember 2026 - 05 Januari 2027</p>
+      <table>
+        <tr><th>No</th><th>Mata Uang</th><th>Nilai</th><th>Perubahan</th></tr>
+        <tr><td>1</td><td><span class="hidden-xs">Dolar Amerika Serikat (USD)</span><span class="visible-xs-inline">USD</span></td><td>18.436,00</td><td>6,00</td></tr>
+        <tr><td>13</td><td><span class="hidden-xs">Yen Jepang (JPY)</span><span class="visible-xs-inline">JPY</span></td><td>11.394,31</td><td>6,47</td></tr>
+      </table>
+    `;
+
+    const snap = parseKursPajakHtml(html);
+    assert.equal(snap.decree, 'KMK Nomor 62/MK/EF.2/2026');
+    assert.equal(snap.effectivePeriod, '30 Desember 2026 - 05 Januari 2027');
+    assert.equal(snap.rates.length, 2);
+    assert.equal(snap.rates[0]?.rateIdr, 18436);
+    assert.equal(snap.rates[1]?.unit, 100);
+    assert.equal(snap.rates[1]?.rateIdr, 11394.31);
+
+    const jpyOut = formatKursPajak(snap, 'JPY', 1000);
+    assert.match(jpyOut, /per 100 JPY/);
+    assert.match(jpyOut, /113\.943,10/);
   });
 });

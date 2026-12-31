@@ -10,11 +10,11 @@ Zero-config [Model Context Protocol](https://modelcontextprotocol.io) servers fo
 
 | Package | Version | Description | Tools |
 | --- | --- | --- | --- |
-| [`@kentandrian/indonesia-mcp`](./packages/indonesia) | [![npm](https://img.shields.io/npm/v/@kentandrian/indonesia-mcp)](https://www.npmjs.com/package/@kentandrian/indonesia-mcp) | All-in-one Remote Streamable HTTP + stdio flagship combining all Indonesian modules | 28 |
+| [`@kentandrian/indonesia-mcp`](./packages/indonesia) | [![npm](https://img.shields.io/npm/v/@kentandrian/indonesia-mcp)](https://www.npmjs.com/package/@kentandrian/indonesia-mcp) | All-in-one Remote Streamable HTTP + stdio flagship combining all Indonesian modules | 30 |
 | [`@kentandrian/bmkg-mcp`](./packages/bmkg) | [![npm](https://img.shields.io/npm/v/@kentandrian/bmkg-mcp)](https://www.npmjs.com/package/@kentandrian/bmkg-mcp) | BMKG weather forecasts, severe weather warnings, earthquake alerts, and region lookup | 5 |
 | [`@kentandrian/id-cards-mcp`](./packages/id-cards) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-cards-mcp)](https://www.npmjs.com/package/@kentandrian/id-cards-mcp) | Indonesian credit & multi-currency debit cards calculator + live BCA/Mandiri/CIMB promos | 4 |
 | [`@kentandrian/id-news-mcp`](./packages/id-news) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-news-mcp)](https://www.npmjs.com/package/@kentandrian/id-news-mcp) | Latest and searchable news from CNBC Indonesia, Antara, and Tempo | 3 |
-| [`@kentandrian/id-finance-mcp`](./packages/id-finance) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-finance-mcp)](https://www.npmjs.com/package/@kentandrian/id-finance-mcp) | Bank Indonesia IDR FX rates & BI-Rate, Pegadaian gold prices, and live IDR crypto (Indodax, Pintu) | 5 |
+| [`@kentandrian/id-finance-mcp`](./packages/id-finance) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-finance-mcp)](https://www.npmjs.com/package/@kentandrian/id-finance-mcp) | Bank Indonesia IDR FX rates & BI-Rate, Kemenkeu Kurs Pajak & KUP Tarif Bunga, Pegadaian gold, and live IDR crypto (Indodax, Pintu) | 7 |
 | [`@kentandrian/id-transit-mcp`](./packages/id-transit) | [![npm](https://img.shields.io/npm/v/@kentandrian/id-transit-mcp)](https://www.npmjs.com/package/@kentandrian/id-transit-mcp) | Live rail schedules, fares, and seat availability across 9 Indonesian rail operators | 3 |
 | [`@kentandrian/tokopedia-mcp`](./packages/tokopedia) | [![npm](https://img.shields.io/npm/v/@kentandrian/tokopedia-mcp)](https://www.npmjs.com/package/@kentandrian/tokopedia-mcp) | Tokopedia product search, shops, reviews, and categories *(unofficial)* | 8 |
 
@@ -36,7 +36,7 @@ Add one URL to your MCP client (Claude, Cursor, Antigravity, etc.):
 }
 ```
 
-Covers **transit** (9 rail operators), **weather** (BMKG forecasts, warnings & earthquakes), **finance** (BI Kurs, BI-Rate, Pegadaian gold & crypto), **news**, and **cards** (20 tools) in one server. Pass `?modules=transit,weather` to load a subset.
+Covers **transit** (9 rail operators), **weather** (BMKG forecasts, warnings & earthquakes), **finance** (BI Kurs, BI-Rate, Kemenkeu Kurs Pajak & Tarif Bunga, Pegadaian gold & crypto), **news**, and **cards** (22 tools) in one server. Pass `?modules=transit,weather` to load a subset.
 
 ### Option 2: Standalone local stdio servers
 

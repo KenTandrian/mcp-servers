@@ -90,7 +90,7 @@ export function renderLandingHtml(origin: string): string {
             </button>
           </div>
           <p class="mt-3 text-xs text-muted-foreground">
-            Recommended for local clients (Claude Desktop, Cursor, Antigravity). Runs over stdio with no rate limits and unlocks Tokopedia search too (28 tools total).
+            Recommended for local clients (Claude Desktop, Cursor, Antigravity). Runs over stdio with no rate limits and unlocks Tokopedia search too (30 tools total).
           </p>
         </div>
 
@@ -126,7 +126,7 @@ export function renderLandingHtml(origin: string): string {
     <section aria-labelledby="modules-heading" class="mt-10 border-t border-border pt-8">
       <div class="flex items-center gap-2">
         <h2 id="modules-heading" class="text-sm font-semibold">Included tools</h2>
-        <span class="badge font-mono tabular-nums" data-variant="secondary">20</span>
+        <span class="badge font-mono tabular-nums" data-variant="secondary">22</span>
       </div>
       <dl class="mt-4 divide-y divide-border text-sm">
         <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
@@ -144,7 +144,7 @@ export function renderLandingHtml(origin: string): string {
         <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
           <dt class="font-mono text-xs font-medium leading-6">finance</dt>
           <dd class="text-muted-foreground leading-relaxed">
-            Official Bank Indonesia Kurs Transaksi &amp; BI-Rate, Pegadaian live gold prices, and Indodax/Pintu IDR crypto prices.
+            Official Bank Indonesia Kurs Transaksi &amp; BI-Rate, Kemenkeu weekly Kurs Pajak &amp; monthly KUP Tarif Bunga, Pegadaian live gold prices, and Indodax/Pintu IDR crypto prices.
           </dd>
         </div>
         <div class="grid gap-1 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4">
@@ -181,7 +181,7 @@ export function renderLandingHtml(origin: string): string {
         <span>MIT License</span>
       </div>
       <p class="mt-3">
-        Unofficial open-source project. Not affiliated with BMKG, Bank Indonesia, PT KAI, KCI, KCIC, Railink, MRT Jakarta, LRT Jakarta, or LRT Jabodebek.
+        Unofficial open-source project. Not affiliated with BMKG, Bank Indonesia, Kementerian Keuangan, PT KAI, KCI, KCIC, Railink, MRT Jakarta, LRT Jakarta, or LRT Jabodebek.
       </p>
     </footer>
   </main>

@@ -4,13 +4,13 @@
 
 **Make your AI actually useful in Indonesia.** One zero-config MCP server — available as a hosted **Remote Streamable HTTP MCP** (`https://id-mcp.kentandrian.com/mcp`) or local stdio CLI.
 
-## Included Modules (28 Tools Total — 20 Default Remote)
+## Included Modules (30 Tools Total — 22 Default Remote)
 
 | Module | What it provides | Tools |
 | --- | --- | --- |
 | `transit` | 9 live rail operators: KA Bandara (CGK, YIA, KNO), Whoosh KCIC, KRL Jabodetabek, MRT & LRT Jakarta, LRT Jabodebek, LRT Palembang | 3 |
 | `weather` | Official BMKG 3-day weather forecasts (1-step city or ADM4 lookup), severe weather warnings, earthquake alerts, and region lookup | 5 |
-| `finance` | Bank Indonesia official IDR FX rates (Kurs Transaksi) & BI-Rate, Pegadaian Tabungan Emas gold prices, and live IDR crypto prices (Indodax & Pintu) | 5 |
+| `finance` | Bank Indonesia official IDR FX rates (Kurs Transaksi) & BI-Rate, Kemenkeu weekly Kurs Pajak & monthly KUP Tarif Bunga, Pegadaian Tabungan Emas gold prices, and live IDR crypto prices (Indodax & Pintu) | 7 |
 | `news` | Latest & searchable Indonesian news from CNBC Indonesia, Antara, and Tempo | 3 |
 | `cards` | 21 Indonesian credit & multi-currency debit cards — live BI FX vs. rewards calculator, bank exclusions, dated devaluations & live BCA/Mandiri/CIMB promos | 4 |
 | `tokopedia` | Tokopedia product search, shops, reviews, and categories *(local stdio or `?modules=...,tokopedia`)* | 8 |

@@ -159,7 +159,7 @@ export function registerIdCardsTools(server: McpServer): void {
     {
       title: 'List Indonesian Credit & Travel Debit Cards',
       description:
-        'List curated Indonesian credit cards and multi-currency/travel debit cards (BCA, Mandiri, UOB, CIMB Niaga, OCBC, Danamon, DBS, Jenius, blu, Bank Jago) with optional filters.',
+        'List curated Indonesian credit cards and multi-currency/travel debit cards (BCA, Mandiri, UOB, CIMB Niaga, OCBC, Danamon, DBS, Jenius, blu, Bank Jago) with optional filters. Returns card IDs, type, network, FX fee summary, and reward program. Use `id_cards_get` for full earn rates/exclusions or `id_cards_compare_spend` to rank cards for a specific purchase.',
       annotations: READ_ONLY_LOCAL,
       inputSchema: {
         cardType: z
@@ -220,7 +220,7 @@ export function registerIdCardsTools(server: McpServer): void {
     {
       title: 'Get Indonesian Card Details',
       description:
-        'Look up full earn rates (including dated devaluations/schedules), reward valuation, exclusions/MCC caveats, FX markup, multi-currency wallets, annual fee, and perks for an Indonesian credit or debit card.',
+        'Look up full earn rates (including dated devaluations/schedules), reward valuation, exclusions/MCC caveats, FX markup, multi-currency wallets, annual fee, and perks for one Indonesian credit or debit card. Use `id_cards_list` to browse available cards or `id_cards_compare_spend` to rank multiple cards for a transaction.',
       annotations: READ_ONLY_LOCAL,
       inputSchema: {
         query: z
@@ -310,18 +310,22 @@ export function registerIdCardsTools(server: McpServer): void {
         cardTypes: z
           .array(z.enum(['credit', 'debit']))
           .optional()
-          .describe('Filter to ["credit"], ["debit"], or both (default both)'),
+          .describe(
+            'Optional filter: ["credit"], ["debit"], or ["credit", "debit"] (default: both).',
+          ),
         ownedCards: z
           .array(z.string())
           .optional()
-          .describe('Optional list of card names/IDs the user holds to compare only their wallet'),
+          .describe(
+            'Optional list of card names or IDs the user holds (e.g. ["BCA KrisFlyer Signature", "UOB PRIVI Miles", "Poket Valas"]) to rank only their wallet.',
+          ),
         limit: z
           .number()
           .int()
           .min(1)
           .max(25)
           .optional()
-          .describe('Max cards to display (default 8)'),
+          .describe('Maximum number of ranked cards to display, 1–25 (default: 8).'),
       },
     },
     async ({
@@ -419,13 +423,13 @@ export function registerIdCardsTools(server: McpServer): void {
     {
       title: 'Search Live Indonesian Bank Card Promos',
       description:
-        'Fetch live credit/debit card promos from BCA (promo.bca.co.id), Bank Mandiri (mandirikartukredit.com/hot-offer), and CIMB Niaga (cimbniaga.co.id), optionally filtered by bank, BCA category (fnb, travel, lifestyle, shopping, ecommerce, groceries, entertainment, gadget), or keyword.',
+        'Fetch live credit/debit card promos from BCA (promo.bca.co.id), Bank Mandiri (mandirikartukredit.com/hot-offer), and CIMB Niaga (cimbniaga.co.id). Returns promo titles, bank, validity dates, and official URLs, optionally filtered by bank, BCA category, or merchant keyword. Use `id_cards_compare_spend` for base earn-rate vs. FX math.',
       annotations: READ_ONLY_REMOTE,
       inputSchema: {
         bank: z
           .enum(['bca', 'mandiri', 'cimb'])
           .optional()
-          .describe('Optional bank filter: "bca", "mandiri", or "cimb" (defaults to all three)'),
+          .describe('Optional bank filter: "bca", "mandiri", or "cimb" (defaults to all three).'),
         category: z
           .enum([
             'fnb',
@@ -438,18 +442,22 @@ export function registerIdCardsTools(server: McpServer): void {
             'gadget',
           ])
           .optional()
-          .describe('BCA promo category (default "fnb")'),
+          .describe(
+            'BCA promo category (default: "fnb"). Applies only to BCA; ignored for Mandiri and CIMB.',
+          ),
         query: z
           .string()
           .optional()
-          .describe('Optional merchant or keyword filter (e.g. "Boga", "GrabFood", "Tokopedia")'),
+          .describe(
+            'Optional case-insensitive merchant or keyword filter (e.g. "Boga", "GrabFood", "Tokopedia").',
+          ),
         limit: z
           .number()
           .int()
           .min(1)
           .max(30)
           .optional()
-          .describe('Maximum promos to return (default 15)'),
+          .describe('Maximum promos to return, 1–30 (default: 15).'),
       },
     },
     async ({ bank, category, query, limit }) =>

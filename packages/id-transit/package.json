@@ -49,11 +49,11 @@
   "scripts": {
     "build": "tsc",
     "prepublishOnly": "pnpm build",
-    "dev": "tsx watch src/index.ts",
+    "dev": "node --watch src/index.ts",
     "start": "node build/index.js",
     "typecheck": "tsc --noEmit",
-    "test:unit": "tsx --test test/*.test.ts",
-    "test:smoke": "tsx test/smoke.ts",
+    "test:unit": "node --test test/*.test.ts",
+    "test:smoke": "node test/smoke.ts",
     "test": "pnpm test:unit",
     "clean": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\""
   },

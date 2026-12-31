@@ -1,6 +1,5 @@
 allowBuilds:
   '@parcel/watcher': false
-  esbuild: true
 
 minimumReleaseAgeExclude:
   - node-html-parser@9.1.0

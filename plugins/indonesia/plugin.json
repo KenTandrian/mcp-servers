@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "indonesia",
+  "displayName": "Indonesia",
+  "version": "0.1.3",
+  "description": "Live Indonesian rail schedules, BMKG weather and earthquakes, Bank Indonesia FX and BI-Rate, Kemenkeu Kurs Pajak and KUP interest rates, Pegadaian gold, IDR crypto, local news, and Indonesian card perks.",
+  "author": {
+    "name": "Kenrick Tandrian",
+    "url": "https://github.com/KenTandrian"
+  },
+  "homepage": "https://id-mcp.kentandrian.com",
+  "repository": "https://github.com/KenTandrian/mcp-servers",
+  "license": "MIT",
+  "keywords": [
+    "indonesia",
+    "mcp",
+    "transit",
+    "bmkg",
+    "weather",
+    "finance",
+    "tax",
+    "kurs-pajak",
+    "news",
+    "cards"
+  ]
+}

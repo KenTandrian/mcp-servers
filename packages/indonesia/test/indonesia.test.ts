@@ -34,6 +34,35 @@ describe('handleHealthRequest', () => {
     assert.equal(INDONESIA_MCP_VERSION, pkg.version);
   });
 
+  it('keeps plugins/indonesia Agent Plugin manifests valid and version-synced', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+      version: string;
+    };
+    const plugin = JSON.parse(
+      readFileSync(new URL('../../../plugins/indonesia/plugin.json', import.meta.url), 'utf8'),
+    ) as Record<string, unknown>;
+    const mcp = JSON.parse(
+      readFileSync(new URL('../../../plugins/indonesia/mcp.json', import.meta.url), 'utf8'),
+    ) as {
+      $schema: string;
+      mcpServers: Record<string, { type: string; url?: string }>;
+    };
+
+    assert.equal(plugin.$schema, 'https://agent-plugins.org/schemas/1.1.0/plugin.schema.json');
+    assert.equal(plugin.name, 'indonesia');
+    assert.equal(plugin.version, pkg.version);
+    assert.equal(mcp.$schema, 'https://agent-plugins.org/schemas/1.1.0/mcp.schema.json');
+    assert.equal(mcp.mcpServers.indonesia?.type, 'streamable-http');
+    assert.equal(mcp.mcpServers.indonesia?.url, 'https://id-mcp.kentandrian.com/mcp');
+
+    const iconPng = readFileSync(
+      new URL('../../../plugins/indonesia/assets/icon.png', import.meta.url),
+    );
+    assert.equal(iconPng.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.equal(iconPng.readUInt32BE(16), 512);
+    assert.equal(iconPng.readUInt32BE(20), 512);
+  });
+
   it('returns status JSON on /health with /mcp endpoint and modules list', async () => {
     const res = handleHealthRequest(new Request('https://id.kentandrian.com/health'));
     assert.equal(res.status, 200);

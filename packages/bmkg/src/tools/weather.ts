@@ -74,19 +74,21 @@ export function formatWeatherForecast(
 export function registerWeatherTools(server: McpServer): void {
   server.tool(
     'get_weather_forecast',
-    'Get BMKG 3-day, 3-hourly weather forecast for an Indonesian city or village/kelurahan. Pass `city` (e.g. "Medan", "Jakarta Selatan", "Bandung", "Bali") for instant 1-step lookup of major cities, or `adm4` (e.g. "31.71.03.1001") for a specific village (use list_regions to look up other ADM4 codes).',
+    'Get official BMKG 3-day, 3-hourly weather forecast (temperature °C, humidity %, wind direction/speed km/h, rainfall mm, Indonesian/English sky conditions) for an Indonesian city or village. Pass `city` for instant 1-step lookup of major cities (no need to call `list_regions` first), or `adm4` for a specific village/kelurahan. Use `get_weather_warnings` for live severe weather alerts.',
     {
       adm4: z
         .string()
         .regex(/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/, 'Expected ADM4 code format like "31.71.03.1001"')
         .optional()
-        .describe('Indonesian ADM4 village/kelurahan code, e.g. "31.71.03.1001"'),
+        .describe(
+          'Indonesian ADM4 village/kelurahan code in XX.XX.XX.XXXX format (e.g. "31.71.03.1001"). Takes precedence over `city` if both are provided.',
+        ),
       city: z
         .string()
         .min(1)
         .optional()
         .describe(
-          'Major Indonesian city or area name for 1-step lookup (e.g. "Medan", "Jakarta Selatan", "Bandung", "Bali", "Surabaya", "Yogyakarta"). Ignored if adm4 is provided.',
+          'Major Indonesian city or area name for 1-step lookup (e.g. "Medan", "Jakarta Selatan", "Bandung", "Bali", "Surabaya", "Yogyakarta"). Ignored if `adm4` is provided.',
         ),
       days: z
         .number()
@@ -94,7 +96,7 @@ export function registerWeatherTools(server: McpServer): void {
         .min(1)
         .max(3)
         .default(2)
-        .describe('Number of forecast days to include, 1-3 (default: 2)'),
+        .describe('Number of forecast days to include, 1–3 (default: 2).'),
     },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ adm4, city, days }) =>

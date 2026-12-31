@@ -93,14 +93,14 @@ export function formatWeatherWarnings(
 export function registerWarningTools(server: McpServer): void {
   server.tool(
     'get_weather_warnings',
-    'Get active BMKG Peringatan Dini Cuaca (extreme weather / heavy rain / thunderstorm nowcast alerts) across Indonesia, optionally filtered by province or area name.',
+    'Get active BMKG Peringatan Dini Cuaca (extreme weather, heavy rain, lightning, and strong wind nowcast alerts) across Indonesia, optionally filtered by province or area keyword. Returns alert title, issued timestamp, affected districts/description, and CAP XML link, or a clear notice if no alerts are active. Use `get_weather_forecast` for 3-day forecasts.',
     {
       province: z
         .string()
         .min(1)
         .optional()
         .describe(
-          'Optional province or area filter (e.g. "Jakarta", "Sumatera Utara", "Jawa Barat", "Bali")',
+          'Optional case-insensitive province or area filter (e.g. "Jakarta", "Sumatera Utara", "Jawa Barat", "Bali"). Omit to list all active alerts nationwide.',
         ),
       limit: z
         .number()
@@ -108,7 +108,7 @@ export function registerWarningTools(server: McpServer): void {
         .min(1)
         .max(40)
         .default(15)
-        .describe('Maximum number of active warnings to return (default: 15, max: 40)'),
+        .describe('Maximum number of active warnings to return, 1–40 (default: 15).'),
     },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ province, limit }) =>

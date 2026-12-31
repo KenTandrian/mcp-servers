@@ -59,7 +59,7 @@ export function formatEarthquake(gempa: GempaItem, index?: number): string {
 export function registerEarthquakeTools(server: McpServer): void {
   server.tool(
     'get_latest_earthquake',
-    'Get the latest significant earthquake recorded by BMKG (Indonesia), including magnitude, depth, coordinates, felt report, and shakemap URL.',
+    'Get the single most recent significant earthquake (autogempa) recorded by BMKG in Indonesia. Returns magnitude, timestamp (WIB/ISO), depth, epicenter coordinates, region, tsunami/impact advisory, MMI felt report, and shakemap image URL. Use this for "was there an earthquake just now?"; use `get_recent_earthquakes` to list multiple recent events.',
     {},
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async () =>
@@ -81,19 +81,21 @@ export function registerEarthquakeTools(server: McpServer): void {
 
   server.tool(
     'get_recent_earthquakes',
-    'Get the 15 most recent earthquakes in Indonesia from BMKG, either M >= 5.0 events or felt (dirasakan) events.',
+    'List up to 15 recent earthquakes in Indonesia from BMKG — either felt (`dirasakan`) events with MMI intensity or M >= 5.0 (`m5_plus`) events. Returns magnitude, timestamp, depth, coordinates, region, and tsunami/felt notes for each event. Use `get_latest_earthquake` instead if you only need the single latest significant earthquake with its shakemap URL.',
     {
       type: z
         .enum(['felt', 'm5_plus'])
         .default('felt')
-        .describe('Feed type: "felt" (dirasakan) or "m5_plus" (magnitude >= 5.0)'),
+        .describe(
+          'BMKG feed type: "felt" (gempa dirasakan, includes MMI felt reports) or "m5_plus" (all magnitude >= 5.0 events). Defaults to "felt".',
+        ),
       limit: z
         .number()
         .int()
         .min(1)
         .max(15)
         .default(10)
-        .describe('Number of earthquakes to return, 1-15 (default: 10)'),
+        .describe('Number of recent earthquakes to return, 1–15 (default: 10).'),
     },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ type, limit }) =>

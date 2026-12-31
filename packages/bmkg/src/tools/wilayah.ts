@@ -65,17 +65,26 @@ export function formatRegionList(
 export function registerWilayahTools(server: McpServer): void {
   server.tool(
     'list_regions',
-    'Look up Indonesian administrative region codes (provinces -> regencies -> districts -> villages/ADM4) via wilayah.id to find ADM4 codes for get_weather_forecast.',
+    'Look up Indonesian administrative region codes (provinces -> regencies -> districts -> villages/ADM4) via wilayah.id. Returns up to 60 matching region names and codes. Only needed when `get_weather_forecast` does not have a built-in `city` match or you need a specific village/kelurahan ADM4 code.',
     {
       level: z
         .enum(['provinces', 'regencies', 'districts', 'villages'])
         .default('provinces')
-        .describe('Administrative level to list'),
+        .describe(
+          'Administrative hierarchy level to list: "provinces" (ADM1), "regencies" (ADM2), "districts" (ADM3), or "villages" (ADM4). Defaults to "provinces".',
+        ),
       parentCode: z
         .string()
         .optional()
-        .describe('Parent region code (required for regencies, districts, and villages)'),
-      query: z.string().optional().describe('Optional case-insensitive name or code filter'),
+        .describe(
+          'Parent region code (required for "regencies", "districts", and "villages", e.g. "31" for DKI Jakarta or "31.71.03" for Kemayoran).',
+        ),
+      query: z
+        .string()
+        .optional()
+        .describe(
+          'Optional case-insensitive region name or code substring filter (e.g. "Medan", "Bandung").',
+        ),
     },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ level, parentCode, query }) =>

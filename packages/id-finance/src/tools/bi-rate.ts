@@ -114,7 +114,7 @@ async function fetchBiRateEntries(): Promise<BiRateEntry[]> {
 export function registerBiRateTools(server: McpServer): void {
   server.tool(
     'get_bi_rate',
-    'Get the current official Bank Indonesia benchmark interest rate (BI-Rate) and recent monthly RDG decision history.',
+    'Get the current official Bank Indonesia benchmark monetary policy interest rate (BI-Rate), bps change vs. the prior decision, and recent monthly RDG meeting history. For Kemenkeu monthly tax penalty/refund interest rates (Tarif Bunga KUP), use `get_tax_interest_rates` instead.',
     {
       limit: z
         .number()
@@ -122,7 +122,7 @@ export function registerBiRateTools(server: McpServer): void {
         .min(1)
         .max(10)
         .default(6)
-        .describe('Number of recent monthly BI-Rate decisions to show (default: 6, max: 10)'),
+        .describe('Number of recent monthly RDG BI-Rate decisions to include, 1–10 (default: 6).'),
     },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ limit }) =>

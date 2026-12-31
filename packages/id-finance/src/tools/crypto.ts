@@ -199,23 +199,25 @@ async function getPintuPrices(): Promise<NormalizedCryptoPrice[]> {
 export function registerCryptoTools(server: McpServer): void {
   server.tool(
     'get_crypto_prices_idr',
-    'Get live cryptocurrency prices in Indonesian Rupiah (IDR) from Indodax and/or Pintu.',
+    'Get live cryptocurrency prices in Indonesian Rupiah (IDR) from Indodax and/or Pintu. Returns last traded price in IDR, bid/ask or 24h change %, and exchange source. Use this for multi-coin snapshots or single-exchange lookups; use `compare_crypto_idr` to compare a single coin side-by-side with spread %.',
     {
       exchange: z
         .enum(['all', 'indodax', 'pintu'])
         .default('all')
-        .describe('Exchange source: "all", "indodax", or "pintu"'),
+        .describe('Exchange filter: "all" (both Indodax and Pintu), "indodax", or "pintu".'),
       symbols: z
         .array(z.string())
         .optional()
-        .describe('Optional list of coin symbols, e.g. ["BTC", "ETH", "SOL"]'),
+        .describe(
+          'Optional list of uppercase ticker symbols to filter (e.g. ["BTC", "ETH", "SOL", "USDT"]). Omit to return top listed entries.',
+        ),
       limit: z
         .number()
         .int()
         .min(1)
         .max(50)
         .default(20)
-        .describe('Maximum entries to return when symbols is omitted, 1-50 (default: 20)'),
+        .describe('Maximum entries to return when `symbols` is omitted, 1–50 (default: 20).'),
     },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ exchange, symbols, limit }) =>
@@ -233,9 +235,12 @@ export function registerCryptoTools(server: McpServer): void {
 
   server.tool(
     'compare_crypto_idr',
-    'Compare a cryptocurrency IDR price side-by-side between Indodax and Pintu, including spread percentage.',
+    'Compare a single cryptocurrency IDR price side-by-side between Indodax (last, bid/ask, 24h range) and Pintu (last, 24h/7d change), including the exact IDR price difference and spread percentage. Use `get_crypto_prices_idr` instead when querying multiple coins or browsing one exchange.',
     {
-      symbol: z.string().min(1).describe('Coin symbol, e.g. "BTC", "ETH", "SOL", "USDT"'),
+      symbol: z
+        .string()
+        .min(1)
+        .describe('Single coin ticker symbol (e.g. "BTC", "ETH", "SOL", "USDT").'),
     },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ symbol }) =>

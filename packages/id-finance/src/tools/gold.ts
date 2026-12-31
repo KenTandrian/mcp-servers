@@ -57,14 +57,16 @@ export function formatGoldPrice(data: PegadaianGoldData, grams = 1): string {
 export function registerGoldTools(server: McpServer): void {
   server.tool(
     'get_gold_price_idr',
-    'Get live Indonesian gold buy and buyback prices in IDR from Pegadaian Tabungan Emas (official Sahabat Pegadaian API), with optional gram calculation.',
+    'Get live Indonesian gold buy (harga beli) and buyback (harga jual) prices in IDR per gram from Pegadaian Tabungan Emas (official Sahabat Pegadaian API), including buy-buyback spread %, last-updated date, and optional total IDR value for a specified weight in grams.',
     {
       grams: z
         .number()
         .min(0.01)
         .max(10_000)
         .default(1)
-        .describe('Weight in grams to calculate total buy/buyback price (default: 1)'),
+        .describe(
+          'Gold weight in grams to calculate total buy and buyback IDR values, 0.01–10000 (default: 1).',
+        ),
     },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ grams }) =>

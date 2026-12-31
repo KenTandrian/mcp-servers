@@ -156,19 +156,23 @@ async function fetchBiKursRows(
 export function registerBiKursTools(server: McpServer): void {
   server.tool(
     'get_idr_exchange_rate',
-    'Get official Bank Indonesia (BI) daily Kurs Transaksi IDR exchange rate (buy, sell, mid) for commercial/bookkeeping FX (USD, SGD, EUR, JPY, AUD, CNY, etc.). For Indonesian tax/customs rates (Faktur Pajak, Bea Masuk, IMEI), use get_kurs_pajak instead.',
+    'Get official Bank Indonesia (BI) daily Kurs Transaksi IDR exchange rate (buy, sell, mid) and recent business-day history for commercial/bookkeeping FX. Automatically looks back up to 14 days for weekends/holidays. For Indonesian tax/customs rates (Faktur Pajak, Bea Masuk, IMEI), use `get_kurs_pajak` instead.',
     {
       currency: z
         .string()
         .min(3)
         .max(3)
         .default('USD')
-        .describe('3-letter ISO currency code (e.g. "USD", "SGD", "EUR", "JPY", "AUD")'),
+        .describe(
+          '3-letter ISO-4217 currency code (e.g. "USD", "SGD", "EUR", "JPY", "AUD", "CNY"). Defaults to "USD".',
+        ),
       date: z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date format')
         .optional()
-        .describe('Optional target date (YYYY-MM-DD). Defaults to latest available business day.'),
+        .describe(
+          'Optional target date in YYYY-MM-DD format. Defaults to the latest available BI business day.',
+        ),
     },
     { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     async ({ currency, date }) =>

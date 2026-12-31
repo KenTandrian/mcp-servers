@@ -262,7 +262,7 @@ export function registerIdTransitTools(server: McpServer): void {
     {
       title: 'List Indonesian Transit Operators',
       description:
-        'List supported Indonesian rail/transit operators (KA Bandara Basoetta, KA Bandara YIA, KA Bandara Kualanamu/Medan, Whoosh KCIC, MRT Jakarta, LRT Jakarta, LRT Jabodebek, KRL Commuter Line Jabodetabek, LRT Palembang/Sumsel), their live data coverage, and official booking URLs.',
+        'List all 9 supported Indonesian rail/transit operators (KA Bandara Basoetta, KA Bandara YIA, KA Bandara Kualanamu/Medan, Whoosh KCIC, MRT Jakarta, LRT Jakarta, LRT Jabodebek, KRL Commuter Line Jabodetabek, LRT Palembang/Sumsel), returning operator IDs, regions, live vs. GTFS data coverage, and official booking URLs. Call once if unsure which `operator` ID to pass to `id_transit_get_departures`.',
       inputSchema: {},
       annotations: READ_ONLY_LOCAL,
     },
@@ -282,7 +282,7 @@ export function registerIdTransitTools(server: McpServer): void {
     {
       title: 'Resolve Indonesian Transit Station',
       description:
-        'Resolve human station names or aliases (e.g. "BNI City", "Soetta", "CGK", "Halim", "Padalarang", "Bundaran HI", "Tugu") to canonical operator station codes.',
+        'Resolve human station names or aliases (e.g. "BNI City", "Soetta", "CGK", "Halim", "Padalarang", "Bundaran HI", "Tugu") to canonical operator station codes and official portals. Optional helper — `id_transit_get_departures` already accepts common station names and aliases directly; use this to disambiguate codes or see which operators serve a station.',
       inputSchema: {
         query: z
           .string()
@@ -378,7 +378,9 @@ export function registerIdTransitTools(server: McpServer): void {
           .string()
           .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD')
           .optional()
-          .describe('Travel date in YYYY-MM-DD (Asia/Jakarta). Defaults to today.'),
+          .describe(
+            'Travel date in YYYY-MM-DD (Asia/Jakarta). Defaults to today. Note: Railink/KA Bandara publishes schedules up to ~7 days ahead.',
+          ),
         after_time: z
           .string()
           .regex(/^\d{2}:\d{2}$/, 'Time must be HH:MM (24h)')

@@ -49,13 +49,13 @@ async function runSuite(baseUrl: string): Promise<void> {
   assert.equal(getMcpRes.status, 405, `Expected 405 on GET /mcp, got ${getMcpRes.status}`);
   console.log('GET /mcp -> 405 OK');
 
-  // 3. Default remote MCP over Streamable HTTP (transit, weather, finance, news, cards -> 20 tools)
+  // 3. Default remote MCP over Streamable HTTP (transit, weather, finance, news, cards -> 22 tools)
   const fullClient = new Client({ name: 'indonesia-smoke-full', version: '0.1.0' });
   const fullTransport = new StreamableHTTPClientTransport(new URL(`${baseUrl}/mcp`));
   await fullClient.connect(fullTransport);
   try {
     const { tools } = await fullClient.listTools();
-    assert.equal(tools.length, 20, `Expected 20 default remote tools, got ${tools.length}`);
+    assert.equal(tools.length, 22, `Expected 22 default remote tools, got ${tools.length}`);
     for (const tool of tools) {
       assert.equal(
         tool.annotations?.readOnlyHint,
@@ -163,6 +163,24 @@ async function runSuite(baseUrl: string): Promise<void> {
       assert.match(biRate, /Current BI-Rate: \*\*\d+\.\d{2}%\*\*/);
       console.log('get_bi_rate over remote HTTP OK');
     }
+
+    const kursPajak = getText(
+      await fullClient.callTool({
+        name: 'get_kurs_pajak',
+        arguments: { currency: 'USD' },
+      }),
+    );
+    assert.match(kursPajak, /Kementerian Keuangan Kurs Pajak: \*\*USD\/IDR\*\*/);
+    console.log('get_kurs_pajak over HTTP OK');
+
+    const taxInterest = getText(
+      await fullClient.callTool({
+        name: 'get_tax_interest_rates',
+        arguments: {},
+      }),
+    );
+    assert.match(taxInterest, /Tarif Bunga KUP/);
+    console.log('get_tax_interest_rates over HTTP OK');
 
     const cards = getText(
       await fullClient.callTool({
